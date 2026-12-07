@@ -4,6 +4,7 @@ import ProfileDetails from './features/map/ProfileDetails.jsx'
 import { demoProfiles } from './features/map/demoProfiles.js'
 import { distanceInMeters } from './features/map/distance.js'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
+import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import './styles/map.css'
 
 const DEMO_START = [43.8450, 18.4115]
@@ -71,7 +72,10 @@ if (nextAlerts.length > 0) {
 
   return (
     <main className="alertly-page">
-      <h1>Alertly</h1>
+      <header className="alertly-header">
+  <h1>Alertly.</h1>
+  <SafetyPanel />
+</header>
       <p>Student prototype · All profiles and marker locations are fictional.</p>
 
       <div className="map-layout">
