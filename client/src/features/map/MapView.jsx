@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import {
+  Circle,
   CircleMarker,
   MapContainer,
   Popup,
@@ -24,7 +25,13 @@ function FocusSelectedProfile({ profile, markerRefs }) {
   return null
 }
 
-export default function MapView({ profiles, selectedProfile, onSelectProfile }) {
+export default function MapView({
+  profiles,
+  selectedProfile,
+  onSelectProfile,
+  demoPosition,
+  alertRadius,
+}) {
   const markerRefs = useRef(new Map())
 
   return (
@@ -36,6 +43,29 @@ export default function MapView({ profiles, selectedProfile, onSelectProfile }) 
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      />
+
+      <Circle
+        center={demoPosition}
+        radius={alertRadius}
+        interactive={false}
+        pathOptions={{
+          color: '#2563eb',
+          fillOpacity: 0.12,
+          weight: 2,
+        }}
+      />
+
+      <CircleMarker
+        center={demoPosition}
+        radius={7}
+        interactive={false}
+        pathOptions={{
+          color: '#fff',
+          fillColor: '#2563eb',
+          fillOpacity: 1,
+          weight: 2,
+        }}
       />
 
       {profiles.map((profile) => (

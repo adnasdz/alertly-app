@@ -1,0 +1,152 @@
+.demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #dce3ed;
+  border-radius: 0.875rem;
+  background: #f8fafc;
+  color: #16243b;
+}
+
+.demo-toolbar__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.demo-toolbar__info span {
+  color: #526078;
+  font-size: 0.875rem;
+}
+
+.demo-toolbar__button {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  background: #213b63;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo-toolbar__button:hover {
+  background: #172c4b;
+}
+
+.demo-toolbar__button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.leaflet-container {
+  border-radius: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .demo-toolbar__button {
+    width: 100%;
+  }
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.alertly-page {
+  width: min(94vw, 1200px);
+  margin: 2rem auto;
+  color: #16243b;
+}
+
+.alertly-page > h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.alertly-page > p {
+  margin: 0.5rem 0 1.5rem;
+  color: #526078;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.profiles-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #dce3ed;
+  border-radius: 0.875rem;
+  background: #f8fafc;
+}
+
+.profiles-panel h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.profiles-panel input {
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c8d2e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #16243b;
+  font: inherit;
+}
+
+.profiles-panel ul {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.profiles-panel li button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #dce3ed;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #213b63;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profiles-panel li button:hover {
+  background: #edf3fb;
+}
+
+@media (max-width: 760px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.proximity-alert {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #f0c5c5;
+  border-radius: 0.875rem;
+  background: #fff4f4;
+  color: #812727;
+}
+
+.proximity-alert p {
+  margin: 0.25rem 0 0.5rem;
+}
