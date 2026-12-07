@@ -1,7 +1,32 @@
-import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet'
+import { useEffect, useRef } from 'react'
+import {
+  CircleMarker,
+  MapContainer,
+  Popup,
+  TileLayer,
+  useMap,
+} from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
-export default function MapView() {
+function FocusSelectedProfile({ profile, markerRefs }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (!profile) {
+      map.closePopup()
+      return
+    }
+
+    map.setView(profile.coordinates, map.getZoom(), { animate: false })
+    markerRefs.current.get(profile.id)?.openPopup()
+  }, [map, profile, markerRefs])
+
+  return null
+}
+
+export default function MapView({ profiles, selectedProfile, onSelectProfile }) {
+  const markerRefs = useRef(new Map())
+
   return (
     <MapContainer
       center={[43.8563, 18.4131]}
@@ -12,23 +37,39 @@ export default function MapView() {
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
-<CircleMarker
-  center={[43.8563, 18.4131]}
-  radius={8}
-  pathOptions={{
-    color: '#991b1b',
-    fillColor: '#ef4444',
-    fillOpacity: 0.9,
-  }}
->
-  <Popup>
-    <strong>ALT-001</strong>
-    <br />
-    Age: 21
-    <br />
-    Fictional profile · Demo location
-  </Popup>
-</CircleMarker>
+
+      {profiles.map((profile) => (
+        <CircleMarker
+          key={profile.id}
+          ref={(marker) => {
+            if (marker) {
+              markerRefs.current.set(profile.id, marker)
+            } else {
+              markerRefs.current.delete(profile.id)
+            }
+          }}
+          center={profile.coordinates}
+          radius={8}
+          pathOptions={{
+            color: '#991b1b',
+            fillColor: '#ef4444',
+            fillOpacity: 0.9,
+          }}
+          eventHandlers={{
+            click: () => onSelectProfile(profile.id),
+          }}
+        >
+          <Popup>
+            <strong>{profile.id}</strong>
+            <br />
+            Age: {profile.age}
+            <br />
+            Fictional profile · Demo location
+          </Popup>
+        </CircleMarker>
+      ))}
+
+      <FocusSelectedProfile profile={selectedProfile} markerRefs={markerRefs} />
     </MapContainer>
   )
 }
