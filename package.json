@@ -1,0 +1,27 @@
+{
+  "name": "alertly-app",
+  "version": "1.0.0",
+  "description": "Web Application Development team project.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adnasdz/alertly-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/adnasdz/alertly-app/issues"
+  },
+  "homepage": "https://github.com/adnasdz/alertly-app#readme",
+  "workspaces": [
+    "client"
+  ]
+}
