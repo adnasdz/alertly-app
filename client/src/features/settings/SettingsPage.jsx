@@ -1,9 +1,16 @@
 import { useState } from 'react'
+import './settings.css'
 
-export default function SettingsPage({ contact, onSave }) {
+export default function SettingsPage({
+  contact,
+  onSave,
+  alertRadius,
+  radiusOptions,
+  onRadiusChange,
+}) {
   const [name, setName] = useState(contact?.name ?? '')
   const [phone, setPhone] = useState(contact?.phone ?? '')
-  const [message, setMessage] = useState('')
+  const [feedback, setFeedback] = useState(null)
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -12,20 +19,28 @@ export default function SettingsPage({ contact, onSave }) {
     const cleanPhone = phone.trim().replace(/[\s()-]/g, '')
 
     if (!cleanName) {
-      setMessage('Enter a contact name.')
+      setFeedback({ type: 'error', text: 'Enter a contact name.' })
       return
     }
 
     if (!/^\+?\d{7,15}$/.test(cleanPhone)) {
-      setMessage('Enter a phone number with 7 to 15 digits.')
+      setFeedback({
+        type: 'error',
+        text: 'Enter a phone number with 7 to 15 digits.',
+      })
       return
     }
 
     try {
       onSave({ name: cleanName, phone: cleanPhone })
-      setMessage('Emergency contact saved.')
+      setName(cleanName)
+      setPhone(cleanPhone)
+      setFeedback({ type: 'success', text: 'Emergency contact saved.' })
     } catch {
-      setMessage('Your browser could not save the contact.')
+      setFeedback({
+        type: 'error',
+        text: 'Your browser could not save the contact.',
+      })
     }
   }
 
@@ -34,51 +49,111 @@ export default function SettingsPage({ contact, onSave }) {
       onSave(null)
       setName('')
       setPhone('')
-      setMessage('Emergency contact removed.')
+      setFeedback({ type: 'success', text: 'Emergency contact removed.' })
     } catch {
-      setMessage('Your browser could not remove the contact.')
+      setFeedback({
+        type: 'error',
+        text: 'Your browser could not remove the contact.',
+      })
     }
   }
 
   return (
-    <details className="alerts-history">
-      <summary>Settings</summary>
+    <section className="settings-page" aria-labelledby="settings-title">
+      <header className="settings-page__header">
+        <h2 id="settings-title">Settings</h2>
+        <p>Manage your alert radius and trusted contact.</p>
+      </header>
 
-      <h2>Emergency Contact</h2>
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label>
-            Contact name{' '}
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
-          </label>
-        </p>
+      <div className="settings-grid">
+        <section
+          className="settings-card settings-card--map"
+          aria-labelledby="map-preferences-title"
+        >
+          <div className="settings-card__header">
+            <h3 id="map-preferences-title">Map Preferences</h3>
+            <p>Choose when proximity alerts appear.</p>
+          </div>
 
-        <p>
-          <label>
-            Phone number{' '}
-            <input
-              type="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              required
-            />
-          </label>
-        </p>
+          <div className="settings-field">
+            <label htmlFor="settings-alert-radius">Alert radius</label>
+            <select
+              id="settings-alert-radius"
+              value={alertRadius}
+              onChange={onRadiusChange}
+              aria-describedby="settings-radius-hint"
+            >
+              {radiusOptions.map((radius) => (
+                <option key={radius} value={radius}>
+                  {radius.toLocaleString('en-GB')} m
+                </option>
+              ))}
+            </select>
 
-        <button type="submit">Save contact</button>
+            <p id="settings-radius-hint" className="settings-field__hint">
+              Changes apply immediately on the map.
+            </p>
+          </div>
+        </section>
 
-        {contact && (
-          <button type="button" onClick={removeContact}>
-            Remove contact
-          </button>
-        )}
+        <section
+          className="settings-card settings-card--contact"
+          aria-labelledby="emergency-contact-title"
+        >
+          <div className="settings-card__header">
+            <h3 id="emergency-contact-title">Emergency Contact</h3>
+          </div>
 
-        <p role="status">{message}</p>
-      </form>
-    </details>
+          <form className="settings-form" onSubmit={handleSubmit}>
+            <div className="settings-field">
+              <label htmlFor="settings-contact-name">Contact name</label>
+              <input
+                id="settings-contact-name"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setFeedback(null)
+                }}
+                required
+              />
+            </div>
+
+            <div className="settings-field">
+              <label htmlFor="settings-contact-phone">Phone number</label>
+              <input
+                id="settings-contact-phone"
+                type="tel"
+                value={phone}
+                onChange={(event) => {
+                  setPhone(event.target.value)
+                  setFeedback(null)
+                }}
+                required
+              />
+            </div>
+
+            <div className="settings-actions">
+              <button type="submit" className="settings-button--primary">
+                Save contact
+              </button>
+
+              {contact && (
+                <button type="button" onClick={removeContact}>
+                  Remove
+                </button>
+              )}
+            </div>
+
+            <p
+              className="settings-feedback"
+              data-type={feedback?.type}
+              role="status"
+            >
+              {feedback?.text}
+            </p>
+          </form>
+        </section>
+      </div>
+    </section>
   )
 }

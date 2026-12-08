@@ -24,7 +24,7 @@ body {
   --border: #30394a;
   --rose: #a4264c;
   --rose-hover: #a8426e;
-  --blue: #82afff;
+  --blue: #82AFFF;
   --glass: rgb(0 0 0 / 84%);
  --heading: "Outfit", system-ui, sans-serif;
 --body: "Source Sans 3", system-ui, sans-serif;
@@ -549,7 +549,7 @@ body {
 }
 
 .alertly-header {
- --nav-accent: #8ddbc4;
+ --nav-accent: #82AFFF;
 
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: 88px;
@@ -814,4 +814,26 @@ background: color-mix(in srgb, var(--panel-bg) 96%, transparent);
   .map-layout {
     --map-height: max(440px, 70dvh);
   }
+}
+
+.alertly-mark {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.35em;
+  vertical-align: -0.12em;
+}
+
+.profiles-panel__radius-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.profiles-panel__radius-filter input {
+  margin: 0;
+  accent-color: var(--profiles-mint);
 }

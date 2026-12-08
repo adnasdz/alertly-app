@@ -13,13 +13,24 @@ const DEMO_START = [43.8450, 18.4115]
 const DEMO_NEAR_PROFILE = [43.8556, 18.4131]
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
+const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
 
 export default function App() {
   const [activePage, setActivePage] = useState('Map')
   const [query, setQuery] = useState('')
   const [selectedProfileId, setSelectedProfileId] = useState(null)
   const [isNearProfile, setIsNearProfile] = useState(false)
-  const [alertRadius, setAlertRadius] = useState(250)
+  
+const [alertRadius, setAlertRadius] = useState(() => {
+  try {
+    const savedRadius = Number(localStorage.getItem(RADIUS_STORAGE_KEY))
+    return ALERT_RADIUS_OPTIONS.includes(savedRadius) ? savedRadius : 250
+  } catch {
+    return 250
+  }
+})
+
+  const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
   const [emergencyContact, setEmergencyContact] = useState(() => {
@@ -33,13 +44,18 @@ export default function App() {
   const search = query.trim().toLowerCase()
   const demoPosition = isNearProfile ? DEMO_NEAR_PROFILE : DEMO_START
 
-  const visibleProfiles = demoProfiles.filter((profile) =>
-    profile.id.toLowerCase().includes(search),
-  )
+  const visibleProfiles = demoProfiles
+    .map((profile) => ({
+      profile,
+      distance: distanceInMeters(demoPosition, profile.coordinates),
+    }))
+    .filter(({ profile }) => profile.id.toLowerCase().includes(search))
+    .filter(({ distance }) => !onlyWithinRadius || distance <= alertRadius)
+    .sort((first, second) => first.distance - second.distance)
 
   const selectedProfile = visibleProfiles.find(
-    (profile) => profile.id === selectedProfileId,
-  )
+    ({ profile }) => profile.id === selectedProfileId,
+  )?.profile
 
   function saveEmergencyContact(contact) {
     if (contact) {
@@ -51,10 +67,18 @@ export default function App() {
     setEmergencyContact(contact)
   }
 
-  function changeAlertRadius(event) {
-    setAlertRadius(Number(event.target.value))
-    setProximityAlerts([])
+function changeAlertRadius(event) {
+  const nextRadius = Number(event.target.value)
+
+  setAlertRadius(nextRadius)
+  setProximityAlerts([])
+
+  try {
+    localStorage.setItem(RADIUS_STORAGE_KEY, String(nextRadius))
+  } catch {
+    // A blocked browser store should not prevent changing the radius.
   }
+}
 
   function moveDemoPosition() {
     const nextPosition = isNearProfile ? DEMO_START : DEMO_NEAR_PROFILE
@@ -91,28 +115,42 @@ export default function App() {
     setIsNearProfile(!isNearProfile)
   }
 
+  function viewAlertProfile(profileId) {
+  setQuery('')
+  setOnlyWithinRadius(false)
+  setSelectedProfileId(profileId)
+  setActivePage('Map')
+}
+
   return (
     <main className="alertly-page">
-<header className="alertly-header alertly-header--capsule">
-  <h1 className="alertly-wordmark">
-    Alertly<span>.</span>
-  </h1>
+      <header className="alertly-header alertly-header--capsule">
+        <h1 className="alertly-wordmark">
+          <svg
+            className="alertly-mark"
+            viewBox="0 0 64 64"
+            aria-hidden="true"
+          >
+            <use href="/alertly-sign.svg#alertly-mark" />
+          </svg>
+          Alertly<span>.</span>
+        </h1>
 
-  <nav className="alertly-nav" aria-label="Main navigation">
-    {PAGES.map((page) => (
-      <button
-        key={page}
-        type="button"
-        aria-pressed={activePage === page}
-        onClick={() => setActivePage(page)}
-      >
-        {page}
-      </button>
-    ))}
-  </nav>
+        <nav className="alertly-nav" aria-label="Main navigation">
+          {PAGES.map((page) => (
+            <button
+              key={page}
+              type="button"
+              aria-pressed={activePage === page}
+              onClick={() => setActivePage(page)}
+            >
+              {page}
+            </button>
+          ))}
+        </nav>
 
-  <SafetyPanel emergencyContact={emergencyContact} />
-</header>
+        <SafetyPanel emergencyContact={emergencyContact} />
+      </header>
 
       <div hidden={activePage !== 'Map'}>
         <div className="map-layout">
@@ -165,7 +203,7 @@ export default function App() {
             </div>
 
             <MapView
-              profiles={visibleProfiles}
+              profiles={visibleProfiles.map(({ profile }) => profile)}
               selectedProfile={selectedProfile}
               onSelectProfile={setSelectedProfileId}
               demoPosition={demoPosition}
@@ -173,56 +211,82 @@ export default function App() {
             />
           </section>
 
-        <aside className="profiles-panel" aria-labelledby="profiles-title">
-  <div className="profiles-panel__header">
-    <h2 id="profiles-title">Demo Profiles</h2>
-    <span className="profiles-panel__count" aria-live="polite">
-      {visibleProfiles.length}
-      <span className="profiles-panel__sr-only"> profiles shown</span>
-    </span>
-  </div>
+          <aside className="profiles-panel" aria-labelledby="profiles-title">
+            <div className="profiles-panel__header">
+              <h2 id="profiles-title">Demo Profiles</h2>
+              <span className="profiles-panel__count" aria-live="polite">
+                {visibleProfiles.length}
+                <span className="profiles-panel__sr-only">
+                  {' '}profiles shown
+                </span>
+              </span>
+            </div>
 
-  <input
-    className="profiles-panel__search"
-    type="search"
-    aria-label="Search by profile ID"
-    placeholder="Search by profile ID"
-    value={query}
-    onChange={(event) => setQuery(event.target.value)}
-  />
+            <input
+              className="profiles-panel__search"
+              type="search"
+              aria-label="Search by profile ID"
+              placeholder="Search by profile ID"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
 
-  {visibleProfiles.length === 0 ? (
-    <p className="profiles-panel__empty">No profiles match your search.</p>
-  ) : (
-    <ul>
-      {visibleProfiles.map((profile) => (
-        <li key={profile.id}>
-          <button
-            type="button"
-            aria-pressed={selectedProfile?.id === profile.id}
-            onClick={() => setSelectedProfileId(profile.id)}
-          >
-            <span className="profile-row__dot" aria-hidden="true" />
-            <strong>{profile.id}</strong>
-            <span className="profile-row__age">Age {profile.age}</span>
-            <span className="profile-row__arrow" aria-hidden="true">›</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  )}
+            <label className="profiles-panel__radius-filter">
+              <input
+                type="checkbox"
+                checked={onlyWithinRadius}
+                onChange={(event) => setOnlyWithinRadius(event.target.checked)}
+              />
+              Within alert radius
+            </label>
 
-  <ProfileDetails
-    profile={selectedProfile}
-    onClose={() => setSelectedProfileId(null)}
-  />
+            {visibleProfiles.length === 0 ? (
+              <p className="profiles-panel__empty">
+                {onlyWithinRadius
+                  ? 'No matching profiles within the alert radius.'
+                  : 'No profiles match your search.'}
+              </p>
+            ) : (
+              <ul>
+                {visibleProfiles.map(({ profile, distance }) => (
+                  <li key={profile.id}>
+                    <button
+                      type="button"
+                      aria-pressed={selectedProfile?.id === profile.id}
+                      onClick={() => setSelectedProfileId(profile.id)}
+                    >
+                      <span className="profile-row__dot" aria-hidden="true" />
+                      <strong>{profile.id}</strong>
+                      <span className="profile-row__age">
+                        {Math.round(distance)} m
+                      </span>
+                      <span className="profile-row__arrow" aria-hidden="true">
+                        ›
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-  <p className="demo-data-note">Student prototype · Fictional data</p>
-</aside>
+            <ProfileDetails
+              profile={selectedProfile}
+              onClose={() => setSelectedProfileId(null)}
+            />
+
+            <p className="demo-data-note">
+              Student prototype · Fictional data
+            </p>
+          </aside>
         </div>
       </div>
 
-      {activePage === 'Alerts' && <AlertsHistory alerts={alertHistory} />}
+      {activePage === 'Alerts' && (
+  <AlertsHistory
+    alerts={alertHistory}
+    onViewProfile={viewAlertProfile}
+  />
+)}
 
       {activePage === 'Resources' && (
         <section className="alerts-history">
@@ -237,9 +301,12 @@ export default function App() {
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
-          contact={emergencyContact}
-          onSave={saveEmergencyContact}
-        />
+  contact={emergencyContact}
+  onSave={saveEmergencyContact}
+  alertRadius={alertRadius}
+  radiusOptions={ALERT_RADIUS_OPTIONS}
+  onRadiusChange={changeAlertRadius}
+/>
       </div>
     </main>
   )

@@ -84,8 +84,8 @@ export default function MapView({
         radius={alertRadius}
         interactive={false}
         pathOptions={{
-          color: '#82afff',
-          fillColor: '#82afff',
+          color: '#82AFFF',
+          fillColor: '#82AFFF',
           fillOpacity: 0.16,
           weight: 2,
         }}
@@ -97,7 +97,7 @@ export default function MapView({
         interactive={false}
         pathOptions={{
           color: '#fff',
-          fillColor: '#82afff',
+          fillColor: '#82AFFF',
           fillOpacity: 1,
           weight: 2,
         }}
