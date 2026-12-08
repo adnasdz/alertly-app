@@ -276,13 +276,14 @@ export default function App() {
               )}
             </div>
 
-            <MapView
-              profiles={visibleProfiles.map(({ profile }) => profile)}
-              selectedProfile={selectedProfile}
-              onSelectProfile={setSelectedProfileId}
-              demoPosition={demoPosition}
-              alertRadius={alertRadius}
-            />
+<MapView
+  profiles={visibleProfiles.map(({ profile }) => profile)}
+  selectedProfile={selectedProfile}
+  onSelectProfile={setSelectedProfileId}
+  demoPosition={demoPosition}
+  demoStep={demoStep}
+  alertRadius={alertRadius}
+/>
           </section>
 
           <aside className="profiles-panel" aria-labelledby="profiles-title">

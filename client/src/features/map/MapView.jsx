@@ -4,10 +4,12 @@ import {
   CircleMarker,
   MapContainer,
   Pane,
+  Polyline,
   Popup,
   TileLayer,
   useMap,
 } from 'react-leaflet'
+import { DEMO_ROUTE } from './demoRoute.js'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
@@ -51,6 +53,7 @@ export default function MapView({
   selectedProfile,
   onSelectProfile,
   demoPosition,
+  demoStep,
   alertRadius,
 }) {
   const markerRefs = useRef(new Map())
@@ -95,6 +98,28 @@ export default function MapView({
           subdomains="abcd"
         />
       </Pane>
+
+<Polyline
+  positions={DEMO_ROUTE}
+  interactive={false}
+  pathOptions={{
+    color: '#82afff',
+    weight: 3,
+    opacity: 0.3,
+  }}
+/>
+
+{demoStep > 0 && (
+  <Polyline
+    positions={DEMO_ROUTE.slice(0, demoStep + 1)}
+    interactive={false}
+    pathOptions={{
+      color: '#82afff',
+      weight: 4,
+      opacity: 0.95,
+    }}
+  />
+)}
 
       <Circle
         center={demoPosition}
