@@ -93,26 +93,26 @@ export default function App() {
 
   return (
     <main className="alertly-page">
-      <header className="alertly-header">
-        <h1>
-          Alertly<span>.</span>
-        </h1>
+<header className="alertly-header alertly-header--capsule">
+  <h1 className="alertly-wordmark">
+    Alertly<span>.</span>
+  </h1>
 
-        <nav aria-label="Main navigation">
-          {PAGES.map((page) => (
-            <button
-              key={page}
-              type="button"
-              aria-pressed={activePage === page}
-              onClick={() => setActivePage(page)}
-            >
-              {page}
-            </button>
-          ))}
-        </nav>
+  <nav className="alertly-nav" aria-label="Main navigation">
+    {PAGES.map((page) => (
+      <button
+        key={page}
+        type="button"
+        aria-pressed={activePage === page}
+        onClick={() => setActivePage(page)}
+      >
+        {page}
+      </button>
+    ))}
+  </nav>
 
-        <SafetyPanel emergencyContact={emergencyContact} />
-      </header>
+  <SafetyPanel emergencyContact={emergencyContact} />
+</header>
 
       <div hidden={activePage !== 'Map'}>
         <div className="map-layout">

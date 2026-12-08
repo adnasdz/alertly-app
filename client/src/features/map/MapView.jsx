@@ -44,6 +44,24 @@ export default function MapView({
       zoom={14}
       style={{ width: '100%' }}
     >
+
+<svg
+  width="0"
+  height="0"
+  aria-hidden="true"
+  style={{ position: 'absolute', pointerEvents: 'none' }}
+>
+  <defs>
+    <filter id="alertly-map-tint" colorInterpolationFilters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.051 1" />
+        <feFuncG type="table" tableValues="0.078 0.8" />
+        <feFuncB type="table" tableValues="0.141 0.65" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>
+
       <TileLayer
         url={`${CARTO_URL}/dark_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
         subdomains="abcd"
@@ -99,7 +117,7 @@ export default function MapView({
           radius={7}
           pathOptions={{
             color: '#fcf6fb',
-            fillColor: '#d96a9b',
+            fillColor: '#a4264c',
             fillOpacity: 1,
             weight: 1.5,
           }}
