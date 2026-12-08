@@ -1,4 +1,4 @@
-export default function SafetyPanel() {
+export default function SafetyPanel({ emergencyContact }) {
   return (
     <details className="safety-panel">
       <summary>Feeling Unsafe?</summary>
@@ -10,7 +10,17 @@ export default function SafetyPanel() {
           Call Police · 122
         </a>
 
-        <p>Emergency contact: No contact saved.</p>
+        {emergencyContact ? (
+          <p>
+            <a href={`tel:${emergencyContact.phone}`}>
+              Call {emergencyContact.name}
+            </a>
+            <br />
+            {emergencyContact.phone}
+          </p>
+        ) : (
+          <p>Add a trusted contact in Settings.</p>
+        )}
       </div>
     </details>
   )

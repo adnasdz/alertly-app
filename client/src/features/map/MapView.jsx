@@ -3,11 +3,15 @@ import {
   Circle,
   CircleMarker,
   MapContainer,
+  Pane,
   Popup,
   TileLayer,
   useMap,
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+
+const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
+const CARTO_URL = 'https://{s}.basemaps.cartocdn.com'
 
 function FocusSelectedProfile({ profile, markerRefs }) {
   const map = useMap()
@@ -37,21 +41,34 @@ export default function MapView({
   return (
     <MapContainer
       center={[43.8563, 18.4131]}
-      zoom={13}
-      style={{ height: '60vh', width: '100%' }}
+      zoom={14}
+      style={{ width: '100%' }}
     >
       <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url={`${CARTO_URL}/dark_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
+        subdomains="abcd"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
       />
+
+      <Pane
+        name="place-labels"
+        className="alertly-map-labels"
+        style={{ zIndex: 350, pointerEvents: 'none' }}
+      >
+        <TileLayer
+          url={`${CARTO_URL}/dark_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
+          subdomains="abcd"
+        />
+      </Pane>
 
       <Circle
         center={demoPosition}
         radius={alertRadius}
         interactive={false}
         pathOptions={{
-          color: '#2563eb',
-          fillOpacity: 0.12,
+          color: '#82afff',
+          fillColor: '#82afff',
+          fillOpacity: 0.16,
           weight: 2,
         }}
       />
@@ -62,7 +79,7 @@ export default function MapView({
         interactive={false}
         pathOptions={{
           color: '#fff',
-          fillColor: '#2563eb',
+          fillColor: '#82afff',
           fillOpacity: 1,
           weight: 2,
         }}
@@ -79,11 +96,12 @@ export default function MapView({
             }
           }}
           center={profile.coordinates}
-          radius={8}
+          radius={7}
           pathOptions={{
-            color: '#991b1b',
-            fillColor: '#ef4444',
-            fillOpacity: 0.9,
+            color: '#fcf6fb',
+            fillColor: '#d96a9b',
+            fillOpacity: 1,
+            weight: 1.5,
           }}
           eventHandlers={{
             click: () => onSelectProfile(profile.id),
@@ -99,7 +117,10 @@ export default function MapView({
         </CircleMarker>
       ))}
 
-      <FocusSelectedProfile profile={selectedProfile} markerRefs={markerRefs} />
+      <FocusSelectedProfile
+        profile={selectedProfile}
+        markerRefs={markerRefs}
+      />
     </MapContainer>
   )
 }
