@@ -7,6 +7,7 @@ import { DEMO_ROUTE } from './features/map/demoRoute.js'
 import { distanceInMeters } from './features/map/distance.js'
 import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
+import ResourcesPage from './features/resources/ResourcesPage.jsx'
 import './styles/map.css'
 
 const PAGES = ['Map', 'Alerts', 'Resources', 'Settings']
@@ -352,23 +353,17 @@ export default function App() {
         </div>
       </div>
 
-      {activePage === 'Alerts' && (
-        <AlertsHistory
-          alerts={alertHistory}
-          onViewProfile={viewAlertProfile}
-        />
-      )}
+{activePage === 'Alerts' && (
+  <AlertsHistory
+    alerts={alertHistory}
+    onViewProfile={viewAlertProfile}
+    onClearHistory={() => setAlertHistory([])}
+  />
+)}
 
-      {activePage === 'Resources' && (
-        <section className="alerts-history">
-          <h2>Resources</h2>
-          <p>
-            Alertly is a student prototype. All profiles and marker locations
-            are fictional.
-          </p>
-          <p>Open Feeling Unsafe? to access the Get Help panel.</p>
-        </section>
-      )}
+{activePage === 'Resources' && (
+  <ResourcesPage onOpenSettings={() => setActivePage('Settings')} />
+)}
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage

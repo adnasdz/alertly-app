@@ -6,13 +6,29 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
   second: '2-digit',
 })
 
-export default function AlertsHistory({ alerts, onViewProfile }) {
+export default function AlertsHistory({
+  alerts,
+  onViewProfile,
+  onClearHistory,
+}) {
   return (
     <section className="alerts-page" aria-labelledby="alerts-title">
-      <header className="alerts-page__header">
-        <h2 id="alerts-title">Alerts</h2>
-        <p>Proximity alerts from your current demo session.</p>
-      </header>
+<header className="alerts-page__header">
+  <div>
+    <h2 id="alerts-title">Alerts</h2>
+    <p>Proximity alerts from your current demo session.</p>
+  </div>
+
+  {alerts.length > 0 && (
+    <button
+      type="button"
+      className="alerts-page__clear"
+      onClick={onClearHistory}
+    >
+      Clear History
+    </button>
+  )}
+</header>
 
       {alerts.length === 0 ? (
         <div className="alerts-empty">

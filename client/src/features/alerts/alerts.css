@@ -102,3 +102,26 @@
 .alert-card__action span {
   margin-inline-start: 0.3rem;
 }
+
+.alerts-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.alerts-page .alerts-page__clear {
+  min-height: 42px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(217 106 155 / 35%);
+  border-radius: 999px;
+  background: transparent;
+  color: #ef9cbd;
+  font-weight: 700;
+}
+
+.alerts-page .alerts-page__clear:hover {
+  border-color: #d96a9b;
+  background: rgb(217 106 155 / 12%);
+}
