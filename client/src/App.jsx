@@ -14,6 +14,7 @@ const DEMO_NEAR_PROFILE = [43.8556, 18.4131]
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
+const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
 
 export default function App() {
   const [activePage, setActivePage] = useState('Map')
@@ -27,6 +28,14 @@ const [alertRadius, setAlertRadius] = useState(() => {
     return ALERT_RADIUS_OPTIONS.includes(savedRadius) ? savedRadius : 250
   } catch {
     return 250
+  }
+})
+
+const [alertsEnabled, setAlertsEnabled] = useState(() => {
+  try {
+    return localStorage.getItem(ALERTS_STORAGE_KEY) !== 'false'
+  } catch {
+    return true
   }
 })
 
@@ -80,8 +89,26 @@ function changeAlertRadius(event) {
   }
 }
 
+function changeAlertsEnabled(enabled) {
+  setAlertsEnabled(enabled)
+
+  if (!enabled) {
+    setProximityAlerts([])
+  }
+
+  try {
+    localStorage.setItem(ALERTS_STORAGE_KEY, String(enabled))
+  } catch {
+    // The setting still applies for this session.
+  }
+}
+
   function moveDemoPosition() {
     const nextPosition = isNearProfile ? DEMO_START : DEMO_NEAR_PROFILE
+    if (!alertsEnabled) {
+  setIsNearProfile(!isNearProfile)
+  return
+}
     const nextAlerts = []
 
     for (const profile of demoProfiles) {
@@ -306,6 +333,8 @@ function changeAlertRadius(event) {
   alertRadius={alertRadius}
   radiusOptions={ALERT_RADIUS_OPTIONS}
   onRadiusChange={changeAlertRadius}
+  alertsEnabled={alertsEnabled}
+onAlertsEnabledChange={changeAlertsEnabled}
 />
       </div>
     </main>

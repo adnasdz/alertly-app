@@ -7,6 +7,8 @@ export default function SettingsPage({
   alertRadius,
   radiusOptions,
   onRadiusChange,
+  alertsEnabled,
+onAlertsEnabledChange,
 }) {
   const [name, setName] = useState(contact?.name ?? '')
   const [phone, setPhone] = useState(contact?.phone ?? '')
@@ -95,6 +97,30 @@ export default function SettingsPage({
             </p>
           </div>
         </section>
+
+<section
+  className="settings-card settings-card--alerts"
+  aria-labelledby="alert-preferences-title"
+>
+  <div className="settings-card__header">
+    <h3 id="alert-preferences-title">Alert Preferences</h3>
+    <p id="proximity-alerts-hint">
+      Show an alert when your demo location enters the selected radius.
+    </p>
+  </div>
+
+  <label className="settings-toggle">
+    <span>Proximity alerts</span>
+    <input
+      type="checkbox"
+      role="switch"
+      checked={alertsEnabled}
+      aria-describedby="proximity-alerts-hint"
+      onChange={(event) => onAlertsEnabledChange(event.target.checked)}
+    />
+  </label>
+</section>
+
 
         <section
           className="settings-card settings-card--contact"
