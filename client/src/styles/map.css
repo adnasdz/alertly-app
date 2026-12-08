@@ -837,3 +837,37 @@ background: color-mix(in srgb, var(--panel-bg) 96%, transparent);
   margin: 0;
   accent-color: var(--profiles-mint);
 }
+
+.alertly-header .alertly-wordmark .alertly-wordmark__text {
+  color: #fff;
+}
+
+.alertly-header .alertly-wordmark .alertly-wordmark__dot {
+  color: var(--rose, #a4264c);
+}
+
+.map-layout .map-recenter-button {
+  position: absolute;
+  right: 1rem;
+  bottom: 2rem;
+  z-index: 1000;
+  min-height: 42px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--blue);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.map-layout .map-recenter-button:hover {
+  border-color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .map-layout .map-recenter-button {
+    top: calc(var(--map-controls-top, 8.5rem) + 0.25rem);
+    bottom: auto;
+  }
+}

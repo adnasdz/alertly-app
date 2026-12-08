@@ -29,6 +29,23 @@ function FocusSelectedProfile({ profile, markerRefs }) {
   return null
 }
 
+function RecenterMapButton({ position }) {
+  const map = useMap()
+
+  return (
+    <button
+      type="button"
+      className="map-recenter-button"
+      onClick={(event) => {
+        event.stopPropagation()
+        map.panTo(position, { animate: false })
+      }}
+    >
+      Recenter Map
+    </button>
+  )
+}
+
 export default function MapView({
   profiles,
   selectedProfile,
@@ -139,6 +156,7 @@ export default function MapView({
         profile={selectedProfile}
         markerRefs={markerRefs}
       />
+      <RecenterMapButton position={demoPosition} />
     </MapContainer>
   )
 }

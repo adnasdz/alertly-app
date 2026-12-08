@@ -1,16 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
 import MapView from './features/map/MapView.jsx'
 import ProfileDetails from './features/map/ProfileDetails.jsx'
 import { demoProfiles } from './features/map/demoProfiles.js'
+import { DEMO_ROUTE } from './features/map/demoRoute.js'
 import { distanceInMeters } from './features/map/distance.js'
 import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
 import './styles/map.css'
 
 const PAGES = ['Map', 'Alerts', 'Resources', 'Settings']
-const DEMO_START = [43.8450, 18.4115]
-const DEMO_NEAR_PROFILE = [43.8556, 18.4131]
+const LAST_DEMO_STEP = DEMO_ROUTE.length - 1
+const DEMO_STEP_MS = 100
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
@@ -20,28 +21,29 @@ export default function App() {
   const [activePage, setActivePage] = useState('Map')
   const [query, setQuery] = useState('')
   const [selectedProfileId, setSelectedProfileId] = useState(null)
-  const [isNearProfile, setIsNearProfile] = useState(false)
-  
-const [alertRadius, setAlertRadius] = useState(() => {
-  try {
-    const savedRadius = Number(localStorage.getItem(RADIUS_STORAGE_KEY))
-    return ALERT_RADIUS_OPTIONS.includes(savedRadius) ? savedRadius : 250
-  } catch {
-    return 250
-  }
-})
-
-const [alertsEnabled, setAlertsEnabled] = useState(() => {
-  try {
-    return localStorage.getItem(ALERTS_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-})
-
   const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
+  const [demoStep, setDemoStep] = useState(0)
+  const [isDemoPlaying, setIsDemoPlaying] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
+
+  const [alertRadius, setAlertRadius] = useState(() => {
+    try {
+      const savedRadius = Number(localStorage.getItem(RADIUS_STORAGE_KEY))
+      return ALERT_RADIUS_OPTIONS.includes(savedRadius) ? savedRadius : 250
+    } catch {
+      return 250
+    }
+  })
+
+  const [alertsEnabled, setAlertsEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(ALERTS_STORAGE_KEY) !== 'false'
+    } catch {
+      return true
+    }
+  })
+
   const [emergencyContact, setEmergencyContact] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY))
@@ -51,7 +53,8 @@ const [alertsEnabled, setAlertsEnabled] = useState(() => {
   })
 
   const search = query.trim().toLowerCase()
-  const demoPosition = isNearProfile ? DEMO_NEAR_PROFILE : DEMO_START
+  const demoPosition = DEMO_ROUTE[demoStep]
+  const isDemoFinished = demoStep === LAST_DEMO_STEP
 
   const visibleProfiles = demoProfiles
     .map((profile) => ({
@@ -76,91 +79,124 @@ const [alertsEnabled, setAlertsEnabled] = useState(() => {
     setEmergencyContact(contact)
   }
 
-function changeAlertRadius(event) {
-  const nextRadius = Number(event.target.value)
-
-  setAlertRadius(nextRadius)
-  setProximityAlerts([])
-
-  try {
-    localStorage.setItem(RADIUS_STORAGE_KEY, String(nextRadius))
-  } catch {
-    // A blocked browser store should not prevent changing the radius.
-  }
-}
-
-function changeAlertsEnabled(enabled) {
-  setAlertsEnabled(enabled)
-
-  if (!enabled) {
+  function changeAlertRadius(event) {
+    const nextRadius = Number(event.target.value)
+    setAlertRadius(nextRadius)
     setProximityAlerts([])
+
+    try {
+      localStorage.setItem(RADIUS_STORAGE_KEY, String(nextRadius))
+    } catch {
+      // The setting still applies for this session.
+    }
   }
 
-  try {
-    localStorage.setItem(ALERTS_STORAGE_KEY, String(enabled))
-  } catch {
-    // The setting still applies for this session.
-  }
-}
+  function changeAlertsEnabled(enabled) {
+    setAlertsEnabled(enabled)
 
-  function moveDemoPosition() {
-    const nextPosition = isNearProfile ? DEMO_START : DEMO_NEAR_PROFILE
-    if (!alertsEnabled) {
-  setIsNearProfile(!isNearProfile)
-  return
-}
-    const nextAlerts = []
-
-    for (const profile of demoProfiles) {
-      const previousDistance = distanceInMeters(demoPosition, profile.coordinates)
-      const nextDistance = distanceInMeters(nextPosition, profile.coordinates)
-
-      if (previousDistance > alertRadius && nextDistance <= alertRadius) {
-        nextAlerts.push({
-          id: profile.id,
-          distance: Math.round(nextDistance),
-        })
-      }
+    if (!enabled) {
+      setProximityAlerts([])
     }
 
-    setProximityAlerts(nextAlerts)
-
-    if (nextAlerts.length > 0) {
-      const createdAt = new Date().toISOString()
-
-      setAlertHistory((previous) => [
-        ...nextAlerts.map((alert, index) => ({
-          ...alert,
-          eventId: previous.length + index + 1,
-          createdAt,
-          radius: alertRadius,
-        })),
-        ...previous,
-      ])
+    try {
+      localStorage.setItem(ALERTS_STORAGE_KEY, String(enabled))
+    } catch {
+      // The setting still applies for this session.
     }
-
-    setIsNearProfile(!isNearProfile)
   }
 
   function viewAlertProfile(profileId) {
-  setQuery('')
-  setOnlyWithinRadius(false)
-  setSelectedProfileId(profileId)
-  setActivePage('Map')
-}
+    setQuery('')
+    setOnlyWithinRadius(false)
+    setSelectedProfileId(profileId)
+    setActivePage('Map')
+  }
+
+  function resetDemo() {
+    setIsDemoPlaying(false)
+    setDemoStep(0)
+    setProximityAlerts([])
+  }
+
+  const advanceDemo = useCallback(() => {
+    const nextStep = demoStep + 1
+    const nextPosition = DEMO_ROUTE[nextStep]
+
+    if (!nextPosition) {
+      setIsDemoPlaying(false)
+      return
+    }
+
+    if (alertsEnabled) {
+      const nextAlerts = []
+
+      for (const profile of demoProfiles) {
+        const previousDistance = distanceInMeters(
+          demoPosition,
+          profile.coordinates,
+        )
+        const nextDistance = distanceInMeters(
+          nextPosition,
+          profile.coordinates,
+        )
+
+        if (previousDistance > alertRadius && nextDistance <= alertRadius) {
+          nextAlerts.push({
+            id: profile.id,
+            distance: Math.round(nextDistance),
+          })
+        }
+      }
+
+      if (nextAlerts.length > 0) {
+        const createdAt = new Date().toISOString()
+
+        setProximityAlerts(nextAlerts)
+        setAlertHistory((previous) => [
+          ...nextAlerts.map((alert, index) => ({
+            ...alert,
+            eventId: previous.length + index + 1,
+            createdAt,
+            radius: alertRadius,
+          })),
+          ...previous,
+        ])
+      }
+    }
+
+    setDemoStep(nextStep)
+
+    if (nextStep === LAST_DEMO_STEP) {
+      setIsDemoPlaying(false)
+    }
+  }, [demoStep, demoPosition, alertsEnabled, alertRadius])
+
+  useEffect(() => {
+    if (!isDemoPlaying) return
+
+    const timer = window.setTimeout(advanceDemo, DEMO_STEP_MS)
+    return () => window.clearTimeout(timer)
+  }, [isDemoPlaying, advanceDemo])
+
+  let demoButtonLabel = demoStep === 0 ? 'Start demo' : 'Resume'
+
+  if (isDemoPlaying) {
+    demoButtonLabel = 'Pause'
+  } else if (isDemoFinished) {
+    demoButtonLabel = 'Demo complete'
+  }
 
   return (
     <main className="alertly-page">
       <header className="alertly-header alertly-header--capsule">
         <h1 className="alertly-wordmark">
-          <svg
-            className="alertly-mark"
-            viewBox="0 0 64 64"
-            aria-hidden="true"
-          >
+          <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
             <use href="/alertly-sign.svg#alertly-mark" />
           </svg>
-          Alertly<span>.</span>
+
+          <span className="alertly-wordmark__text">
+            Alertly<span className="alertly-wordmark__dot">.</span>
+          </span>
         </h1>
 
         <nav className="alertly-nav" aria-label="Main navigation">
@@ -205,9 +241,18 @@ function changeAlertsEnabled(enabled) {
               <button
                 type="button"
                 className="demo-toolbar__button"
-                onClick={moveDemoPosition}
+                disabled={isDemoFinished}
+                onClick={() => setIsDemoPlaying((playing) => !playing)}
               >
-                {isNearProfile ? 'Reset position' : 'Advance demo'}
+                {demoButtonLabel}
+              </button>
+
+              <button
+                type="button"
+                className="demo-toolbar__button"
+                onClick={resetDemo}
+              >
+                Reset
               </button>
             </div>
 
@@ -218,7 +263,8 @@ function changeAlertsEnabled(enabled) {
 
                   {proximityAlerts.map((alert) => (
                     <p key={alert.id}>
-                      Demo location {alert.id} is {alert.distance} m away.
+                      Demo location {alert.id} entered your alert radius at{' '}
+                      {alert.distance} m.
                     </p>
                   ))}
 
@@ -243,9 +289,7 @@ function changeAlertsEnabled(enabled) {
               <h2 id="profiles-title">Demo Profiles</h2>
               <span className="profiles-panel__count" aria-live="polite">
                 {visibleProfiles.length}
-                <span className="profiles-panel__sr-only">
-                  {' '}profiles shown
-                </span>
+                <span className="profiles-panel__sr-only"> profiles shown</span>
               </span>
             </div>
 
@@ -309,11 +353,11 @@ function changeAlertsEnabled(enabled) {
       </div>
 
       {activePage === 'Alerts' && (
-  <AlertsHistory
-    alerts={alertHistory}
-    onViewProfile={viewAlertProfile}
-  />
-)}
+        <AlertsHistory
+          alerts={alertHistory}
+          onViewProfile={viewAlertProfile}
+        />
+      )}
 
       {activePage === 'Resources' && (
         <section className="alerts-history">
@@ -328,14 +372,14 @@ function changeAlertsEnabled(enabled) {
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
-  contact={emergencyContact}
-  onSave={saveEmergencyContact}
-  alertRadius={alertRadius}
-  radiusOptions={ALERT_RADIUS_OPTIONS}
-  onRadiusChange={changeAlertRadius}
-  alertsEnabled={alertsEnabled}
-onAlertsEnabledChange={changeAlertsEnabled}
-/>
+          contact={emergencyContact}
+          onSave={saveEmergencyContact}
+          alertRadius={alertRadius}
+          radiusOptions={ALERT_RADIUS_OPTIONS}
+          onRadiusChange={changeAlertRadius}
+          alertsEnabled={alertsEnabled}
+          onAlertsEnabledChange={changeAlertsEnabled}
+        />
       </div>
     </main>
   )
