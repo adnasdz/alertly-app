@@ -1,29 +1,63 @@
 
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const db = require('../db/connection');
 
 const router = express.Router();
 
-// USER REGISTRATION
+// HASH IDENTITY NUMBER
+function hashIdentityNumber(identityNumber) {
+  return crypto
+    .createHash('sha256')
+    .update(identityNumber.trim().toUpperCase())
+    .digest('hex');
+}
+
+// USER REGISTRATION WITH IDENTITY VERIFICATION
 router.post('/register', (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const {
+      first_name,
+      last_name,
+      identity_number,
+      email,
+      password
+    } = req.body;
 
-    if (!name || !email || !password) {
+    // Check required fields
+    if (
+      typeof first_name !== 'string' ||
+      typeof last_name !== 'string' ||
+      typeof identity_number !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !first_name.trim() ||
+      !last_name.trim() ||
+      !identity_number.trim() ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
-        error: 'Name, email and password are required.'
+        error: 'First name, last name, identity number, email and password are required.'
       });
     }
 
+    // Check password length
     if (password.length < 8) {
       return res.status(400).json({
         error: 'Password must contain at least 8 characters.'
       });
     }
 
+    const normalizedFirstName = first_name.trim();
+    const normalizedLastName = last_name.trim();
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Hash identity number
+    const identityHash = hashIdentityNumber(identity_number);
+
+    // Check whether email already exists
     const existingUser = db.prepare(
       'SELECT id FROM users WHERE email = ?'
     ).get(normalizedEmail);
@@ -34,27 +68,87 @@ router.post('/register', (req, res) => {
       });
     }
 
+    // Hash password
     const passwordHash = bcrypt.hashSync(password, 10);
 
-    const result = db.prepare(`
-      INSERT INTO users (name, email, password_hash, role)
-      VALUES (?, ?, ?, 'user')
-    `).run(name.trim(), normalizedEmail, passwordHash);
+    // Register user and mark identity record as used
+    const registerUser = db.transaction(() => {
 
-    const user = {
-      id: result.lastInsertRowid,
-      name: name.trim(),
-      email: normalizedEmail,
-      role: 'user'
-    };
+      // Find matching unused fictional identity
+      const identityRecord = db.prepare(`
+        SELECT id
+        FROM demo_identity_records
+        WHERE first_name = ? COLLATE NOCASE
+          AND last_name = ? COLLATE NOCASE
+          AND identity_number_hash = ?
+          AND used_by_user_id IS NULL
+      `).get(
+        normalizedFirstName,
+        normalizedLastName,
+        identityHash
+      );
+
+      if (!identityRecord) {
+        const error = new Error('Identity verification failed.');
+        error.status = 403;
+        throw error;
+      }
+
+      const fullName = `${normalizedFirstName} ${normalizedLastName}`;
+
+      // Create user account
+      const result = db.prepare(`
+        INSERT INTO users (name, email, password_hash, role)
+        VALUES (?, ?, ?, 'user')
+      `).run(
+        fullName,
+        normalizedEmail,
+        passwordHash
+      );
+
+      // Mark identity record as used
+      const updateIdentity = db.prepare(`
+        UPDATE demo_identity_records
+        SET used_by_user_id = ?,
+            used_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND used_by_user_id IS NULL
+      `).run(result.lastInsertRowid, identityRecord.id);
+
+      if (updateIdentity.changes !== 1) {
+        throw new Error('Identity record could not be reserved.');
+      }
+
+      return {
+        id: result.lastInsertRowid,
+        name: fullName,
+        email: normalizedEmail,
+        role: 'user'
+      };
+    });
+
+    const user = registerUser();
 
     req.session.user = user;
 
     return res.status(201).json({
-      message: 'Registration successful.',
+      message: 'Registration and identity verification successful.',
       user
     });
+
   } catch (error) {
+    if (error.status === 403) {
+      return res.status(403).json({
+        error: 'Identity verification failed. Check your details or use an unused demo identity.'
+      });
+    }
+
+    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      return res.status(409).json({
+        error: 'Email is already registered or identity record is already used.'
+      });
+    }
+
     console.error('Registration error:', error);
 
     return res.status(500).json({
