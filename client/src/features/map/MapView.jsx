@@ -10,8 +10,8 @@ import {
   TileLayer,
   useMap,
 } from 'react-leaflet'
-import { DEMO_ROUTE } from './demoRoute.js'
-import { demoZones } from './demoZones.js'
+import { DEMO_ROUTE } from './data/demoRoute.js'
+import { demoZones } from './data/demoZones.js'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
