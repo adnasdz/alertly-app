@@ -1,4 +1,4 @@
-import ProfileDetails from './ProfileDetails.jsx'
+
 
 export default function ProfilesPanel({
   visibleProfiles,
@@ -76,11 +76,6 @@ export default function ProfilesPanel({
             ))}
           </ul>
         )}
-  
-        <ProfileDetails
-          profile={selectedProfile}
-          onClose={() => setSelectedProfileId(null)}
-        />
   
         <p className="demo-data-note">
           Student prototype · Fictional data

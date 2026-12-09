@@ -1,5 +1,6 @@
 import MapView from './MapView.jsx'
 import ProfilesPanel from './ProfilesPanel.jsx'
+import ProfileDetails from './ProfileDetails.jsx'
 
 export default function MapPage({
   theme,
@@ -117,6 +118,16 @@ export default function MapPage({
     hasProfileWithinRadius={hasProfileWithinRadius}
     showDemoZones={showDemoZones}
   />
+
+{selectedProfile && (
+  <div className="map-profile-overlay">
+    <ProfileDetails
+      profile={selectedProfile}
+      onClose={() => setSelectedProfileId(null)}
+    />
+  </div>
+)}
+
       </section>
   
       <ProfilesPanel
