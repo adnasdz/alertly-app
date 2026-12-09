@@ -6,10 +6,12 @@ import {
   Pane,
   Polyline,
   Popup,
+  Polygon,
   TileLayer,
   useMap,
 } from 'react-leaflet'
 import { DEMO_ROUTE } from './demoRoute.js'
+import { demoZones } from './demoZones.js'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
@@ -35,16 +37,29 @@ function RecenterMapButton({ position }) {
   const map = useMap()
 
   return (
-    <button
-      type="button"
-      className="map-recenter-button"
-      onClick={(event) => {
-        event.stopPropagation()
-        map.panTo(position, { animate: false })
-      }}
-    >
-      Recenter Map
-    </button>
+    <div className="map-view-controls" onClick={(event) => event.stopPropagation()}>
+      <button
+        type="button"
+        className="map-recenter-button"
+        onClick={() =>
+          map.fitBounds(DEMO_ROUTE, {
+            paddingTopLeft: [32, 120],
+            paddingBottomRight: [32, 130],
+            animate: false,
+          })
+        }
+      >
+        Show Full Route
+      </button>
+
+      <button
+        type="button"
+        className="map-recenter-button"
+        onClick={() => map.panTo(position, { animate: false })}
+      >
+        Recenter Map
+      </button>
+    </div>
   )
 }
 
@@ -55,8 +70,13 @@ export default function MapView({
   demoPosition,
   demoStep,
   alertRadius,
+  hasProfileWithinRadius,
+  showDemoZones,
+  theme,
 }) {
   const markerRefs = useRef(new Map())
+  const tileTheme = theme === 'light' ? 'light' : 'dark'
+  const radiusColor = hasProfileWithinRadius ? '#A4264C' : '#82AFFF'
 
   return (
     <MapContainer
@@ -83,7 +103,7 @@ export default function MapView({
 </svg>
 
       <TileLayer
-        url={`${CARTO_URL}/dark_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
+       url={`${CARTO_URL}/${tileTheme}_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
         subdomains="abcd"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
       />
@@ -94,10 +114,31 @@ export default function MapView({
         style={{ zIndex: 350, pointerEvents: 'none' }}
       >
         <TileLayer
-          url={`${CARTO_URL}/dark_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
+          url={`${CARTO_URL}/${tileTheme}_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
           subdomains="abcd"
         />
       </Pane>
+
+{showDemoZones &&
+  demoZones.map((zone) => (
+    <Polygon
+      key={zone.id}
+      positions={zone.coordinates}
+      pathOptions={{
+        color: '#b99aff',
+        fillColor: '#b99aff',
+        fillOpacity: 0.14,
+        dashArray: '6 6',
+        weight: 2,
+      }}
+    >
+      <Popup>
+        <strong>{zone.name}</strong>
+        <br />
+        Fictional area for the student demo.
+      </Popup>
+    </Polygon>
+  ))}
 
 <Polyline
   positions={DEMO_ROUTE}
@@ -122,16 +163,16 @@ export default function MapView({
 )}
 
       <Circle
-        center={demoPosition}
-        radius={alertRadius}
-        interactive={false}
-        pathOptions={{
-          color: '#82AFFF',
-          fillColor: '#82AFFF',
-          fillOpacity: 0.16,
-          weight: 2,
-        }}
-      />
+  center={demoPosition}
+  radius={alertRadius}
+  interactive={false}
+  pathOptions={{
+    color: radiusColor,
+    fillColor: radiusColor,
+    fillOpacity: hasProfileWithinRadius ? 0.24 : 0.16,
+    weight: 2,
+  }}
+/>
 
       <CircleMarker
         center={demoPosition}

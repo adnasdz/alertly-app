@@ -10,6 +10,7 @@ import SettingsPage from './features/settings/SettingsPage.jsx'
 import ResourcesPage from './features/resources/ResourcesPage.jsx'
 import './styles/map.css'
 
+const THEME_STORAGE_KEY = 'alertly.theme'
 const PAGES = ['Map', 'Alerts', 'Resources', 'Settings']
 const LAST_DEMO_STEP = DEMO_ROUTE.length - 1
 const DEMO_STEP_MS = 100
@@ -21,12 +22,20 @@ const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
 export default function App() {
   const [activePage, setActivePage] = useState('Map')
   const [query, setQuery] = useState('')
+  const [theme, setTheme] = useState(() => {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+})
   const [selectedProfileId, setSelectedProfileId] = useState(null)
   const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [demoStep, setDemoStep] = useState(0)
   const [isDemoPlaying, setIsDemoPlaying] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
+  const [showDemoZones, setShowDemoZones] = useState(false)
 
   const [alertRadius, setAlertRadius] = useState(() => {
     try {
@@ -55,6 +64,9 @@ export default function App() {
 
   const search = query.trim().toLowerCase()
   const demoPosition = DEMO_ROUTE[demoStep]
+  const hasProfileWithinRadius = demoProfiles.some(
+  (profile) => distanceInMeters(demoPosition, profile.coordinates) <= alertRadius,
+)
   const isDemoFinished = demoStep === LAST_DEMO_STEP
 
   const visibleProfiles = demoProfiles
@@ -187,8 +199,18 @@ export default function App() {
     demoButtonLabel = 'Demo complete'
   }
 
+  function changeTheme(nextTheme) {
+  setTheme(nextTheme)
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
+  } catch {
+    // The selected theme still applies for this session.
+  }
+}
+
   return (
-    <main className="alertly-page">
+    <main className="alertly-page" data-theme={theme}>
       <header className="alertly-header alertly-header--capsule">
         <h1 className="alertly-wordmark">
           <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -255,6 +277,27 @@ export default function App() {
               >
                 Reset
               </button>
+
+<div className="demo-legend">
+  <span className="demo-legend__label">
+    <span className="demo-legend__dot demo-legend__dot--location" aria-hidden="true" />
+    Your demo location
+  </span>
+
+  <span className="demo-legend__label">
+    <span className="demo-legend__dot demo-legend__dot--profile" aria-hidden="true" />
+    Sexual offenders
+  </span>
+
+  <span
+    className="demo-legend__status"
+    data-within-radius={hasProfileWithinRadius}
+    role="status"
+  >
+    {hasProfileWithinRadius ? 'Demo profile within radius' : 'No demo profiles within radius'}
+  </span>
+</div>
+
             </div>
 
             <div aria-live="polite">
@@ -277,12 +320,15 @@ export default function App() {
             </div>
 
 <MapView
+  theme={theme}
   profiles={visibleProfiles.map(({ profile }) => profile)}
   selectedProfile={selectedProfile}
   onSelectProfile={setSelectedProfileId}
   demoPosition={demoPosition}
   demoStep={demoStep}
   alertRadius={alertRadius}
+  hasProfileWithinRadius={hasProfileWithinRadius}
+  showDemoZones={showDemoZones}
 />
           </section>
 
@@ -312,6 +358,15 @@ export default function App() {
               />
               Within alert radius
             </label>
+
+            <label className="profiles-panel__radius-filter">
+  <input
+    type="checkbox"
+    checked={showDemoZones}
+    onChange={(event) => setShowDemoZones(event.target.checked)}
+  />
+  Show potentially unsafe areas
+</label>
 
             {visibleProfiles.length === 0 ? (
               <p className="profiles-panel__empty">
@@ -375,6 +430,8 @@ export default function App() {
           onRadiusChange={changeAlertRadius}
           alertsEnabled={alertsEnabled}
           onAlertsEnabledChange={changeAlertsEnabled}
+          theme={theme}
+onThemeChange={changeTheme}
         />
       </div>
     </main>

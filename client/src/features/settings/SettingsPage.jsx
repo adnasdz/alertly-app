@@ -9,6 +9,8 @@ export default function SettingsPage({
   onRadiusChange,
   alertsEnabled,
 onAlertsEnabledChange,
+theme,
+onThemeChange,
 }) {
   const [name, setName] = useState(contact?.name ?? '')
   const [phone, setPhone] = useState(contact?.phone ?? '')
@@ -68,59 +70,28 @@ onAlertsEnabledChange,
       </header>
 
       <div className="settings-grid">
-        <section
-          className="settings-card settings-card--map"
-          aria-labelledby="map-preferences-title"
-        >
-          <div className="settings-card__header">
-            <h3 id="map-preferences-title">Map Preferences</h3>
-            <p>Choose when proximity alerts appear.</p>
-          </div>
-
-          <div className="settings-field">
-            <label htmlFor="settings-alert-radius">Alert radius</label>
-            <select
-              id="settings-alert-radius"
-              value={alertRadius}
-              onChange={onRadiusChange}
-              aria-describedby="settings-radius-hint"
-            >
-              {radiusOptions.map((radius) => (
-                <option key={radius} value={radius}>
-                  {radius.toLocaleString('en-GB')} m
-                </option>
-              ))}
-            </select>
-
-            <p id="settings-radius-hint" className="settings-field__hint">
-              Changes apply immediately on the map.
-            </p>
-          </div>
-        </section>
 
 <section
-  className="settings-card settings-card--alerts"
-  aria-labelledby="alert-preferences-title"
+  className="settings-card settings-card--map"
+  aria-labelledby="appearance-title"
 >
   <div className="settings-card__header">
-    <h3 id="alert-preferences-title">Alert Preferences</h3>
-    <p id="proximity-alerts-hint">
-      Show an alert when your demo location enters the selected radius.
-    </p>
+    <h3 id="appearance-title">Appearance</h3>
+    <p>Choose how Alertly and the map look.</p>
   </div>
 
-  <label className="settings-toggle">
-    <span>Proximity alerts</span>
-    <input
-      type="checkbox"
-      role="switch"
-      checked={alertsEnabled}
-      aria-describedby="proximity-alerts-hint"
-      onChange={(event) => onAlertsEnabledChange(event.target.checked)}
-    />
-  </label>
+  <div className="settings-field">
+    <label htmlFor="settings-theme">Theme</label>
+    <select
+      id="settings-theme"
+      value={theme}
+      onChange={(event) => onThemeChange(event.target.value)}
+    >
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+    </select>
+  </div>
 </section>
-
 
         <section
           className="settings-card settings-card--contact"
@@ -179,6 +150,60 @@ onAlertsEnabledChange,
             </p>
           </form>
         </section>
+
+        <section
+  className="settings-card settings-card--alerts"
+  aria-labelledby="alert-preferences-title"
+>
+  <div className="settings-card__header">
+    <h3 id="alert-preferences-title">Alert Preferences</h3>
+    <p id="proximity-alerts-hint">
+      Show an alert when your demo location enters the selected radius.
+    </p>
+  </div>
+
+  <label className="settings-toggle">
+    <span>Proximity alerts</span>
+    <input
+      type="checkbox"
+      role="switch"
+      checked={alertsEnabled}
+      aria-describedby="proximity-alerts-hint"
+      onChange={(event) => onAlertsEnabledChange(event.target.checked)}
+    />
+  </label>
+</section>
+
+        <section
+          className="settings-card settings-card--map"
+          aria-labelledby="map-preferences-title"
+        >
+          <div className="settings-card__header">
+            <h3 id="map-preferences-title">Map Preferences</h3>
+            <p>Choose when proximity alerts appear.</p>
+          </div>
+
+          <div className="settings-field">
+            <label htmlFor="settings-alert-radius">Alert radius</label>
+            <select
+              id="settings-alert-radius"
+              value={alertRadius}
+              onChange={onRadiusChange}
+              aria-describedby="settings-radius-hint"
+            >
+              {radiusOptions.map((radius) => (
+                <option key={radius} value={radius}>
+                  {radius.toLocaleString('en-GB')} m
+                </option>
+              ))}
+            </select>
+
+            <p id="settings-radius-hint" className="settings-field__hint">
+              Changes apply immediately on the map.
+            </p>
+          </div>
+        </section>
+
       </div>
     </section>
   )
