@@ -1,0 +1,21 @@
+.empty {
+  padding: 2rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.icon {
+  padding-bottom: 0.4rem;
+}
+
+.title {
+  margin: 0.2rem 0 0.6rem;
+  color: var(--text);
+  font: 700 1.25rem var(--font-display);
+}
+
+.text {
+  margin-block: 1em;
+}

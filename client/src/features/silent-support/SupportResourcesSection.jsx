@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { ResourceItem } from "./ResourceItem";
 import { SUPPORT_RESOURCES } from "./resourcesData";
+import styles from "./SupportResourcesSection.module.css";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -7,69 +9,45 @@ const FILTERS = [
   { id: "guide", label: "Guides" },
 ];
 
+/** Filterable list of helplines and safety guides. */
 export function SupportResourcesSection() {
+  const headingId = useId();
   const [activeFilter, setActiveFilter] = useState("all");
 
-  const visibleResources = SUPPORT_RESOURCES.filter(
-    (item) => activeFilter === "all" || item.type === activeFilter
+  const visible = SUPPORT_RESOURCES.filter(
+    (item) => activeFilter === "all" || item.type === activeFilter,
   );
 
   return (
-    <section className="res" aria-labelledby="rs">
-      <h2 id="rs">Support Resources</h2>
+    <section className={styles.section} aria-labelledby={headingId}>
+      <h2 className={styles.title} id={headingId}>
+        Support Resources
+      </h2>
 
-      <div className="chips" role="group" aria-label="Filter resources">
-        {FILTERS.map((filter) => {
-          const isSelected = activeFilter === filter.id;
-          return (
-            <button
-              key={filter.id}
-              className="chip"
-              type="button"
-              aria-pressed={isSelected}
-              data-f={filter.id}
-              onClick={() => setActiveFilter(filter.id)}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="rgrid" id="rgrid">
-        {visibleResources.map((item) => (
-          <article className="r" key={item.id}>
-            <div>
-              <span className="k">{item.kindLabel}</span>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              {!item.tel && Array.isArray(item.steps) && item.steps.length > 0 && (
-                <details>
-                  <summary>Read the steps</summary>
-                  <ol>
-                    {item.steps.map((step, idx) => (
-                      <li key={idx}>{step}</li>
-                    ))}
-                  </ol>
-                </details>
-              )}
-            </div>
-
-            {item.tel && (
-              <a
-                className="btn pri"
-                href={`tel:${item.tel}`}
-                aria-label={item.ariaLabel || undefined}
-              >
-                <svg className="i" aria-hidden="true">
-                  <use href="#phone" />
-                </svg>
-                {item.ctaLabel}
-              </a>
-            )}
-          </article>
+      <div className={styles.chips} role="group" aria-label="Filter resources">
+        {FILTERS.map(({ id, label }) => (
+          <button
+            key={id}
+            className={styles.chip}
+            type="button"
+            aria-pressed={activeFilter === id}
+            onClick={() => setActiveFilter(id)}
+          >
+            {label}
+          </button>
         ))}
       </div>
+
+      {/* Tells screen-reader users the list changed after pressing a filter */}
+      <p className="sr-only" role="status">
+        Showing {visible.length} {visible.length === 1 ? "resource" : "resources"}
+      </p>
+
+      <ul className={styles.list}>
+        {visible.map((resource, index) => (
+          <ResourceItem key={resource.id} resource={resource} number={index + 1} />
+        ))}
+      </ul>
     </section>
   );
 }
