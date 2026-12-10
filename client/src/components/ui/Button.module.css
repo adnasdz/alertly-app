@@ -1,0 +1,56 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: 700 0.95rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.button:hover {
+  border-color: var(--text-2);
+}
+
+/* Main / emergency action: burgundy-pink */
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Destructive action: outlined, fills on hover */
+.danger {
+  border-color: var(--accent);
+}
+
+.danger:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (forced-colors: active) {
+  .primary {
+    border: 1px solid CanvasText;
+  }
+}

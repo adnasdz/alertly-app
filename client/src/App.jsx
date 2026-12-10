@@ -12,10 +12,11 @@ import {
   unlockAlertSound,
 } from './features/alerts/alertSound.js'
 import { findProfilesEnteringRadius } from './features/map/proximity.js'
+import { SilentSupportPage } from './features/silent-support/SilentSupportPage.jsx'
 import './styles/map.css'
 
 const THEME_STORAGE_KEY = 'alertly.theme'
-const PAGES = ['Map', 'Alerts', 'Resources', 'Settings']
+const PAGES = ['Map', 'Alerts', 'Resources', 'Settings', 'Silent Support']
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
@@ -25,12 +26,12 @@ export default function App() {
   const [activePage, setActivePage] = useState('Map')
   const [query, setQuery] = useState('')
   const [theme, setTheme] = useState(() => {
-  try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
-  }
-})
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
+    } catch {
+      return 'dark'
+    }
+  })
   const [selectedProfileId, setSelectedProfileId] = useState(null)
   const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
@@ -61,46 +62,46 @@ export default function App() {
     }
   })
 
-const handleDemoStep = useCallback((previousPosition, nextPosition) => {
-  if (!alertsEnabled) return
+  const handleDemoStep = useCallback((previousPosition, nextPosition) => {
+    if (!alertsEnabled) return
 
-  const nextAlerts = findProfilesEnteringRadius(
-    demoProfiles,
-    previousPosition,
-    nextPosition,
-    alertRadius,
-  )
+    const nextAlerts = findProfilesEnteringRadius(
+      demoProfiles,
+      previousPosition,
+      nextPosition,
+      alertRadius,
+    )
 
-  if (nextAlerts.length === 0) return
-  playAlertSound()
+    if (nextAlerts.length === 0) return
+    playAlertSound()
 
-  const createdAt = new Date().toISOString()
+    const createdAt = new Date().toISOString()
 
-  setProximityAlerts(nextAlerts)
-  setAlertHistory((previous) => [
-    ...nextAlerts.map((alert, index) => ({
-      ...alert,
-      eventId: previous.length + index + 1,
-      createdAt,
-      radius: alertRadius,
-    })),
-    ...previous,
-  ])
-}, [alertsEnabled, alertRadius])
+    setProximityAlerts(nextAlerts)
+    setAlertHistory((previous) => [
+      ...nextAlerts.map((alert, index) => ({
+        ...alert,
+        eventId: previous.length + index + 1,
+        createdAt,
+        radius: alertRadius,
+      })),
+      ...previous,
+    ])
+  }, [alertsEnabled, alertRadius])
 
-const {
-  demoStep,
-  demoPosition,
-  isDemoFinished,
-  demoButtonLabel,
-  toggleDemo,
-  resetRoute,
-} = useDemoRoute(handleDemoStep)
+  const {
+    demoStep,
+    demoPosition,
+    isDemoFinished,
+    demoButtonLabel,
+    toggleDemo,
+    resetRoute,
+  } = useDemoRoute(handleDemoStep)
 
-function resetDemo() {
-  resetRoute()
-  setProximityAlerts([])
-}
+  function resetDemo() {
+    resetRoute()
+    setProximityAlerts([])
+  }
 
   const search = query.trim().toLowerCase()
   const hasProfileWithinRadius = demoProfiles.some(
@@ -165,17 +166,17 @@ function resetDemo() {
 
 
   function changeTheme(nextTheme) {
-  setTheme(nextTheme)
+    setTheme(nextTheme)
 
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
-  } catch {
-    // The selected theme still applies for this session.
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
+    } catch {
+      // The selected theme still applies for this session.
+    }
   }
-}
 
   return (
-    <main className="alertly-page" data-theme={theme}>
+    <div className="alertly-page" data-theme={theme}>
       <header className="alertly-header alertly-header--capsule">
         <h1 className="alertly-wordmark">
           <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -211,9 +212,9 @@ function resetDemo() {
           onRadiusChange={changeAlertRadius}
           isDemoFinished={isDemoFinished}
           onToggleDemo={async () => {
-  await unlockAlertSound()
-  toggleDemo()
-}}
+            await unlockAlertSound()
+            toggleDemo()
+          }}
           demoButtonLabel={demoButtonLabel}
           onResetDemo={resetDemo}
           hasProfileWithinRadius={hasProfileWithinRadius}
@@ -231,17 +232,21 @@ function resetDemo() {
         />
       </div>
 
-{activePage === 'Alerts' && (
-  <AlertsHistory
-    alerts={alertHistory}
-    onViewProfile={viewAlertProfile}
-    onClearHistory={() => setAlertHistory([])}
-  />
-)}
+      {activePage === 'Alerts' && (
+        <AlertsHistory
+          alerts={alertHistory}
+          onViewProfile={viewAlertProfile}
+          onClearHistory={() => setAlertHistory([])}
+        />
+      )}
 
-{activePage === 'Resources' && (
-  <ResourcesPage onOpenSettings={() => setActivePage('Settings')} />
-)}
+      {activePage === 'Resources' && (
+        <ResourcesPage onOpenSettings={() => setActivePage('Settings')} />
+      )}
+
+      {activePage === 'Silent Support' && (
+        <SilentSupportPage showHeader={false} />
+      )}
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
@@ -253,9 +258,9 @@ function resetDemo() {
           alertsEnabled={alertsEnabled}
           onAlertsEnabledChange={changeAlertsEnabled}
           theme={theme}
-onThemeChange={changeTheme}
+          onThemeChange={changeTheme}
         />
       </div>
-    </main>
+    </div>
   )
 }

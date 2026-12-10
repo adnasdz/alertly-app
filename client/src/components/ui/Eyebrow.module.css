@@ -1,0 +1,10 @@
+.eyebrow {
+  color: var(--text-2);
+  font: 600 0.8125rem var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.strong {
+  color: var(--text);
+}

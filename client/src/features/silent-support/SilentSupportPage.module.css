@@ -1,0 +1,39 @@
+.wrap {
+  width: min(var(--content-width), 100% - var(--page-gutter));
+  margin-inline: auto;
+}
+
+/* <main> is only focused by the skip link; no ring needed on the whole page */
+.main:focus {
+  outline: none;
+}
+
+.hero {
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(1.25rem, 3vw, 2rem);
+}
+
+.title {
+  font: 800 clamp(2.5rem, 8vw, 4.5rem)/1.05 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.period {
+  color: var(--accent);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.spacer {
+  height: 7rem;
+}
+
+@media (max-width: 800px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,44 @@
+/*
+  Alertly design tokens.
+  Every colour, font and radius used by the app is defined here, once.
+  Components never hard-code a colour: they read these variables.
+
+  Note: CSS variables cannot be used inside @media queries, so the two
+  responsive breakpoints are repeated as literals in the component styles:
+    800px - two-column layouts collapse to one column
+    640px - mobile layout (floating "Call Police" button appears)
+*/
+:root {
+  /* Typography: Outfit for logo + headings, Source Sans 3 for everything else */
+  --font-display: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Primary colours */
+  --bg: #000000;            /* primary background */
+  --surface: #0d1424;       /* dark navy: cards and forms */
+  --text: #f5f4fa;          /* primary text */
+  --text-2: #b9c1d0;        /* secondary text */
+  --border: #30394a;        /* borders */
+  --accent: #a4264c;        /* burgundy-pink: Feeling Unsafe? + primary emergency actions */
+  --accent-hover: #a8426e;  /* hover for burgundy-pink actions */
+  --mint: #8ddbc4;          /* active navigation + selected items */
+  --blue: #82afff;          /* demo controls, focus states, links */
+
+  /* Consistency details */
+  --capsule-header: #000000e7; /* capsule header */
+  --demo-panel: #0000009b;     /* Demo Profiles panel (not used on this page yet) */
+  --nav-capsule: #151f33;      /* navigation capsule background */
+  --nav-active: #293d61;       /* active navigation item */
+
+  /* Shape */
+  --radius-sm: 12px;   /* buttons, inputs, status messages */
+  --radius-md: 16px;   /* empty state, avatar, big call button */
+  --radius-lg: 20px;   /* cards */
+  --radius-xl: 24px;   /* "Feeling Unsafe?" banner */
+  --radius-pill: 999px;
+
+  --shadow-float: 0 8px 24px #000000b3;
+
+  --content-width: 1120px;
+  --page-gutter: 2.5rem;
+}

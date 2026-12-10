@@ -1,16 +1,60 @@
-# React + Vite
+# Alertly client (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Silent Support page. No UI library, no CSS framework: plain CSS with **CSS Modules**.
 
-Currently, two official plugins are available:
+## Styling: three layers
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Layer | Where | What goes there |
+|---|---|---|
+| **Tokens** | `src/styles/tokens.css` | Every colour, font and radius. **Change the brand here, nowhere else.** |
+| **Base** | `src/styles/base.css` | Reset, body, focus ring, `.sr-only`, reduced-motion. No component styles. |
+| **Components** | `Component.module.css` next to each component | Styles for that one component only. Class names are scoped automatically, so they can never clash. |
 
-## React Compiler
+Rules of thumb:
+- Components read `var(--token)`; they never hard-code a colour.
+- One `.module.css` per component, imported as `import styles from "./X.module.css"`.
+- Breakpoints are literals (`800px`, `640px`) because CSS variables don't work inside `@media`.
+- Comments in CSS are `/* like this */`. `//` is **not** valid CSS.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Palette (see `tokens.css`)
+Fonts: **Outfit** (logo, headings 600/700/800) and **Source Sans 3** (everything else 400-700).
 
-## Expanding the Oxlint configuration
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#000000` | page background |
+| `--surface` | `#0D1424` | cards, forms |
+| `--text` / `--text-2` | `#F5F4FA` / `#B9C1D0` | primary / secondary text |
+| `--border` | `#30394A` | borders |
+| `--accent` / `--accent-hover` | `#A4264C` / `#A8426E` | Feeling Unsafe? + emergency actions |
+| `--mint` | `#8DDBC4` | active navigation, selected items |
+| `--blue` | `#82AFFF` | focus, links, demo controls |
+| `--capsule-header` | `#000000E7` | capsule header |
+| `--demo-panel` | `#0000009B` | Demo Profiles panel (not on this page yet) |
+| `--nav-capsule` / `--nav-active` | `#151F33` / `#293D61` | navigation capsule / active item |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Structure
+
+```
+src/
+  main.jsx, App.jsx
+  styles/                 tokens.css, base.css
+  components/
+    ui/                   Button, ButtonRow, Card, Eyebrow, Icon, StatusMessage, TextField
+    layout/               SiteHeader, SkipLink
+  features/silent-support/
+    SilentSupportPage.jsx           page layout
+    SosBanner.jsx                   "Feeling Unsafe?" + Call Police
+    EmergencyContactCard.jsx        state machine: view | form | confirm
+      EmptyContact / ContactSummary / ContactForm / DeleteConfirm
+    ShareLocationCard.jsx           geolocation, copy, share
+    SupportResourcesSection.jsx     filter + list
+      ResourceItem.jsx
+    CallPoliceFab.jsx               floating call button (phones)
+    resourcesData.js                the helplines and guides (edit content here)
+    constants.js                    POLICE_NUMBER
+    contact.js, useSavedContact.js  validation, formatting, localStorage
+```
+
+## Before launch
+- Confirm the numbers are current: 122 (Police), 1265 (FBiH), 1264 (Republika Srpska), 033 222 000 (Sarajevo Canton).
+- Police number lives in `constants.js`; helplines and guides live in `resourcesData.js`.
