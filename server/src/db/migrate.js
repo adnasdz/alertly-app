@@ -3,23 +3,49 @@ const fs = require('fs');
 const path = require('path');
 const db = require('./connection');
 
-// Folder containing SQL migration files
 const migrationsDir = path.join(__dirname, 'migrations');
 
-// Get all SQL files and sort them by name
+// Keep track of migrations that have already been executed
+db.exec(`
+  CREATE TABLE IF NOT EXISTS schema_migrations (
+    filename TEXT PRIMARY KEY,
+    applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
 const migrationFiles = fs
   .readdirSync(migrationsDir)
   .filter((file) => file.endsWith('.sql'))
   .sort();
 
-// Execute each migration
+const checkMigration = db.prepare(
+  'SELECT filename FROM schema_migrations WHERE filename = ?'
+);
+
+const recordMigration = db.prepare(
+  'INSERT INTO schema_migrations (filename) VALUES (?)'
+);
+
 for (const file of migrationFiles) {
+  const alreadyApplied = checkMigration.get(file);
+
+  if (alreadyApplied) {
+    console.log(`Skipping already applied migration: ${file}`);
+    continue;
+  }
+
   const sql = fs.readFileSync(
     path.join(migrationsDir, file),
     'utf8'
   );
 
-  db.exec(sql);
+  const applyMigration = db.transaction(() => {
+    db.exec(sql);
+    recordMigration.run(file);
+  });
+
+  applyMigration();
+
   console.log(`Migration completed: ${file}`);
 }
 

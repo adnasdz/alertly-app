@@ -5,17 +5,39 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// GET ALL PROFILES
+// Convert database profile into Adna's frontend format
+function formatProfile(profile) {
+  return {
+    id: profile.profile_code,
+    firstName: profile.first_name,
+    lastName: profile.last_name,
+    age: profile.age,
+    heightCm: profile.height_cm,
+    weightKg: profile.weight_kg,
+    coordinates:
+      profile.latitude !== null && profile.longitude !== null
+        ? [profile.latitude, profile.longitude]
+        : null,
+    location: profile.location,
+    modusOperandi: profile.modus_operandi,
+    lastRecordedIncidentDate: profile.last_recorded_incident_date,
+    avatar: profile.avatar
+  };
+}
+
+// GET ALL PUBLISHED PROFILES
 router.get('/', requireAuth, (req, res) => {
   try {
     const profiles = db.prepare(`
-      SELECT * FROM demo_profiles
+      SELECT *
+      FROM demo_profiles
+      WHERE published = 1
       ORDER BY id DESC
     `).all();
 
     res.json({
       count: profiles.length,
-      profiles
+      profiles: profiles.map(formatProfile)
     });
   } catch (error) {
     console.error('Error fetching profiles:', error);
@@ -26,12 +48,15 @@ router.get('/', requireAuth, (req, res) => {
   }
 });
 
-// GET PROFILE BY ID
+// GET ONE PUBLISHED PROFILE BY PUBLIC ID
 router.get('/:id', requireAuth, (req, res) => {
   try {
-    const profile = db.prepare(
-      'SELECT * FROM demo_profiles WHERE id = ?'
-    ).get(req.params.id);
+    const profile = db.prepare(`
+      SELECT *
+      FROM demo_profiles
+      WHERE profile_code = ?
+        AND published = 1
+    `).get(req.params.id);
 
     if (!profile) {
       return res.status(404).json({
@@ -39,7 +64,9 @@ router.get('/:id', requireAuth, (req, res) => {
       });
     }
 
-    res.json({ profile });
+    res.json({
+      profile: formatProfile(profile)
+    });
   } catch (error) {
     console.error('Error fetching profile:', error);
 
