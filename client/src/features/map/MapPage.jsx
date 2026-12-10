@@ -19,8 +19,6 @@ export default function MapPage({
   setSelectedProfileId,
   demoPosition,
   demoStep,
-  showDemoZones,
-  setShowDemoZones,
   query,
   setQuery,
   onlyWithinRadius,
@@ -49,14 +47,14 @@ export default function MapPage({
             </label>
           </div>
   
-          <button
-            type="button"
-            className="demo-toolbar__button"
-            disabled={isDemoFinished}
-            onClick={onToggleDemo}
-          >
-            {demoButtonLabel}
-          </button>
+<button
+  type="button"
+  className="demo-toolbar__button"
+  disabled={isDemoFinished}
+  onClick={onToggleDemo}
+>
+  {demoButtonLabel}
+</button>
   
           <button
             type="button"
@@ -116,7 +114,6 @@ export default function MapPage({
     demoStep={demoStep}
     alertRadius={alertRadius}
     hasProfileWithinRadius={hasProfileWithinRadius}
-    showDemoZones={showDemoZones}
   />
 
 {selectedProfile && (
@@ -138,8 +135,6 @@ export default function MapPage({
   setQuery={setQuery}
   onlyWithinRadius={onlyWithinRadius}
   setOnlyWithinRadius={setOnlyWithinRadius}
-  showDemoZones={showDemoZones}
-  setShowDemoZones={setShowDemoZones}
 />
 
     </div>

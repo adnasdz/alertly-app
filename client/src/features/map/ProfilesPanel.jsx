@@ -8,8 +8,6 @@ export default function ProfilesPanel({
   setQuery,
   onlyWithinRadius,
   setOnlyWithinRadius,
-  showDemoZones,
-  setShowDemoZones,
 }) {
   return (
     <aside className="profiles-panel" aria-labelledby="profiles-title">
@@ -38,15 +36,6 @@ export default function ProfilesPanel({
           />
           Within alert radius
         </label>
-  
-        <label className="profiles-panel__radius-filter">
-    <input
-      type="checkbox"
-      checked={showDemoZones}
-      onChange={(event) => setShowDemoZones(event.target.checked)}
-    />
-    Show potentially unsafe areas
-  </label>
   
         {visibleProfiles.length === 0 ? (
           <p className="profiles-panel__empty">

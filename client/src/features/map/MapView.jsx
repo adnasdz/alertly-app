@@ -11,7 +11,6 @@ import {
   useMap,
 } from 'react-leaflet'
 import { DEMO_ROUTE } from './data/demoRoute.js'
-import { demoZones } from './data/demoZones.js'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
@@ -71,7 +70,6 @@ export default function MapView({
   demoStep,
   alertRadius,
   hasProfileWithinRadius,
-  showDemoZones,
   theme,
 }) {
   const markerRefs = useRef(new Map())
@@ -119,26 +117,6 @@ export default function MapView({
         />
       </Pane>
 
-{showDemoZones &&
-  demoZones.map((zone) => (
-    <Polygon
-      key={zone.id}
-      positions={zone.coordinates}
-      pathOptions={{
-        color: '#b99aff',
-        fillColor: '#b99aff',
-        fillOpacity: 0.14,
-        dashArray: '6 6',
-        weight: 2,
-      }}
-    >
-      <Popup>
-        <strong>{zone.name}</strong>
-        <br />
-        Fictional area for the student demo.
-      </Popup>
-    </Polygon>
-  ))}
 
 <Polyline
   positions={DEMO_ROUTE}

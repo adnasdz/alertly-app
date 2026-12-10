@@ -7,6 +7,10 @@ import { distanceInMeters } from './features/map/distance.js'
 import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
 import ResourcesPage from './features/resources/ResourcesPage.jsx'
+import {
+  playAlertSound,
+  unlockAlertSound,
+} from './features/alerts/alertSound.js'
 import { findProfilesEnteringRadius } from './features/map/proximity.js'
 import './styles/map.css'
 
@@ -31,7 +35,6 @@ export default function App() {
   const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
-  const [showDemoZones, setShowDemoZones] = useState(false)
 
   const [alertRadius, setAlertRadius] = useState(() => {
     try {
@@ -69,6 +72,7 @@ const handleDemoStep = useCallback((previousPosition, nextPosition) => {
   )
 
   if (nextAlerts.length === 0) return
+  playAlertSound()
 
   const createdAt = new Date().toISOString()
 
@@ -206,7 +210,10 @@ function resetDemo() {
           radiusOptions={ALERT_RADIUS_OPTIONS}
           onRadiusChange={changeAlertRadius}
           isDemoFinished={isDemoFinished}
-          onToggleDemo={toggleDemo}
+          onToggleDemo={async () => {
+  await unlockAlertSound()
+  toggleDemo()
+}}
           demoButtonLabel={demoButtonLabel}
           onResetDemo={resetDemo}
           hasProfileWithinRadius={hasProfileWithinRadius}
@@ -217,8 +224,6 @@ function resetDemo() {
           setSelectedProfileId={setSelectedProfileId}
           demoPosition={demoPosition}
           demoStep={demoStep}
-          showDemoZones={showDemoZones}
-          setShowDemoZones={setShowDemoZones}
           query={query}
           setQuery={setQuery}
           onlyWithinRadius={onlyWithinRadius}
