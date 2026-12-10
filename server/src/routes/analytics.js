@@ -1,11 +1,89 @@
 
 const express = require('express');
 const db = require('../db/connection');
-const { requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ALL ANALYTICS ROUTES REQUIRE ADMIN ACCESS
+// ALLOWED ANALYTICS EVENT TYPES
+const allowedEventTypes = [
+  'profile_view',
+  'zone_view',
+  'map_opened',
+  'support_opened',
+  'alert_view'
+];
+
+// CREATE ANALYTICS EVENT (AUTHENTICATED USERS)
+router.post('/events', requireAuth, (req, res) => {
+  try {
+    const { event_type, event_data } = req.body;
+
+    // Validate event type
+    if (
+      typeof event_type !== 'string' ||
+      !allowedEventTypes.includes(event_type)
+    ) {
+      return res.status(400).json({
+        error: 'Invalid analytics event type.'
+      });
+    }
+
+    // Validate optional event data
+    if (
+      event_data !== undefined &&
+      (
+        event_data === null ||
+        typeof event_data !== 'object' ||
+        Array.isArray(event_data)
+      )
+    ) {
+      return res.status(400).json({
+        error: 'Event data must be a JSON object.'
+      });
+    }
+
+    const serializedData = event_data === undefined
+      ? null
+      : JSON.stringify(event_data);
+
+    if (serializedData && serializedData.length > 2000) {
+      return res.status(400).json({
+        error: 'Event data is too large.'
+      });
+    }
+
+    // Save event with authenticated user's ID
+    const result = db.prepare(`
+      INSERT INTO analytics_events
+      (user_id, event_type, event_data)
+      VALUES (?, ?, ?)
+    `).run(
+      req.session.user.id,
+      event_type,
+      serializedData
+    );
+
+    return res.status(201).json({
+      message: 'Analytics event recorded successfully.',
+      event: {
+        id: result.lastInsertRowid,
+        user_id: req.session.user.id,
+        event_type,
+        event_data: event_data ?? null
+      }
+    });
+
+  } catch (error) {
+    console.error('Analytics tracking error:', error);
+
+    return res.status(500).json({
+      error: 'Could not record analytics event.'
+    });
+  }
+});
+
+// ALL REMAINING ANALYTICS ROUTES REQUIRE ADMIN ACCESS
 router.use(requireAdmin);
 
 // GET DASHBOARD STATISTICS
