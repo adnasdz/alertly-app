@@ -56,14 +56,9 @@
   font-size: 1.3rem;
 }
 
-.settings-form,
 .settings-field {
   display: grid;
   gap: 0.45rem;
-}
-
-.settings-form {
-  gap: 1rem;
 }
 
 .settings-field label {
@@ -83,49 +78,6 @@
 
 .settings-field__hint {
   font-size: 0.875rem;
-}
-
-.settings-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.settings-page .settings-actions button {
-  min-height: 42px;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font-weight: 700;
-}
-
-.settings-page .settings-actions .settings-button--primary {
-  border-color: transparent;
-  background: var(--settings-accent);
-  color: #180912;
-}
-
-.settings-page .settings-actions button:hover {
-  border-color: var(--settings-accent);
-}
-
-.settings-page .settings-actions .settings-button--primary:hover {
-  background: #A4264C;
-}
-
-.settings-feedback {
-  margin: 0;
-  font-size: 0.875rem;
-}
-
-.settings-feedback[data-type="success"] {
-  color: #8ddbc4;
-}
-
-.settings-feedback[data-type="error"] {
-  color: #ffacb7;
 }
 
 @media (max-width: 700px) {

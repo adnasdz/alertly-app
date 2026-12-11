@@ -1,7 +1,5 @@
 /** Pure helpers for the emergency contact. No React in here, so they are easy to test. */
 
-export const CONTACT_STORAGE_KEY = "alertly.silent.contact";
-
 /** "+387 61 000 000" -> "tel:+387610000000" */
 export function formatTelHref(phone) {
   return "tel:" + String(phone || "").replace(/[^\d+]/g, "");
@@ -16,10 +14,6 @@ export function getInitials(name) {
     .map((word) => word[0] || "")
     .join("")
     .toUpperCase();
-}
-
-export function getFirstName(name) {
-  return String(name || "").trim().split(/\s+/)[0] || "";
 }
 
 /** Returns an object with an error message per invalid field; empty object = valid. */
