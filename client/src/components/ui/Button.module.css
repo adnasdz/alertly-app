@@ -21,8 +21,9 @@
 
 /* Main / emergency action: burgundy-pink */
 .primary {
-  background: var(--accent);
   border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .primary:hover {
