@@ -1,12 +1,9 @@
 import { EmergencyContactManager } from './EmergencyContactManager.jsx'
-import { ShareLocationSettings } from './ShareLocationSettings.jsx'
 import './settings.css'
 
 export default function SettingsPage({
   contact,
   onContactChange,
-  supportLocationSharing,
-  onSupportLocationSharingChange,
   alertRadius,
   radiusOptions,
   onRadiusChange,
@@ -19,7 +16,7 @@ export default function SettingsPage({
     <section className="settings-page" aria-labelledby="settings-title">
       <header className="settings-page__header">
         <h2 id="settings-title">Settings</h2>
-        <p>Manage your emergency contact, location sharing, alerts and appearance.</p>
+        <p>Manage your emergency contact, alerts and appearance.</p>
       </header>
 
       <div className="settings-grid">
@@ -33,21 +30,6 @@ export default function SettingsPage({
           </div>
 
           <EmergencyContactManager contact={contact} onChange={onContactChange} />
-        </section>
-
-        <section
-          className="settings-card settings-card--map"
-          aria-labelledby="share-location-title"
-        >
-          <div className="settings-card__header">
-            <h3 id="share-location-title">Share My Location</h3>
-            <p>Control location access and create a link you can send to someone you trust.</p>
-          </div>
-
-          <ShareLocationSettings
-            supportSharing={supportLocationSharing}
-            onSupportSharingChange={onSupportLocationSharingChange}
-          />
         </section>
 
         <section

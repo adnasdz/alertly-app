@@ -374,3 +374,63 @@ body {
   border-color: #bac8da;
   box-shadow: 0 8px 24px #1722372e;
 }
+
+@media (width <= 760px) {
+  .alertly-page .alertly-header.alertly-header--capsule {
+    position: sticky;
+    top: 0;
+    padding-inline: 0.65rem;
+    background: var(--surface);
+  }
+
+  .alertly-header.alertly-header--capsule .alertly-nav {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .alertly-header.alertly-header--capsule .alertly-nav button {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 34px;
+    min-height: 44px;
+    padding: 0 0.25rem;
+  }
+
+  .alertly-header .alertly-nav button::before {
+    content: '';
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .alertly-header.alertly-header--capsule .alertly-nav button[aria-pressed="true"] {
+    flex: 0 0 auto;
+    padding-inline: 0.5rem;
+    background: var(--nav-active);
+    color: var(--mint);
+  }
+
+  .alertly-header .alertly-nav button[aria-pressed="true"]::before {
+    background: currentColor;
+  }
+
+  .alertly-nav button[aria-pressed="false"] .alertly-nav__label {
+    display: none;
+  }
+}
+
+@media (width <= 340px) {
+  .alertly-header.alertly-header--capsule .alertly-nav button {
+    min-width: 30px;
+  }
+}

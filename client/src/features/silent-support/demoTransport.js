@@ -12,7 +12,7 @@ const GREETING =
 const REPLIES = [
   "Thank you. Are you in a public place right now, like a street, shop or public transport?",
   "Okay. If you can, move calmly toward a busy, well-lit place such as a shop, café or pharmacy. Don’t head home yet.",
-  "Stay close to other people. If location sharing is on, the pin button sends me where you are.",
+  "If you can, stay close to other people. Tell me what would help right now.",
   `You’re doing the right thing. If anyone threatens you or you are in immediate danger, call ${POLICE_NUMBER}. You can keep this chat open.`,
 ];
 

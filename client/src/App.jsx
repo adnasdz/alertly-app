@@ -11,7 +11,8 @@ import SettingsPage from './features/settings/SettingsPage.jsx'
 import ResourcesPage from './features/resources/ResourcesPage.jsx'
 import {
   playAlertSound,
-  unlockAlertSound,
+  prepareAlertSound,
+  stopAlertSound,
 } from './features/alerts/alertSound.js'
 import { findProfilesEnteringRadius } from './features/map/proximity.js'
 import SilentSupportPage from './features/silent-support/SilentSupportPage.jsx'
@@ -23,7 +24,6 @@ const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
 const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
-const SUPPORT_LOCATION_STORAGE_KEY = 'alertly.supportLocationSharing'
 
 export default function App() {
   const [activePage, setActivePage] = useState('About')
@@ -67,14 +67,6 @@ export default function App() {
     }
   })
 
-  const [supportLocationSharing, setSupportLocationSharing] = useState(() => {
-    try {
-      return localStorage.getItem(SUPPORT_LOCATION_STORAGE_KEY) === 'true'
-    } catch {
-      return false
-    }
-  })
-
   const handleDemoStep = useCallback((previousPosition, nextPosition) => {
     if (!alertsEnabled) return
 
@@ -106,12 +98,14 @@ export default function App() {
     demoStep,
     demoPosition,
     isDemoFinished,
+    isPlaying,
     demoButtonLabel,
     toggleDemo,
     resetRoute,
   } = useDemoRoute(handleDemoStep)
 
   function resetDemo() {
+    stopAlertSound()
     resetRoute()
     setProximityAlerts([])
   }
@@ -148,16 +142,6 @@ export default function App() {
     }
   }
 
-  function changeSupportLocationSharing(enabled) {
-    setSupportLocationSharing(enabled)
-
-    try {
-      localStorage.setItem(SUPPORT_LOCATION_STORAGE_KEY, String(enabled))
-    } catch {
-      // The setting still applies for this session.
-    }
-  }
-
   function openSosLines() {
     navigate('Resources')
     setSosFocusRequest((request) => request + 1)
@@ -184,6 +168,7 @@ export default function App() {
     setAlertsEnabled(enabled)
 
     if (!enabled) {
+      stopAlertSound()
       setProximityAlerts([])
     }
 
@@ -235,10 +220,11 @@ export default function App() {
             <button
               key={page}
               type="button"
+              aria-label={page}
               aria-pressed={activePage === page}
               onClick={() => navigate(page)}
             >
-              {page}
+              <span className="alertly-nav__label">{page}</span>
             </button>
           ))}
         </nav>
@@ -263,8 +249,9 @@ export default function App() {
             radiusOptions={ALERT_RADIUS_OPTIONS}
             onRadiusChange={changeAlertRadius}
             isDemoFinished={isDemoFinished}
-            onToggleDemo={async () => {
-              await unlockAlertSound()
+            onToggleDemo={() => {
+              if (isPlaying) stopAlertSound()
+              else prepareAlertSound()
               toggleDemo()
             }}
             demoButtonLabel={demoButtonLabel}
@@ -300,18 +287,13 @@ export default function App() {
       {activePage === 'Education' && <EducationPage onOpenResources={() => navigate('Resources')} />}
 
       <div hidden={activePage !== 'Silent Support'}>
-        <SilentSupportPage
-          locationSharingEnabled={supportLocationSharing}
-          onHide={() => navigate('Map')}
-        />
+        <SilentSupportPage onHide={() => navigate('Map')} />
       </div>
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
           contact={emergencyContact}
           onContactChange={saveEmergencyContact}
-          supportLocationSharing={supportLocationSharing}
-          onSupportLocationSharingChange={changeSupportLocationSharing}
           alertRadius={alertRadius}
           radiusOptions={ALERT_RADIUS_OPTIONS}
           onRadiusChange={changeAlertRadius}

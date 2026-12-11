@@ -8,7 +8,7 @@ import { SupportStatus } from "./SupportStatus";
 import { isActiveStatus, useSupportChat } from "./useSupportChat.js";
 import styles from "./SilentSupportPage.module.css";
 
-export function SilentSupportPage({ locationSharingEnabled, onHide }) {
+export function SilentSupportPage({ onHide }) {
   const chat = useSupportChat();
   const active = isActiveStatus(chat.status);
   const canWrite = chat.status === "waiting" || chat.status === "connected";
@@ -75,7 +75,6 @@ export function SilentSupportPage({ locationSharingEnabled, onHide }) {
             {active && (
               <MessageComposer
                 disabled={!canWrite}
-                canShareLocation={locationSharingEnabled}
                 onSend={chat.send}
               />
             )}

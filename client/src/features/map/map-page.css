@@ -1,7 +1,16 @@
 .map-page {
+  --walking-crossing: #ffb15f;
   --map-height: max(31rem, 100dvh);
   --map-inset: 1rem;
   --map-controls-top: 6rem;
+}
+
+.alertly-page[data-theme="light"] .map-page {
+  --walking-crossing: #a54b08;
+}
+
+.leaflet-container.map-picking-point {
+  cursor: crosshair;
 }
 
 @media (width > 1000px) {
@@ -346,5 +355,42 @@
     width: auto;
     max-height: none;
     margin: 0.75rem;
+  }
+}
+
+@media (width <= 760px) {
+  .map-page {
+    --map-height: clamp(18rem, 54dvh, 28rem);
+  }
+
+  .demo-toolbar {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin: var(--map-inset);
+    transform: none;
+  }
+
+  .demo-toolbar__radius {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .demo-toolbar__actions {
+    width: 100%;
+  }
+
+  .demo-toolbar__actions button {
+    flex: 1 1 auto;
+    padding-inline: 0.65rem;
+  }
+
+  .map-frame__alerts {
+    position: static;
+    width: auto;
+  }
+
+  .proximity-alert {
+    margin: var(--map-inset);
   }
 }

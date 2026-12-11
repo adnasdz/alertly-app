@@ -1,7 +1,10 @@
+import { useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import MapView from './MapView.jsx'
 import ProfilesPanel from './ProfilesPanel.jsx'
 import ProfileDetails from './ProfileDetails.jsx'
+import RoutePlanner, { MapPointPicker } from './walking-route/RoutePlanner.jsx'
+import { useWalkingRoute } from './walking-route/useWalkingRoute.js'
 import './map-page.css'
 
 export default function MapPage({
@@ -27,6 +30,28 @@ export default function MapPage({
   onlyWithinRadius,
   setOnlyWithinRadius,
 }) {
+  const planner = useWalkingRoute(isVisible, alertRadius)
+  const plannerTrigger = useRef(null)
+  const [resetViewRequest, setResetViewRequest] = useState(0)
+  const showDemo = !planner.loading && !planner.result
+
+  function closePlanner() {
+    planner.close()
+    plannerTrigger.current?.focus()
+  }
+
+  function findRoute() {
+    onResetDemo()
+    planner.findRoute()
+  }
+
+  function finishRoute() {
+    onResetDemo()
+    setSelectedProfileId(null)
+    setResetViewRequest((request) => request + 1)
+    closePlanner()
+  }
+
   return (
     <main className="map-page">
       <h1 className="sr-only">Map</h1>
@@ -44,43 +69,63 @@ export default function MapPage({
             </label>
 
             <div className="demo-toolbar__actions">
-              <Button className="demo-toolbar__start" disabled={isDemoFinished} onClick={onToggleDemo}>
-                {demoButtonLabel}
+              {showDemo && (
+                <>
+                  <Button className="demo-toolbar__start" disabled={isDemoFinished} onClick={onToggleDemo}>
+                    {demoButtonLabel}
+                  </Button>
+                  <Button onClick={onResetDemo}>Reset</Button>
+                </>
+              )}
+              <Button ref={plannerTrigger} icon="pin" aria-expanded={planner.open} onClick={() => {
+                if (planner.open) closePlanner()
+                else planner.setOpen(true)
+              }}>
+                Find a Route
               </Button>
-              <Button onClick={onResetDemo}>Reset</Button>
             </div>
 
             <div className="demo-legend">
-              <span className="demo-legend__label">
-                <span className="demo-legend__dot" aria-hidden="true" />
-                Your demo location
-              </span>
+              {showDemo && (
+                <span className="demo-legend__label">
+                  <span className="demo-legend__dot" aria-hidden="true" />
+                  Your demo location
+                </span>
+              )}
               <span className="demo-legend__label">
                 <span className="demo-legend__dot demo-legend__dot--profile" aria-hidden="true" />
                 Fictional demo profiles
               </span>
-              <span className="demo-legend__status" data-within-radius={hasProfileWithinRadius} role="status">
-                {hasProfileWithinRadius ? 'Demo profile within radius' : 'No demo profiles within radius'}
-              </span>
+              {showDemo && (
+                <span className="demo-legend__status" data-within-radius={hasProfileWithinRadius} role="status">
+                  {hasProfileWithinRadius ? 'Demo profile within radius' : 'No demo profiles within radius'}
+                </span>
+              )}
             </div>
           </div>
 
           <div className="map-frame">
             <div className="map-canvas">
+              {planner.picking && (
+                <MapPointPicker point={planner.picking} message={planner.message} onCancel={() => planner.setPicking(null)} />
+              )}
               <MapView
                 isVisible={isVisible}
                 theme={theme}
                 profiles={visibleProfiles.map(({ profile }) => profile)}
-                selectedProfile={selectedProfile}
+                selectedProfile={planner.open ? null : selectedProfile}
                 onSelectProfile={setSelectedProfileId}
                 demoPosition={demoPosition}
                 demoStep={demoStep}
                 alertRadius={alertRadius}
                 hasProfileWithinRadius={hasProfileWithinRadius}
+                showDemo={showDemo}
+                resetViewRequest={resetViewRequest}
+                planner={planner}
               />
 
               <div className="map-frame__alerts" aria-live="polite">
-                {proximityAlerts.length > 0 && (
+                {showDemo && proximityAlerts.length > 0 && (
                   <div className="proximity-alert">
                     <strong>Demo proximity alert</strong>
                     {proximityAlerts.map((alert) => (
@@ -92,7 +137,7 @@ export default function MapPage({
               </div>
             </div>
 
-            {selectedProfile && (
+            {selectedProfile && !planner.open && (
               <div className="map-profile-overlay">
                 <ProfileDetails profile={selectedProfile} onClose={() => setSelectedProfileId(null)} />
               </div>
@@ -100,15 +145,25 @@ export default function MapPage({
           </div>
         </section>
 
-        <ProfilesPanel
-          visibleProfiles={visibleProfiles}
-          selectedProfile={selectedProfile}
-          setSelectedProfileId={setSelectedProfileId}
-          query={query}
-          setQuery={setQuery}
-          onlyWithinRadius={onlyWithinRadius}
-          setOnlyWithinRadius={setOnlyWithinRadius}
-        />
+        {planner.open ? (
+          <RoutePlanner
+            planner={planner}
+            radius={alertRadius}
+            onClose={closePlanner}
+            onFindRoute={findRoute}
+            onFinish={finishRoute}
+          />
+        ) : (
+          <ProfilesPanel
+            visibleProfiles={visibleProfiles}
+            selectedProfile={selectedProfile}
+            setSelectedProfileId={setSelectedProfileId}
+            query={query}
+            setQuery={setQuery}
+            onlyWithinRadius={onlyWithinRadius}
+            setOnlyWithinRadius={setOnlyWithinRadius}
+          />
+        )}
       </div>
     </main>
   )
