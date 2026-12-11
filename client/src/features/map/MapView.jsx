@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Button } from '../../components/ui/Button.jsx'
 import {
   Circle,
   CircleMarker,
@@ -6,15 +7,31 @@ import {
   Pane,
   Polyline,
   Popup,
-  Polygon,
   TileLayer,
   useMap,
 } from 'react-leaflet'
 import { DEMO_ROUTE } from './data/demoRoute.js'
+import WalkingRouteLayers from './walking-route/WalkingRouteLayers.jsx'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
 const CARTO_URL = 'https://{s}.basemaps.cartocdn.com'
+const INITIAL_CENTER = [43.8563, 18.4131]
+const INITIAL_ZOOM = 14
+
+function SyncMapView({ isVisible, resetViewRequest }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (isVisible) map.invalidateSize({ pan: false })
+  }, [isVisible, map])
+
+  useEffect(() => {
+    if (resetViewRequest) map.setView(INITIAL_CENTER, INITIAL_ZOOM, { animate: false })
+  }, [map, resetViewRequest])
+
+  return null
+}
 
 function FocusSelectedProfile({ profile, markerRefs }) {
   const map = useMap()
@@ -37,32 +54,31 @@ function RecenterMapButton({ position }) {
 
   return (
     <div className="map-view-controls" onClick={(event) => event.stopPropagation()}>
-      <button
-        type="button"
+      <Button
         className="map-recenter-button"
         onClick={() =>
           map.fitBounds(DEMO_ROUTE, {
-            paddingTopLeft: [32, 120],
-            paddingBottomRight: [32, 130],
+            paddingTopLeft: [32, 64],
+            paddingBottomRight: [32, 48],
             animate: false,
           })
         }
       >
         Show Full Route
-      </button>
+      </Button>
 
-      <button
-        type="button"
+      <Button
         className="map-recenter-button"
         onClick={() => map.panTo(position, { animate: false })}
       >
         Recenter Map
-      </button>
+      </Button>
     </div>
   )
 }
 
 export default function MapView({
+  isVisible,
   profiles,
   selectedProfile,
   onSelectProfile,
@@ -71,6 +87,9 @@ export default function MapView({
   alertRadius,
   hasProfileWithinRadius,
   theme,
+  planner,
+  showDemo,
+  resetViewRequest,
 }) {
   const markerRefs = useRef(new Map())
   const tileTheme = theme === 'light' ? 'light' : 'dark'
@@ -78,10 +97,11 @@ export default function MapView({
 
   return (
     <MapContainer
-      center={[43.8563, 18.4131]}
-      zoom={14}
+      center={INITIAL_CENTER}
+      zoom={INITIAL_ZOOM}
       style={{ width: '100%' }}
     >
+      <SyncMapView isVisible={isVisible} resetViewRequest={resetViewRequest} />
 
 <svg
   width="0"
@@ -118,51 +138,39 @@ export default function MapView({
       </Pane>
 
 
-<Polyline
-  positions={DEMO_ROUTE}
-  interactive={false}
-  pathOptions={{
-    color: '#82afff',
-    weight: 3,
-    opacity: 0.3,
-  }}
-/>
-
-{demoStep > 0 && (
-  <Polyline
-    positions={DEMO_ROUTE.slice(0, demoStep + 1)}
-    interactive={false}
-    pathOptions={{
-      color: '#82afff',
-      weight: 4,
-      opacity: 0.95,
-    }}
-  />
-)}
-
-      <Circle
-  center={demoPosition}
-  radius={alertRadius}
-  interactive={false}
-  pathOptions={{
-    color: radiusColor,
-    fillColor: radiusColor,
-    fillOpacity: hasProfileWithinRadius ? 0.24 : 0.16,
-    weight: 2,
-  }}
-/>
-
-      <CircleMarker
-        center={demoPosition}
-        radius={7}
-        interactive={false}
-        pathOptions={{
-          color: '#fff',
-          fillColor: '#82AFFF',
-          fillOpacity: 1,
-          weight: 2,
-        }}
-      />
+      {showDemo && (
+        <>
+          <Polyline
+            positions={DEMO_ROUTE}
+            interactive={false}
+            pathOptions={{ color: '#82afff', weight: 3, opacity: 0.3 }}
+          />
+          {demoStep > 0 && (
+            <Polyline
+              positions={DEMO_ROUTE.slice(0, demoStep + 1)}
+              interactive={false}
+              pathOptions={{ color: '#82afff', weight: 4, opacity: 0.95 }}
+            />
+          )}
+          <Circle
+            center={demoPosition}
+            radius={alertRadius}
+            interactive={false}
+            pathOptions={{
+              color: radiusColor,
+              fillColor: radiusColor,
+              fillOpacity: hasProfileWithinRadius ? 0.24 : 0.16,
+              weight: 2,
+            }}
+          />
+          <CircleMarker
+            center={demoPosition}
+            radius={7}
+            interactive={false}
+            pathOptions={{ className: 'demo-location-marker', color: '#fff', fillColor: '#82AFFF', fillOpacity: 1, weight: 2 }}
+          />
+        </>
+      )}
 
       {profiles.map((profile) => (
         <CircleMarker
@@ -183,7 +191,9 @@ export default function MapView({
             weight: 1.5,
           }}
           eventHandlers={{
-            click: () => onSelectProfile(profile.id),
+            click: () => {
+              if (!planner.open) onSelectProfile(profile.id)
+            },
           }}
         >
           <Popup>
@@ -200,7 +210,8 @@ export default function MapView({
         profile={selectedProfile}
         markerRefs={markerRefs}
       />
-      <RecenterMapButton position={demoPosition} />
+      <WalkingRouteLayers planner={planner} />
+      {showDemo && <RecenterMapButton position={demoPosition} />}
     </MapContainer>
   )
 }

@@ -15,7 +15,7 @@ export default function ProfilesPanel({
           <h2 id="profiles-title">Demo Profiles</h2>
           <span className="profiles-panel__count" aria-live="polite">
             {visibleProfiles.length}
-            <span className="profiles-panel__sr-only"> profiles shown</span>
+            <span className="sr-only"> profiles shown</span>
           </span>
         </div>
   

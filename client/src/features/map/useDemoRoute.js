@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DEMO_ROUTE } from './data/demoRoute.js'
 
-const STEP_MS = 50
+const STEP_MS = 100
 const LAST_STEP = DEMO_ROUTE.length - 1
 
 export function useDemoRoute(onStep) {
@@ -48,6 +48,7 @@ export function useDemoRoute(onStep) {
     demoStep,
     demoPosition,
     isDemoFinished,
+    isPlaying,
     demoButtonLabel,
     toggleDemo,
     resetRoute,

@@ -46,7 +46,6 @@ src/
     SosBanner.jsx                   "Feeling Unsafe?" + Call Police
     EmergencyContactCard.jsx        state machine: view | form | confirm
       EmptyContact / ContactSummary / ContactForm / DeleteConfirm
-    ShareLocationCard.jsx           geolocation, copy, share
     SupportResourcesSection.jsx     filter + list
       ResourceItem.jsx
     CallPoliceFab.jsx               floating call button (phones)
@@ -58,3 +57,32 @@ src/
 ## Before launch
 - Confirm the numbers are current: 122 (Police), 1265 (FBiH), 1264 (Republika Srpska), 033 222 000 (Sarajevo Canton).
 - Police number lives in `constants.js`; helplines and guides live in `resourcesData.js`.
+
+## Walking-route planner
+
+Open Map, then **Find a Route**. Choose a start and destination by searching local
+Sarajevo landmarks or picking points on the map, then select **Find Route**. The routing
+request sends the two manually selected points as JSON to Valhalla. Alertly keeps them
+in memory until the planner closes or the user leaves Map.
+
+By default, the planner uses the [FOSSGIS public Valhalla demo](https://valhalla.github.io/valhalla/)
+for low-volume, user-initiated requests. For a dedicated instance, add the following to
+`client/.env.local` and restart Vite. The instance must cover Sarajevo, support pedestrian
+routing, and allow your app's origin to POST JSON with the `X-Client-Id` header.
+
+```dotenv
+VITE_VALHALLA_URL=https://your-valhalla.example
+VITE_VALHALLA_CLIENT_ID=your-app.example
+```
+
+Use the base URL without `/route`. Both values are public frontend configuration.
+Keep private credentials on a service you control. For end-user use of the public demo, follow the [maintainers'
+fair-use and identification guidance](https://github.com/valhalla/valhalla#demo-server).
+
+Alertly requests [pedestrian route geometry and polygon exclusions](https://github.com/valhalla/valhalla/blob/master/docs/docs/api/route/api-reference.md)
+and checks the returned geometry against all 20 simulated circles. Circles containing
+either endpoint remain part of evaluation but are omitted from the exclusion request.
+If the constrained request yields no fully avoiding path or the provider rejects the
+polygon count or perimeter, Alertly checks the ordinary route and any alternatives
+Valhalla returns. When all available options intersect a simulated area, the fallback
+touches the fewest areas, with walking duration breaking ties.
