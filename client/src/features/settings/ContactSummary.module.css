@@ -1,0 +1,29 @@
+.person {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 1.4rem var(--font-body);
+}
+
+.name {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.phone {
+  color: var(--text-2);
+  font: 500 1rem var(--font-body);
+  font-variant-numeric: tabular-nums;
+}

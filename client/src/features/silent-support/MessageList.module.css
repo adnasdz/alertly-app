@@ -1,0 +1,117 @@
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem clamp(0.9rem, 3vw, 1.5rem);
+}
+
+.list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.system {
+  justify-self: center;
+  max-width: 90%;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.message {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  max-width: min(78%, 34rem);
+}
+
+.message[data-from="user"] {
+  justify-self: end;
+  justify-items: end;
+}
+
+.author {
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.message[data-from="operator"] .author {
+  color: var(--mint);
+}
+
+.bubble {
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  border-top-left-radius: 4px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message[data-from="user"] .bubble {
+  border-color: var(--accent);
+  border-radius: var(--radius-md);
+  border-top-right-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.message[data-from="user"] .bubble a {
+  color: inherit;
+}
+
+.meta {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.typing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.dots span {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--text-2);
+  animation: bounce 1.2s infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}

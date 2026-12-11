@@ -1,0 +1,40 @@
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+.dot[data-tone="online"] {
+  background: var(--mint);
+}
+
+/* Pulses a few times, then stops (constantly moving content is an accessibility problem) */
+.dot[data-tone="pending"] {
+  background: var(--blue);
+  animation: pulse 1.4s 4;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.demo {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius-pill);
+  color: var(--blue);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
