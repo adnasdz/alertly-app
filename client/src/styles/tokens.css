@@ -6,7 +6,7 @@
   Note: CSS variables cannot be used inside @media queries, so the two
   responsive breakpoints are repeated as literals in the component styles:
     800px - two-column layouts collapse to one column
-    640px - mobile layout (floating "Call Police" button appears)
+    640px - mobile layout
 */
 :root {
   /* Typography: Outfit for logo + headings, Source Sans 3 for everything else */
@@ -21,6 +21,7 @@
   --border: #30394a;        /* borders */
   --accent: #a4264c;        /* burgundy-pink: Feeling Unsafe? + primary emergency actions */
   --accent-hover: #a8426e;  /* hover for burgundy-pink actions */
+  --on-accent: #f5f4fa;     /* text on burgundy-pink, in every theme */
   --mint: #8ddbc4;          /* active navigation + selected items */
   --blue: #82afff;          /* demo controls, focus states, links */
 

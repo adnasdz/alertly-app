@@ -12,7 +12,7 @@ import {
   unlockAlertSound,
 } from './features/alerts/alertSound.js'
 import { findProfilesEnteringRadius } from './features/map/proximity.js'
-import { SilentSupportPage } from './features/silent-support/SilentSupportPage.jsx'
+import SilentSupportPage from './features/silent-support/SilentSupportPage.jsx'
 import './styles/map.css'
 
 const THEME_STORAGE_KEY = 'alertly.theme'
@@ -21,6 +21,7 @@ const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
 const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
+const SUPPORT_LOCATION_STORAGE_KEY = 'alertly.supportLocationSharing'
 
 export default function App() {
   const [activePage, setActivePage] = useState('Map')
@@ -36,6 +37,7 @@ export default function App() {
   const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
+  const [sosFocusRequest, setSosFocusRequest] = useState(0)
 
   const [alertRadius, setAlertRadius] = useState(() => {
     try {
@@ -59,6 +61,14 @@ export default function App() {
       return JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY))
     } catch {
       return null
+    }
+  })
+
+  const [supportLocationSharing, setSupportLocationSharing] = useState(() => {
+    try {
+      return localStorage.getItem(SUPPORT_LOCATION_STORAGE_KEY) === 'true'
+    } catch {
+      return false
     }
   })
 
@@ -122,13 +132,32 @@ export default function App() {
   )?.profile
 
   function saveEmergencyContact(contact) {
-    if (contact) {
-      localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contact))
-    } else {
-      localStorage.removeItem(CONTACT_STORAGE_KEY)
-    }
-
     setEmergencyContact(contact)
+
+    try {
+      if (contact) {
+        localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contact))
+      } else {
+        localStorage.removeItem(CONTACT_STORAGE_KEY)
+      }
+    } catch {
+      // The contact still applies for this session.
+    }
+  }
+
+  function changeSupportLocationSharing(enabled) {
+    setSupportLocationSharing(enabled)
+
+    try {
+      localStorage.setItem(SUPPORT_LOCATION_STORAGE_KEY, String(enabled))
+    } catch {
+      // The setting still applies for this session.
+    }
+  }
+
+  function openSosLines() {
+    setActivePage('Resources')
+    setSosFocusRequest((request) => request + 1)
   }
 
   function changeAlertRadius(event) {
@@ -201,7 +230,11 @@ export default function App() {
           ))}
         </nav>
 
-        <SafetyPanel emergencyContact={emergencyContact} />
+        <SafetyPanel
+          emergencyContact={emergencyContact}
+          onOpenSettings={() => setActivePage('Settings')}
+          onOpenSosLines={openSosLines}
+        />
       </header>
 
       <div hidden={activePage !== 'Map'}>
@@ -240,18 +273,23 @@ export default function App() {
         />
       )}
 
-      {activePage === 'Resources' && (
-        <ResourcesPage onOpenSettings={() => setActivePage('Settings')} />
-      )}
+      <div hidden={activePage !== 'Resources'}>
+        <ResourcesPage sosFocusRequest={sosFocusRequest} />
+      </div>
 
-      {activePage === 'Silent Support' && (
-        <SilentSupportPage showHeader={false} />
-      )}
+      <div hidden={activePage !== 'Silent Support'}>
+        <SilentSupportPage
+          locationSharingEnabled={supportLocationSharing}
+          onHide={() => setActivePage('Map')}
+        />
+      </div>
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
           contact={emergencyContact}
-          onSave={saveEmergencyContact}
+          onContactChange={saveEmergencyContact}
+          supportLocationSharing={supportLocationSharing}
+          onSupportLocationSharingChange={changeSupportLocationSharing}
           alertRadius={alertRadius}
           radiusOptions={ALERT_RADIUS_OPTIONS}
           onRadiusChange={changeAlertRadius}

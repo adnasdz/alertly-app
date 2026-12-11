@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Card } from "../../components/ui/Card";
 import { StatusMessage } from "../../components/ui/StatusMessage";
 import { ContactForm } from "./ContactForm";
 import { ContactSummary } from "./ContactSummary";
 import { DeleteConfirm } from "./DeleteConfirm";
 import { EmptyContact } from "./EmptyContact";
-import { useSavedContact } from "./useSavedContact";
 
-/** Card that stores one trusted contact on this device. mode: "view" | "form" | "confirm" */
-export function EmergencyContactCard() {
-  const [contact, setContact] = useSavedContact();
+/** Add, edit and delete the one trusted contact. mode: "view" | "form" | "confirm" */
+export function EmergencyContactManager({ contact, onChange }) {
   const [mode, setMode] = useState("view");
   const [status, setStatus] = useState({ message: "", type: undefined });
 
@@ -36,13 +33,13 @@ export function EmergencyContactCard() {
   }
 
   function handleSave(next) {
-    setContact(next);
+    onChange(next);
     setStatus({ message: "Emergency contact saved.", type: "good" });
     goTo("view");
   }
 
   function handleDelete() {
-    setContact(null);
+    onChange(null);
     setStatus({ message: "Contact deleted.", type: "good" });
     goTo("view");
   }
@@ -53,7 +50,7 @@ export function EmergencyContactCard() {
   }
 
   return (
-    <Card eyebrow="01 / Trusted person" title="Emergency Contact">
+    <>
       {mode === "form" && (
         <ContactForm initialContact={contact} onSave={handleSave} onCancel={handleCancel} />
       )}
@@ -78,6 +75,6 @@ export function EmergencyContactCard() {
       )}
 
       <StatusMessage message={status.message} type={status.type} />
-    </Card>
+    </>
   );
 }

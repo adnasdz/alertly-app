@@ -46,7 +46,7 @@ body {
   line-height: 1.2;
 }
 
-.alertly-page :is(button, input, select) {
+:where(.alertly-page) :is(button, input, select) {
   color: inherit;
   font: inherit;
 }
@@ -60,7 +60,7 @@ body {
   outline-offset: 3px;
 }
 
-.alertly-page :is(input, select) {
+:where(.alertly-page) :is(input, select) {
   border: 1px solid var(--border);
   background: var(--card);
   border-radius: 7px;
@@ -114,7 +114,7 @@ body {
   position: relative;
 }
 
-.safety-panel summary, .safety-panel__call {
+.safety-panel summary {
   background: var(--rose);
   color: var(--bg);
   border: 0;
@@ -123,18 +123,15 @@ body {
   font-size: .875rem;
   font-weight: 700;
   text-decoration: none;
-  display: block;
-}
-
-.safety-panel summary {
   list-style: none;
+  display: block;
 }
 
 .safety-panel summary::-webkit-details-marker {
   display: none;
 }
 
-.safety-panel summary:hover, .safety-panel__call:hover {
+.safety-panel summary:hover {
   background: var(--rose-hover);
   color: var(--bg);
 }
@@ -150,14 +147,6 @@ body {
 .safety-panel__content h2 {
   margin: 0 0 .75rem;
   font-size: 1.1rem;
-}
-
-.safety-panel__content p {
-  margin: .75rem 0 0;
-}
-
-.safety-panel__content p a {
-  color: var(--blue);
 }
 
 .safety-panel__content, .profiles-panel {
@@ -855,6 +844,11 @@ body {
   --glass: #ffffffeb;
   --blue: #315b9b;
   --profiles-mint: #136754;
+  --surface: #ffffffbc;
+  --text-2: #4d5c73;
+  --mint: #136754;
+  --nav-capsule: #ffffffeb;
+  --nav-active: #dcefe9;
   color-scheme: light;
 }
 
@@ -890,7 +884,7 @@ body {
   background: #ffffffdc;
 }
 
-.alertly-page[data-theme="light"] .safety-panel summary, .alertly-page[data-theme="light"] .safety-panel__call, .alertly-page[data-theme="light"] .demo-toolbar__button {
+.alertly-page[data-theme="light"] .safety-panel summary, .alertly-page[data-theme="light"] .demo-toolbar__button {
   color: #fff;
 }
 
@@ -909,11 +903,11 @@ body {
 }
 
 .alertly-page[data-theme="light"] :is(.proximity-alert strong, .demo-legend__status[data-within-radius="true"],
- .alert-card h3, .alerts-page__clear, .settings-card--contact h3, .settings-feedback[data-type="error"]) {
+ .alert-card h3, .alerts-page__clear, .settings-card--contact h3) {
   color: #a4264c;
 }
 
-.alertly-page[data-theme="light"] :is(.alerts-empty h3, .settings-card--alerts h3, .settings-feedback[data-type="success"]) {
+.alertly-page[data-theme="light"] :is(.alerts-empty h3, .settings-card--alerts h3) {
   color: #136754;
 }
 
