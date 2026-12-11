@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Button } from '../../components/ui/Button.jsx'
 import {
   Circle,
   CircleMarker,
@@ -6,7 +7,6 @@ import {
   Pane,
   Polyline,
   Popup,
-  Polygon,
   TileLayer,
   useMap,
 } from 'react-leaflet'
@@ -15,6 +15,16 @@ import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
 const CARTO_URL = 'https://{s}.basemaps.cartocdn.com'
+
+function SyncMapSize({ isVisible }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (isVisible) map.invalidateSize({ pan: false })
+  }, [isVisible, map])
+
+  return null
+}
 
 function FocusSelectedProfile({ profile, markerRefs }) {
   const map = useMap()
@@ -37,32 +47,31 @@ function RecenterMapButton({ position }) {
 
   return (
     <div className="map-view-controls" onClick={(event) => event.stopPropagation()}>
-      <button
-        type="button"
+      <Button
         className="map-recenter-button"
         onClick={() =>
           map.fitBounds(DEMO_ROUTE, {
-            paddingTopLeft: [32, 120],
-            paddingBottomRight: [32, 130],
+            paddingTopLeft: [32, 64],
+            paddingBottomRight: [32, 48],
             animate: false,
           })
         }
       >
         Show Full Route
-      </button>
+      </Button>
 
-      <button
-        type="button"
+      <Button
         className="map-recenter-button"
         onClick={() => map.panTo(position, { animate: false })}
       >
         Recenter Map
-      </button>
+      </Button>
     </div>
   )
 }
 
 export default function MapView({
+  isVisible,
   profiles,
   selectedProfile,
   onSelectProfile,
@@ -82,6 +91,7 @@ export default function MapView({
       zoom={14}
       style={{ width: '100%' }}
     >
+      <SyncMapSize isVisible={isVisible} />
 
 <svg
   width="0"

@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react'
+import AboutPage from './features/about/AboutPage.jsx'
 import { useDemoRoute } from './features/map/useDemoRoute.js'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
+import EducationPage from './features/education/EducationPage.jsx'
 import MapPage from './features/map/MapPage.jsx'
 import { demoProfiles } from './features/map/data/demoProfiles.js'
 import { distanceInMeters } from './features/map/distance.js'
@@ -16,7 +18,7 @@ import SilentSupportPage from './features/silent-support/SilentSupportPage.jsx'
 import './styles/map.css'
 
 const THEME_STORAGE_KEY = 'alertly.theme'
-const PAGES = ['Map', 'Alerts', 'Resources', 'Settings', 'Silent Support']
+const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
@@ -24,7 +26,8 @@ const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
 const SUPPORT_LOCATION_STORAGE_KEY = 'alertly.supportLocationSharing'
 
 export default function App() {
-  const [activePage, setActivePage] = useState('Map')
+  const [activePage, setActivePage] = useState('About')
+  const [hasOpenedMap, setHasOpenedMap] = useState(false)
   const [query, setQuery] = useState('')
   const [theme, setTheme] = useState(() => {
     try {
@@ -156,8 +159,13 @@ export default function App() {
   }
 
   function openSosLines() {
-    setActivePage('Resources')
+    navigate('Resources')
     setSosFocusRequest((request) => request + 1)
+  }
+
+  function navigate(page) {
+    if (page === 'Map') setHasOpenedMap(true)
+    setActivePage(page)
   }
 
   function changeAlertRadius(event) {
@@ -190,7 +198,7 @@ export default function App() {
     setQuery('')
     setOnlyWithinRadius(false)
     setSelectedProfileId(profileId)
-    setActivePage('Map')
+    navigate('Map')
   }
 
 
@@ -207,7 +215,12 @@ export default function App() {
   return (
     <div className="alertly-page" data-theme={theme}>
       <header className="alertly-header alertly-header--capsule">
-        <h1 className="alertly-wordmark">
+        <button
+          className="alertly-wordmark"
+          type="button"
+          aria-label="Alertly home"
+          onClick={() => navigate('About')}
+        >
           <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
             <use href="/alertly-sign.svg#alertly-mark" />
           </svg>
@@ -215,7 +228,7 @@ export default function App() {
           <span className="alertly-wordmark__text">
             Alertly<span className="alertly-wordmark__dot">.</span>
           </span>
-        </h1>
+        </button>
 
         <nav className="alertly-nav" aria-label="Main navigation">
           {PAGES.map((page) => (
@@ -223,7 +236,7 @@ export default function App() {
               key={page}
               type="button"
               aria-pressed={activePage === page}
-              onClick={() => setActivePage(page)}
+              onClick={() => navigate(page)}
             >
               {page}
             </button>
@@ -232,38 +245,45 @@ export default function App() {
 
         <SafetyPanel
           emergencyContact={emergencyContact}
-          onOpenSettings={() => setActivePage('Settings')}
+          onOpenSettings={() => navigate('Settings')}
           onOpenSosLines={openSosLines}
         />
       </header>
 
-      <div hidden={activePage !== 'Map'}>
-        <MapPage
-          theme={theme}
-          alertRadius={alertRadius}
-          radiusOptions={ALERT_RADIUS_OPTIONS}
-          onRadiusChange={changeAlertRadius}
-          isDemoFinished={isDemoFinished}
-          onToggleDemo={async () => {
-            await unlockAlertSound()
-            toggleDemo()
-          }}
-          demoButtonLabel={demoButtonLabel}
-          onResetDemo={resetDemo}
-          hasProfileWithinRadius={hasProfileWithinRadius}
-          proximityAlerts={proximityAlerts}
-          onDismissAlerts={() => setProximityAlerts([])}
-          visibleProfiles={visibleProfiles}
-          selectedProfile={selectedProfile}
-          setSelectedProfileId={setSelectedProfileId}
-          demoPosition={demoPosition}
-          demoStep={demoStep}
-          query={query}
-          setQuery={setQuery}
-          onlyWithinRadius={onlyWithinRadius}
-          setOnlyWithinRadius={setOnlyWithinRadius}
-        />
-      </div>
+      {activePage === 'About' && (
+        <AboutPage onOpenMap={() => navigate('Map')} onOpenEducation={() => navigate('Education')} />
+      )}
+
+      {hasOpenedMap && (
+        <div hidden={activePage !== 'Map'}>
+          <MapPage
+            isVisible={activePage === 'Map'}
+            theme={theme}
+            alertRadius={alertRadius}
+            radiusOptions={ALERT_RADIUS_OPTIONS}
+            onRadiusChange={changeAlertRadius}
+            isDemoFinished={isDemoFinished}
+            onToggleDemo={async () => {
+              await unlockAlertSound()
+              toggleDemo()
+            }}
+            demoButtonLabel={demoButtonLabel}
+            onResetDemo={resetDemo}
+            hasProfileWithinRadius={hasProfileWithinRadius}
+            proximityAlerts={proximityAlerts}
+            onDismissAlerts={() => setProximityAlerts([])}
+            visibleProfiles={visibleProfiles}
+            selectedProfile={selectedProfile}
+            setSelectedProfileId={setSelectedProfileId}
+            demoPosition={demoPosition}
+            demoStep={demoStep}
+            query={query}
+            setQuery={setQuery}
+            onlyWithinRadius={onlyWithinRadius}
+            setOnlyWithinRadius={setOnlyWithinRadius}
+          />
+        </div>
+      )}
 
       {activePage === 'Alerts' && (
         <AlertsHistory
@@ -277,10 +297,12 @@ export default function App() {
         <ResourcesPage sosFocusRequest={sosFocusRequest} />
       </div>
 
+      {activePage === 'Education' && <EducationPage onOpenResources={() => navigate('Resources')} />}
+
       <div hidden={activePage !== 'Silent Support'}>
         <SilentSupportPage
           locationSharingEnabled={supportLocationSharing}
-          onHide={() => setActivePage('Map')}
+          onHide={() => navigate('Map')}
         />
       </div>
 
