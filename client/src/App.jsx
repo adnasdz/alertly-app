@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useDemoRoute } from './features/map/useDemoRoute.js'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
 import MapPage from './features/map/MapPage.jsx'
@@ -13,6 +13,11 @@ import {
 } from './features/alerts/alertSound.js'
 import { findProfilesEnteringRadius } from './features/map/proximity.js'
 import SilentSupportPage from './features/silent-support/SilentSupportPage.jsx'
+import { DiscreetPage } from './features/silent-support/discreet/DiscreetPage.jsx'
+import {
+  rememberDiscreet,
+  wasDiscreet,
+} from './features/silent-support/discreet/discreetStorage.js'
 import './styles/map.css'
 
 const THEME_STORAGE_KEY = 'alertly.theme'
@@ -38,6 +43,9 @@ export default function App() {
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
   const [sosFocusRequest, setSosFocusRequest] = useState(0)
+  const [supportView, setSupportView] = useState('menu')
+  const [discreet, setDiscreet] = useState(wasDiscreet)
+  const [appStarted, setAppStarted] = useState(() => !wasDiscreet())
 
   const [alertRadius, setAlertRadius] = useState(() => {
     try {
@@ -83,7 +91,7 @@ export default function App() {
     )
 
     if (nextAlerts.length === 0) return
-    playAlertSound()
+    if (!discreet) playAlertSound()
 
     const createdAt = new Date().toISOString()
 
@@ -97,7 +105,7 @@ export default function App() {
       })),
       ...previous,
     ])
-  }, [alertsEnabled, alertRadius])
+  }, [alertsEnabled, alertRadius, discreet])
 
   const {
     demoStep,
@@ -155,6 +163,29 @@ export default function App() {
     }
   }
 
+  function openPage(page) {
+    if (page === 'Silent Support') setSupportView('menu')
+    setActivePage(page)
+  }
+
+  function openDiscreetMode() {
+    rememberDiscreet(true)
+    setDiscreet(true)
+  }
+
+  function closeDiscreetMode() {
+    rememberDiscreet(false)
+    setDiscreet(false)
+    setAppStarted(true)
+    setSupportView('menu')
+    setActivePage('Silent Support')
+  }
+
+  // The map has to measure itself again if it was resized or first drawn while hidden.
+  useEffect(() => {
+    if (activePage === 'Map' && !discreet) window.dispatchEvent(new Event('resize'))
+  }, [activePage, discreet])
+
   function openSosLines() {
     setActivePage('Resources')
     setSosFocusRequest((request) => request + 1)
@@ -204,7 +235,7 @@ export default function App() {
     }
   }
 
-  return (
+  const app = (
     <div className="alertly-page" data-theme={theme}>
       <header className="alertly-header alertly-header--capsule">
         <h1 className="alertly-wordmark">
@@ -223,7 +254,7 @@ export default function App() {
               key={page}
               type="button"
               aria-pressed={activePage === page}
-              onClick={() => setActivePage(page)}
+              onClick={() => openPage(page)}
             >
               {page}
             </button>
@@ -279,8 +310,11 @@ export default function App() {
 
       <div hidden={activePage !== 'Silent Support'}>
         <SilentSupportPage
+          view={supportView}
+          onViewChange={setSupportView}
+          visible={activePage === 'Silent Support' && !discreet}
           locationSharingEnabled={supportLocationSharing}
-          onHide={() => setActivePage('Map')}
+          onHide={openDiscreetMode}
         />
       </div>
 
@@ -300,5 +334,12 @@ export default function App() {
         />
       </div>
     </div>
+  )
+
+  return (
+    <>
+      {discreet && <DiscreetPage theme={theme} onExit={closeDiscreetMode} />}
+      {appStarted && <div hidden={discreet}>{app}</div>}
+    </>
   )
 }
