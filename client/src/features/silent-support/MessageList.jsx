@@ -16,13 +16,13 @@ function renderText(text) {
   );
 }
 
-export function MessageList({ messages, typing, operatorName }) {
+export function MessageList({ messages, typing, operatorName, visible }) {
   const scrollRef = useRef(null);
 
   useEffect(() => {
     const scroller = scrollRef.current;
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
-  }, [messages.length, typing]);
+  }, [messages.length, typing, visible]);
 
   return (
     <div ref={scrollRef} className={styles.scroller} role="log" aria-label="Conversation">
