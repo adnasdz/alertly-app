@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createMessage } from "./createMessage.js";
 import { createDemoTransport } from "./demoTransport.js";
 import { createLiveTransport } from "./liveTransport.js";
 
@@ -7,17 +8,10 @@ const TRANSPORT_STATUSES = ["waiting", "connected", "ended", "error"];
 const DEFAULT_OPERATOR = { name: "Support operator" };
 
 const STATUS_NOTES = {
-  waiting: "You’re in the queue. An operator will join as soon as one is free.",
+  waiting: "Your request is in the queue. You can already write, and an operator will see it on joining.",
   ended: "Conversation ended.",
   error: "Connection lost. Your last messages may not have been delivered.",
 };
-
-let lastMessageId = 0;
-
-function createMessage(from, text, details) {
-  lastMessageId += 1;
-  return { id: lastMessageId, from, text, sentAt: new Date(), ...details };
-}
 
 export function isActiveStatus(status) {
   return ACTIVE_STATUSES.includes(status);
@@ -34,6 +28,7 @@ export function useSupportChat() {
   const [operator, setOperator] = useState(null);
   const [typing, setTyping] = useState(false);
   const [messages, setMessages] = useState([]);
+  const [operatorsAvailable, setOperatorsAvailable] = useState(null);
 
   const transportRef = useRef(null);
   const statusRef = useRef("idle");
@@ -74,6 +69,8 @@ export function useSupportChat() {
 
       if (event?.type === "status" && TRANSPORT_STATUSES.includes(event.status)) {
         changeStatus(event.status, event.operator);
+      } else if (event?.type === "availability") {
+        setOperatorsAvailable(Boolean(event.operatorsAvailable));
       } else if (event?.type === "typing") {
         setTyping(Boolean(event.typing));
       } else if (event?.type === "message" && typeof event.text === "string" && event.text.trim()) {
@@ -88,7 +85,14 @@ export function useSupportChat() {
     [addMessage, changeStatus],
   );
 
-  useEffect(() => () => transportRef.current?.disconnect(), []);
+  useEffect(() => {
+    const endOnLeave = () => transportRef.current?.end?.();
+    window.addEventListener("pagehide", endOnLeave);
+    return () => {
+      window.removeEventListener("pagehide", endOnLeave);
+      transportRef.current?.disconnect();
+    };
+  }, []);
 
   function start(nextMode) {
     transportRef.current?.disconnect();
@@ -100,6 +104,7 @@ export function useSupportChat() {
     setOperator(null);
     setTyping(false);
     setMessages([]);
+    setOperatorsAvailable(null);
 
     const transport =
       nextMode === "demo" ? createDemoTransport(handleEvent) : createLiveTransport(handleEvent);
@@ -111,12 +116,20 @@ export function useSupportChat() {
     const cleanText = text.trim();
     if (!cleanText || !isActiveStatus(statusRef.current)) return false;
 
-    const delivered = transportRef.current?.send(cleanText) ?? false;
-    addMessage(createMessage("user", cleanText, delivered ? undefined : { failed: true }));
+    const message = createMessage("user", cleanText);
+    addMessage(message);
+
+    Promise.resolve(transportRef.current?.send(cleanText)).then((delivered) => {
+      if (delivered) return;
+      setMessages((previous) =>
+        previous.map((item) => (item.id === message.id ? { ...item, failed: true } : item)),
+      );
+    });
     return true;
   }
 
   function end() {
+    transportRef.current?.end?.();
     changeStatus("ended");
   }
 
@@ -129,5 +142,16 @@ export function useSupportChat() {
     setMessages([]);
   }
 
-  return { mode, status, operator, typing, messages, start, send, end, reset };
+  return {
+    mode,
+    status,
+    operator,
+    typing,
+    messages,
+    operatorsAvailable,
+    start,
+    send,
+    end,
+    reset,
+  };
 }
