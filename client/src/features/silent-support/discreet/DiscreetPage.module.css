@@ -1,0 +1,120 @@
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+/* Same light colours as the rest of the project. */
+.page[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #eef2f8;
+  --text: #172237;
+  --text-2: #4d5c73;
+  --border: #c7d1df;
+  --blue: #315b9b;
+  --mint: #136754;
+  --nav-active: #dcefe9;
+
+  color-scheme: light;
+}
+
+.page button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+/* Narrows on short screens so the whole board stays visible. */
+.game {
+  width: min(100%, 26rem, max(17rem, 100dvh - 17rem));
+  margin: auto;
+  text-align: center;
+}
+
+.title {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 2rem;
+}
+
+.subtitle {
+  color: var(--text-2);
+  font-size: 1.1rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1rem;
+  text-align: left;
+}
+
+.page .newGame {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.page .newGame:hover {
+  background: var(--accent-hover);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+.page .card {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.page .card:hover {
+  border-color: var(--blue);
+}
+
+.card span {
+  font-size: clamp(1.6rem, 8vw, 2.4rem);
+}
+
+.page .card[data-shown="true"] {
+  border-color: var(--blue);
+  background: var(--nav-active);
+}
+
+.page .card[data-matched="true"] {
+  border-color: var(--mint);
+  background: var(--surface);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.page .version {
+  min-width: 48px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
