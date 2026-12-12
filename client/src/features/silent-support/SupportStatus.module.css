@@ -34,7 +34,7 @@
   border: 1px solid var(--blue);
   border-radius: var(--radius-pill);
   color: var(--blue);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
