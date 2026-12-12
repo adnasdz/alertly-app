@@ -3,6 +3,10 @@
   margin: clamp(2rem, 6vw, 4rem) auto;
 }
 
+.header {
+  margin-bottom: 1.5rem;
+}
+
 .header h2 {
   margin-bottom: 0.35rem;
   font-size: clamp(2rem, 5vw, 3rem);
@@ -11,68 +15,4 @@
 
 .header p {
   color: var(--text-2);
-}
-
-.disclaimer {
-  margin-top: 1.25rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: 0.95rem;
-}
-
-.disclaimer strong {
-  color: var(--text);
-}
-
-.chat {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1.25rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.chat[data-conversation="true"] {
-  height: clamp(420px, 68dvh, 680px);
-}
-
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  padding: 0.8rem clamp(0.9rem, 3vw, 1.5rem);
-  border-bottom: 1px solid var(--border);
-}
-
-.actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.smallButton {
-  min-height: 40px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.875rem;
-}
-
-.demoNotice {
-  padding: 0.55rem clamp(0.9rem, 3vw, 1.5rem);
-  border-bottom: 1px solid var(--border);
-  background: var(--nav-capsule);
-  color: var(--blue);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .chat[data-conversation="true"] {
-    height: clamp(400px, 74dvh, 680px);
-  }
 }

@@ -3,14 +3,13 @@ import { Icon } from "../../components/ui/Icon";
 import { getLocationLink } from "../settings/location.js";
 import styles from "./MessageComposer.module.css";
 
-const QUICK_REPLIES = [
-  "I can’t talk right now",
-  "I think I’m being followed",
-  "I’m not alone",
-  "I’m safe for now",
-];
-
-export function MessageComposer({ disabled, canShareLocation, onSend }) {
+export function MessageComposer({
+  quickReplies,
+  placeholder = "Type a message",
+  disabled,
+  canShareLocation,
+  onSend,
+}) {
   const inputId = useId();
   const [text, setText] = useState("");
   const [locating, setLocating] = useState(false);
@@ -42,7 +41,7 @@ export function MessageComposer({ disabled, canShareLocation, onSend }) {
   return (
     <form className={styles.composer} onSubmit={submit}>
       <div className={styles.quick} role="group" aria-label="Quick replies">
-        {QUICK_REPLIES.map((reply) => (
+        {quickReplies.map((reply) => (
           <button
             key={reply}
             type="button"
@@ -63,7 +62,7 @@ export function MessageComposer({ disabled, canShareLocation, onSend }) {
           id={inputId}
           className={styles.input}
           rows={1}
-          placeholder={disabled ? "Waiting for the conversation to start…" : "Type a message"}
+          placeholder={disabled ? "Waiting for the conversation to start…" : placeholder}
           value={text}
           disabled={disabled}
           onChange={(event) => setText(event.target.value)}
