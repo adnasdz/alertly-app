@@ -16,7 +16,7 @@ const QUICK_REPLIES = [
   "I’m safe for now",
 ];
 
-export function HumanSupport({ chat, visible, locationSharingEnabled, onHide }) {
+export function HumanSupport({ chat, visible, onHide }) {
   const [availability, setAvailability] = useState();
   const active = isActiveStatus(chat.status);
   const idle = chat.status === "idle";
@@ -92,19 +92,11 @@ export function HumanSupport({ chat, visible, locationSharingEnabled, onHide }) 
             visible={visible}
           />
           {active && (
-            <>
-              {!locationSharingEnabled && (
-                <p className={styles.hint}>
-                  Location sharing is off. You can turn it on in Settings.
-                </p>
-              )}
-              <MessageComposer
-                quickReplies={QUICK_REPLIES}
-                disabled={!canWrite}
-                canShareLocation={locationSharingEnabled}
-                onSend={chat.send}
-              />
-            </>
+            <MessageComposer
+              quickReplies={QUICK_REPLIES}
+              disabled={!canWrite}
+              onSend={chat.send}
+            />
           )}
         </>
       )}

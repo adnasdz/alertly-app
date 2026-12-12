@@ -7,13 +7,7 @@ import { isActiveStatus, useSupportChat } from "./useSupportChat.js";
 import styles from "./SilentSupportPage.module.css";
 
 /** view: "menu" | "assistant" | "human". Both chats stay mounted so conversations are kept. */
-export function SilentSupportPage({
-  view,
-  onViewChange,
-  visible,
-  locationSharingEnabled,
-  onHide,
-}) {
+export function SilentSupportPage({ view, onViewChange, visible, onHide }) {
   const assistant = useAssistantChat();
   const human = useSupportChat();
 
@@ -50,7 +44,6 @@ export function SilentSupportPage({
         <HumanSupport
           chat={human}
           visible={visible && view === "human"}
-          locationSharingEnabled={locationSharingEnabled}
           onHide={onHide}
         />
       </div>

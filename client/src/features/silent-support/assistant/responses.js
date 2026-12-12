@@ -164,8 +164,8 @@ export const INTENT_REPLIES = {
     "Keep what’s left for calling. Tell someone where you are heading so they know if you go quiet.",
   ],
   location: [
-    "Use the Share location button when it appears below. It only makes a link; you choose who receives it.",
-    "In Human Support you can send your location with the pin button if sharing is turned on in Settings.",
+    "Alertly can’t send your location. Use your phone’s maps or messaging app to send it to someone you trust.",
+    "If you are on a call, say the street name or a landmark you can see.",
   ],
   policeAdvice: [
     `If you feel in danger, yes, call ${POLICE_NUMBER}. Say where you are, what is happening, what the person looks like and whether there is a weapon.`,

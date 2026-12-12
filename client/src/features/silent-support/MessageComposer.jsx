@@ -1,19 +1,15 @@
 import { useId, useState } from "react";
 import { Icon } from "../../components/ui/Icon";
-import { getLocationLink } from "../settings/location.js";
 import styles from "./MessageComposer.module.css";
 
 export function MessageComposer({
   quickReplies,
   placeholder = "Type a message",
   disabled,
-  canShareLocation,
   onSend,
 }) {
   const inputId = useId();
   const [text, setText] = useState("");
-  const [locating, setLocating] = useState(false);
-  const [error, setError] = useState("");
 
   function submit(event) {
     event.preventDefault();
@@ -23,18 +19,6 @@ export function MessageComposer({
   function handleKeyDown(event) {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       submit(event);
-    }
-  }
-
-  async function shareLocation() {
-    setLocating(true);
-    setError("");
-    try {
-      onSend(`My current location: ${await getLocationLink()}`);
-    } catch (locationError) {
-      setError(locationError.message);
-    } finally {
-      setLocating(false);
     }
   }
 
@@ -69,19 +53,6 @@ export function MessageComposer({
           onKeyDown={handleKeyDown}
         />
 
-        {canShareLocation && (
-          <button
-            type="button"
-            className={styles.iconButton}
-            disabled={disabled || locating}
-            aria-label={locating ? "Finding your location" : "Share my location"}
-            title="Share my location"
-            onClick={shareLocation}
-          >
-            <Icon name="pin" />
-          </button>
-        )}
-
         <button
           type="submit"
           className={`${styles.iconButton} ${styles.send}`}
@@ -91,10 +62,6 @@ export function MessageComposer({
           <Icon name="send" />
         </button>
       </div>
-
-      <p className={styles.error} role="status">
-        {error}
-      </p>
     </form>
   );
 }

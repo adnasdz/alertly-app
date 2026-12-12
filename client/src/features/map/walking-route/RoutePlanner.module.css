@@ -1,0 +1,148 @@
+.planner {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--mint);
+  border-radius: var(--radius-lg);
+  background: var(--nav-capsule);
+  color: var(--text);
+}
+
+.header,
+.actions,
+.picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.header {
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.header h2 {
+  font-size: 1.2rem;
+}
+
+.planner p {
+  color: var(--muted);
+}
+
+.planner form,
+.point,
+.result {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.point legend,
+.metrics strong,
+.point strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.point {
+  min-width: 0;
+  margin: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.point legend {
+  padding-inline: 0.25rem;
+}
+
+.point input {
+  min-height: 44px;
+  width: 100%;
+}
+
+.point > button {
+  justify-self: start;
+}
+
+.matches {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.matches button {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.planner .note {
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 2px solid var(--blue);
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+.planner .find {
+  border-color: var(--mint);
+  background: var(--nav-active);
+  color: var(--mint);
+}
+
+.status:not(:empty) {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.result {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.picker {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--map-controls-top) + 3rem);
+  left: var(--map-inset);
+  max-width: calc(100% - 2 * var(--map-inset));
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--nav-capsule);
+  color: var(--text);
+}
+
+@media (width > 1000px) {
+  .planner {
+    position: absolute;
+    z-index: 4;
+    top: var(--map-controls-top);
+    right: var(--map-inset);
+    width: min(23rem, 33vw);
+    max-height: calc(var(--map-height) - var(--map-controls-top) - 1.5rem);
+    overflow: auto;
+  }
+}
+
+@media (width <= 1000px) {
+  .planner {
+    margin: var(--map-inset);
+  }
+}
+
+@media (width <= 760px) {
+  .picker {
+    position: static;
+    max-width: none;
+    justify-content: space-between;
+    margin: var(--map-inset);
+  }
+
+  .point > button {
+    width: 100%;
+  }
+}

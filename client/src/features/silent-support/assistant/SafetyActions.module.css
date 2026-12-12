@@ -13,20 +13,8 @@
   background: var(--nav-capsule);
 }
 
-.link {
-  align-self: center;
-  color: var(--blue);
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
-}
-
 .warning {
   font-weight: 700;
-}
-
-.status {
-  color: var(--text-2);
-  font-size: 0.95rem;
 }
 
 @media (max-width: 640px) {

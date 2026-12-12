@@ -22,7 +22,6 @@ export function AssistantChat({ chat, visible, onHide, onHumanSupport }) {
     >
       <MessageList messages={chat.messages} visible={visible} />
       <SafetyActions
-        key={chat.started ? "active" : "new"}
         level={chat.level}
         onHumanSupport={onHumanSupport}
       />
