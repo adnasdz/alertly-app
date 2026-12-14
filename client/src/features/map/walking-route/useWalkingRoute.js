@@ -1,0 +1,98 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { isInSarajevo } from '../data/sarajevoLandmarks.js'
+import { findWalkingRoute } from './valhalla.js'
+
+export function useWalkingRoute(isVisible, radius) {
+  const [open, setOpen] = useState(false)
+  const [start, setStart] = useState(null)
+  const [destination, setDestination] = useState(null)
+  const [picking, setPicking] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState('')
+  const [result, setResult] = useState(null)
+  const [previousScope, setPreviousScope] = useState({ isVisible, radius })
+  const request = useRef(null)
+
+  if (previousScope.isVisible !== isVisible || previousScope.radius !== radius) {
+    setPreviousScope({ isVisible, radius })
+    setLoading(false)
+    setResult(null)
+    setMessage('')
+    if (!isVisible) {
+      setOpen(false)
+      setPicking(null)
+      setDestination(null)
+      setStart(null)
+    }
+  }
+
+  useLayoutEffect(() => () => {
+    request.current?.abort()
+    request.current = null
+  }, [isVisible, radius])
+
+  function cancelRoute() {
+    request.current?.abort()
+    request.current = null
+    setLoading(false)
+    setResult(null)
+    setMessage('')
+  }
+
+  function close() {
+    setOpen(false)
+    resetPoints()
+  }
+
+  function resetPoints() {
+    cancelRoute()
+    setPicking(null)
+    setStart(null)
+    setDestination(null)
+  }
+
+  function selectPoint(point, place) {
+    if (place && !isInSarajevo(place.coordinates)) {
+      setMessage('Choose a point within Sarajevo.')
+      return
+    }
+    cancelRoute()
+    setPicking(null)
+    if (point === 'start') setStart(place)
+    else setDestination(place)
+  }
+
+  async function findRoute() {
+    if (request.current || !start || !destination) return
+
+    const controller = new AbortController()
+    request.current = controller
+    const timeout = setTimeout(() => controller.abort(), 20000)
+    setLoading(true)
+    setMessage('')
+    setResult(null)
+    try {
+      const route = await findWalkingRoute(start.coordinates, destination.coordinates, radius, controller.signal)
+      if (request.current !== controller) return
+      if (route) setResult(route)
+      else setMessage('No walking route was found. Try selecting a nearby destination on a street or path.')
+    } catch (error) {
+      if (request.current !== controller) return
+      if (controller.signal.aborted) setMessage('The routing request timed out. Try again.')
+      else setMessage(error instanceof TypeError || error instanceof SyntaxError
+        ? 'Could not reach the routing service. Check your connection and try again.'
+        : error.message)
+    } finally {
+      clearTimeout(timeout)
+      if (request.current === controller) {
+        request.current = null
+        setLoading(false)
+      }
+    }
+  }
+
+  return {
+    open, setOpen, close, start, destination, selectPoint, picking, setPicking,
+    resetPoints, loading, findRoute, message, result,
+  }
+}

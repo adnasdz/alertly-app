@@ -1,0 +1,8 @@
+.banner {
+  padding: 0.55rem clamp(0.9rem, 3vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--nav-capsule);
+  color: var(--blue);
+  font-size: 1rem;
+  font-weight: 600;
+}

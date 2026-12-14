@@ -1,0 +1,118 @@
+.group + .group {
+  margin-top: 2.25rem;
+}
+
+.heading {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+/* Accent colour per group: red for urgent guides, blue for the rest */
+.group:first-child {
+  --tone: var(--accent);
+}
+
+.group + .group {
+  --tone: var(--blue);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--tone);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+
+.card:hover,
+.card[open] {
+  border-color: var(--tone);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.text strong {
+  color: var(--tone);
+  font: 700 1.1rem/1.25 var(--font-display);
+}
+
+.text span {
+  color: var(--text-2);
+  font-size: 0.925rem;
+  line-height: 1.4;
+}
+
+.chevron {
+  display: flex;
+  flex: none;
+  color: var(--text-2);
+  transition: transform 0.15s;
+}
+
+.card[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.steps {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 1.1rem;
+  padding: 1rem 0 1.2rem;
+  border-top: 1px solid var(--border);
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.75rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--tone);
+  border-radius: 50%;
+  color: var(--tone);
+  content: counter(step);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

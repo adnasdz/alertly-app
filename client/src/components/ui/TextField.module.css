@@ -1,0 +1,42 @@
+.label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--text-2);
+  font: 600 0.8125rem var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--text-2);
+  opacity: 0.65;
+}
+
+/* A real outline (not just a glow) so focus survives Windows High Contrast mode */
+.input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-color: var(--blue);
+}
+
+.input[aria-invalid="true"] {
+  border: 2px solid var(--accent);
+}
+
+.error {
+  min-height: 1em;
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

@@ -1,0 +1,16 @@
+.message {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.good {
+  border-left: 6px solid var(--mint);
+}
+
+.bad {
+  border-left: 6px solid var(--accent);
+}

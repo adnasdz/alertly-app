@@ -1,0 +1,41 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.chat[data-conversation="true"] {
+  height: clamp(520px, 74dvh, 760px);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.8rem clamp(0.9rem, 3vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.actions button {
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.975rem;
+}
+
+@media (max-width: 640px) {
+  .chat[data-conversation="true"] {
+    height: clamp(520px, 82dvh, 760px);
+  }
+}
