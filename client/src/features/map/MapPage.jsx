@@ -21,6 +21,7 @@ export default function MapPage({
   proximityAlerts,
   onDismissAlerts,
   visibleProfiles,
+  profiles,
   selectedProfile,
   setSelectedProfileId,
   demoPosition,
@@ -30,7 +31,7 @@ export default function MapPage({
   onlyWithinRadius,
   setOnlyWithinRadius,
 }) {
-  const planner = useWalkingRoute(isVisible, alertRadius)
+  const planner = useWalkingRoute(isVisible, alertRadius, profiles)
   const plannerTrigger = useRef(null)
   const [resetViewRequest, setResetViewRequest] = useState(0)
   const showDemo = !planner.loading && !planner.result

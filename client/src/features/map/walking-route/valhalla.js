@@ -1,4 +1,4 @@
-import { demoProfiles } from '../data/demoProfiles.js'
+
 import { evaluateRoute, exclusionPolygon, pointsContaining } from './avoidance.js'
 
 const DEMO_ENDPOINT = 'https://valhalla1.openstreetmap.de'
@@ -95,20 +95,42 @@ async function requestRoutes(start, destination, signal, polygons = []) {
   return [data.trip, ...(data.alternates ?? []).map(({ trip }) => trip)].map(readTrip)
 }
 
-export async function findWalkingRoute(start, destination, radius, signal) {
-  const startAreas = pointsContaining(start, demoProfiles, radius)
-  const destinationAreas = pointsContaining(destination, demoProfiles, radius)
-  const endpointIds = new Set([...startAreas, ...destinationAreas].map(({ id }) => id))
-  const polygons = demoProfiles
+export async function findWalkingRoute(start, destination, radius, signal, profiles = []) {
+  const validProfiles = profiles.filter(
+    ({ coordinates }) =>
+      Array.isArray(coordinates) &&
+      coordinates.length === 2 &&
+      coordinates.every(Number.isFinite),
+  )
+
+  const startAreas = pointsContaining(start, validProfiles, radius)
+  const destinationAreas = pointsContaining(destination, validProfiles, radius)
+
+  const endpointIds = new Set(
+    [...startAreas, ...destinationAreas].map(({ id }) => id),
+  )
+
+  const polygons = validProfiles
     .filter(({ id }) => !endpointIds.has(id))
     .map(({ coordinates }) => exclusionPolygon(coordinates, radius))
-  const evaluate = (route) => evaluateRoute(route, demoProfiles, radius, startAreas, destinationAreas)
 
-  const constrained = polygons.length ? (await requestRoutes(start, destination, signal, polygons)).map(evaluate) : []
+  const evaluate = (route) =>
+    evaluateRoute(route, validProfiles, radius, startAreas, destinationAreas)
+
+  const constrained = polygons.length
+    ? (await requestRoutes(start, destination, signal, polygons)).map(evaluate)
+    : []
+
   const avoiding = constrained.filter(({ areas }) => areas.length === 0)
-  if (avoiding.length) return avoiding.sort((a, b) => a.seconds - b.seconds)[0]
 
-  const alternatives = (await requestRoutes(start, destination, signal)).map(evaluate)
+  if (avoiding.length) {
+    return avoiding.sort((a, b) => a.seconds - b.seconds)[0]
+  }
+
+  const alternatives = (
+    await requestRoutes(start, destination, signal)
+  ).map(evaluate)
+
   return [...constrained, ...alternatives]
     .sort((a, b) => a.areas.length - b.areas.length || a.seconds - b.seconds)[0] ?? null
 }

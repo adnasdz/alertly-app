@@ -1,14 +1,17 @@
-import { useCallback, useState } from 'react'
+
+import { useCallback, useEffect, useState } from 'react'
+import AdminDashboard from './features/admin/AdminDashboard.jsx'
 import AboutPage from './features/about/AboutPage.jsx'
 import { useDemoRoute } from './features/map/useDemoRoute.js'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
 import EducationPage from './features/education/EducationPage.jsx'
 import MapPage from './features/map/MapPage.jsx'
-import { demoProfiles } from './features/map/data/demoProfiles.js'
 import { distanceInMeters } from './features/map/distance.js'
 import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
 import ResourcesPage from './features/resources/ResourcesPage.jsx'
+import LoginPage from './features/auth/LoginPage.jsx'
+import RegisterPage from './features/auth/RegisterPage.jsx'
 import {
   playAlertSound,
   prepareAlertSound,
@@ -30,10 +33,29 @@ const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
 const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
 
+function hasValidCoordinates(profile) {
+  return (
+    Array.isArray(profile.coordinates) &&
+    profile.coordinates.length === 2 &&
+    profile.coordinates.every(Number.isFinite)
+  )
+}
+
 export default function App() {
+  const [currentUser, setCurrentUser] = useState(null)
+  const [authMode, setAuthMode] = useState('login')
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authError, setAuthError] = useState('')
+
+  const [profiles, setProfiles] = useState([])
+  const [profilesLoading, setProfilesLoading] = useState(false)
+  const [profileError, setProfileError] = useState('')
+  const [logoutLoading, setLogoutLoading] = useState(false)
+
   const [activePage, setActivePage] = useState('About')
   const [hasOpenedMap, setHasOpenedMap] = useState(false)
   const [query, setQuery] = useState('')
+
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
@@ -41,6 +63,7 @@ export default function App() {
       return 'dark'
     }
   })
+
   const [selectedProfileId, setSelectedProfileId] = useState(null)
   const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
@@ -75,11 +98,138 @@ export default function App() {
     }
   })
 
+  const loadProfiles = useCallback(async () => {
+    setProfilesLoading(true)
+    setProfileError('')
+
+    try {
+      const response = await fetch('/api/profiles', {
+        credentials: 'include',
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Could not load profiles.')
+      }
+
+      setProfiles(Array.isArray(data.profiles) ? data.profiles : [])
+    } catch (error) {
+      setProfiles([])
+      setProfileError(error.message || 'Unable to load profiles.')
+    } finally {
+      setProfilesLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function checkSession() {
+      try {
+        const response = await fetch('/api/auth/me', {
+          credentials: 'include',
+        })
+
+        if (response.status === 401) {
+          if (!cancelled) setCurrentUser(null)
+          return
+        }
+
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || 'Could not verify your session.')
+        }
+
+        if (cancelled) return
+
+        setCurrentUser(data.user)
+
+        const profilesResponse = await fetch('/api/profiles', {
+          credentials: 'include',
+        })
+
+        const profilesData = await profilesResponse.json()
+
+        if (!profilesResponse.ok) {
+          throw new Error(
+            profilesData.error || profilesData.message || 'Could not load profiles.',
+          )
+        }
+
+        if (!cancelled) {
+          setProfiles(
+            Array.isArray(profilesData.profiles) ? profilesData.profiles : [],
+          )
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setAuthError(error.message || 'Unable to connect to the server.')
+          setCurrentUser(null)
+          setProfiles([])
+        }
+      } finally {
+        if (!cancelled) setAuthLoading(false)
+      }
+    }
+
+    checkSession()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function handleAuthSuccess(user) {
+    setCurrentUser(user)
+    setAuthError('')
+    setAuthMode('login')
+    setActivePage('About')
+    await loadProfiles()
+  }
+
+  async function handleLogout() {
+    if (logoutLoading) return
+
+    setLogoutLoading(true)
+    setAuthError('')
+
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Logout failed.')
+      }
+
+      setCurrentUser(null)
+      setProfiles([])
+      setSelectedProfileId(null)
+      setProximityAlerts([])
+      setAlertHistory([])
+      setAuthMode('login')
+      setActivePage('About')
+      stopAlertSound()
+      resetRoute()
+    } catch (error) {
+      setAuthError(error.message || 'Unable to log out.')
+    } finally {
+      setLogoutLoading(false)
+    }
+  }
+
   const handleDemoStep = useCallback((previousPosition, nextPosition) => {
     if (!alertsEnabled) return
 
+    const profilesWithCoordinates = profiles.filter(hasValidCoordinates)
+
     const nextAlerts = findProfilesEnteringRadius(
-      demoProfiles,
+      profilesWithCoordinates,
       previousPosition,
       nextPosition,
       alertRadius,
@@ -100,7 +250,7 @@ export default function App() {
       })),
       ...previous,
     ])
-  }, [alertsEnabled, alertRadius, discreet])
+  }, [alertsEnabled, alertRadius, discreet, profiles])
 
   const {
     demoStep,
@@ -119,16 +269,21 @@ export default function App() {
   }
 
   const search = query.trim().toLowerCase()
-  const hasProfileWithinRadius = demoProfiles.some(
-  (profile) => distanceInMeters(demoPosition, profile.coordinates) <= alertRadius,
-)
 
-  const visibleProfiles = demoProfiles
+  const profilesWithCoordinates = profiles.filter(hasValidCoordinates)
+
+  const hasProfileWithinRadius = profilesWithCoordinates.some(
+    (profile) => distanceInMeters(demoPosition, profile.coordinates) <= alertRadius,
+  )
+
+  const visibleProfiles = profilesWithCoordinates
     .map((profile) => ({
       profile,
       distance: distanceInMeters(demoPosition, profile.coordinates),
     }))
-    .filter(({ profile }) => profile.id.toLowerCase().includes(search))
+    .filter(({ profile }) =>
+      String(profile.id || '').toLowerCase().includes(search),
+    )
     .filter(({ distance }) => !onlyWithinRadius || distance <= alertRadius)
     .sort((first, second) => first.distance - second.distance)
 
@@ -208,7 +363,6 @@ export default function App() {
     navigate('Map')
   }
 
-
   function changeTheme(nextTheme) {
     setTheme(nextTheme)
 
@@ -219,6 +373,54 @@ export default function App() {
     }
   }
 
+  if (authLoading) {
+    return (
+      <main className="auth-page">
+        <section className="auth-card">
+          <div className="auth-brand">Alertly<span>.</span></div>
+          <p>Checking your session...</p>
+        </section>
+      </main>
+    )
+  }
+    if (!currentUser) {
+    return (
+      <>
+        {authError && (
+          <p className="auth-error" role="alert">
+            {authError}
+          </p>
+        )}
+
+        {authMode === 'login' ? (
+          <LoginPage
+            onLoginSuccess={handleAuthSuccess}
+            onShowRegister={() => {
+              setAuthError('')
+              setAuthMode('register')
+            }}
+          />
+        ) : (
+          <RegisterPage
+            onRegisterSuccess={handleAuthSuccess}
+            onShowLogin={() => {
+              setAuthError('')
+              setAuthMode('login')
+            }}
+          />
+        )}
+      </>
+    )
+  }
+
+  if (currentUser.role === 'admin') {
+    return (
+      <AdminDashboard
+        user={currentUser}
+        onLogout={handleLogout}
+      />
+    )
+  }
   const app = (
     <div className="alertly-page" data-theme={theme}>
       <header className="alertly-header alertly-header--capsule">
@@ -251,15 +453,48 @@ export default function App() {
           ))}
         </nav>
 
-        <SafetyPanel
-          emergencyContact={emergencyContact}
-          onOpenSettings={() => navigate('Settings')}
-          onOpenSosLines={openSosLines}
-        />
+        <div className="alertly-header__actions">
+          <div className="alertly-header__account">
+            <span>{currentUser.name || currentUser.email}</span>
+            <button
+              className="alertly-header__logout"
+              type="button"
+              onClick={handleLogout}
+              disabled={logoutLoading}
+            >
+              {logoutLoading ? 'Signing out...' : 'Sign out'}
+            </button>
+          </div>
+
+          <SafetyPanel
+            emergencyContact={emergencyContact}
+            onOpenSettings={() => navigate('Settings')}
+            onOpenSosLines={openSosLines}
+          />
+        </div>
       </header>
 
+      {profileError && (
+        <p className="profile-load-error" role="alert">
+          {profileError}
+        </p>
+      )}
+
+      {activePage === 'Map' && profilesLoading && (
+        <p role="status">Loading published demo profiles...</p>
+      )}
+
+      {activePage === 'Map' && !profilesLoading && !profileError && profiles.length === 0 && (
+        <p role="status">
+          No published fictional demo profiles are currently available.
+        </p>
+      )}
+
       {activePage === 'About' && (
-        <AboutPage onOpenMap={() => navigate('Map')} onOpenEducation={() => navigate('Education')} />
+        <AboutPage
+          onOpenMap={() => navigate('Map')}
+          onOpenEducation={() => navigate('Education')}
+        />
       )}
 
       {hasOpenedMap && (
@@ -282,6 +517,7 @@ export default function App() {
             proximityAlerts={proximityAlerts}
             onDismissAlerts={() => setProximityAlerts([])}
             visibleProfiles={visibleProfiles}
+            profiles={profiles}
             selectedProfile={selectedProfile}
             setSelectedProfileId={setSelectedProfileId}
             demoPosition={demoPosition}
@@ -306,7 +542,9 @@ export default function App() {
         <ResourcesPage sosFocusRequest={sosFocusRequest} />
       </div>
 
-      {activePage === 'Education' && <EducationPage onOpenResources={() => navigate('Resources')} />}
+      {activePage === 'Education' && (
+        <EducationPage onOpenResources={() => navigate('Resources')} />
+      )}
 
       <div hidden={activePage !== 'Silent Support'}>
         <SilentSupportPage

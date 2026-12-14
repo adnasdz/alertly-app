@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { isInSarajevo } from '../data/sarajevoLandmarks.js'
 import { findWalkingRoute } from './valhalla.js'
 
-export function useWalkingRoute(isVisible, radius) {
+export function useWalkingRoute(isVisible, radius, profiles = [])  {
   const [open, setOpen] = useState(false)
   const [start, setStart] = useState(null)
   const [destination, setDestination] = useState(null)
@@ -72,7 +72,13 @@ export function useWalkingRoute(isVisible, radius) {
     setMessage('')
     setResult(null)
     try {
-      const route = await findWalkingRoute(start.coordinates, destination.coordinates, radius, controller.signal)
+      const route = await findWalkingRoute(
+  start.coordinates,
+  destination.coordinates,
+  radius,
+  controller.signal,
+  profiles,
+)
       if (request.current !== controller) return
       if (route) setResult(route)
       else setMessage('No walking route was found. Try selecting a nearby destination on a street or path.')
