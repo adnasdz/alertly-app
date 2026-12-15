@@ -2,6 +2,7 @@
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
+const fs = require('fs');
 const dotenv = require('dotenv');
 
 // Load environment variables from the project root
@@ -17,7 +18,11 @@ const adminRoutes = require('./routes/admin');
 const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
+const uploadsDirectory = path.join(__dirname, '../public/uploads');
 
+if (!fs.existsSync(uploadsDirectory)) {
+  fs.mkdirSync(uploadsDirectory, { recursive: true });
+}
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

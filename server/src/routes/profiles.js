@@ -21,7 +21,7 @@ function formatProfile(profile) {
     location: profile.location,
     modusOperandi: profile.modus_operandi,
     lastRecordedIncidentDate: profile.last_recorded_incident_date,
-    avatar: profile.avatar
+    avatar: profile.avatar || profile.image_url
   };
 }
 

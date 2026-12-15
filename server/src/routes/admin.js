@@ -2,6 +2,30 @@
 const express = require('express');
 const db = require('../db/connection');
 const { requireAdmin } = require('../middleware/auth');
+const multer = require('multer');
+const path = require('path');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, '../../public/uploads'));
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname).toLowerCase()}`;
+    cb(null, uniqueName);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+  fileFilter: (req, file, cb) => {
+    if (!file.mimetype.startsWith('image/')) {
+      return cb(new Error('Only image files are allowed.'));
+    }
+    cb(null, true);
+  },
+});
 
 const router = express.Router();
 
@@ -108,6 +132,17 @@ function normalizeProfile(body) {
 
   return profile;
 }
+// UPLOAD PROFILE PHOTO
+router.post('/upload-photo', upload.single('photo'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'Please select a photo.' });
+  }
+
+  res.status(201).json({
+    message: 'Photo uploaded successfully.',
+    imageUrl: `/uploads/${req.file.filename}`,
+  });
+});
 
 // GET ALL USERS
 router.get('/users', (req, res) => {
