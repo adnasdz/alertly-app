@@ -1,0 +1,32 @@
+.map-profile-popup {
+  min-width: 180px;
+  text-align: center;
+  color: #172338;
+}
+
+.map-profile-popup__image {
+  display: block;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 0 auto 12px;
+}
+
+.map-profile-popup strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.map-profile-popup p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.map-profile-popup small {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #64748b;
+}

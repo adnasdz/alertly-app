@@ -1,0 +1,63 @@
+
+[
+  {
+    "name": "City Center",
+    "description": "Central area of Sarajevo.",
+    "polygon": [
+      [18.4050, 43.8550],
+      [18.4200, 43.8550],
+      [18.4200, 43.8620],
+      [18.4050, 43.8620],
+      [18.4050, 43.8550]
+    ],
+    "risk_level": "low"
+  },
+  {
+    "name": "Marijin Dvor",
+    "description": "Urban area near business and shopping centers.",
+    "polygon": [
+      [18.4100, 43.8500],
+      [18.4250, 43.8500],
+      [18.4250, 43.8560],
+      [18.4100, 43.8560],
+      [18.4100, 43.8500]
+    ],
+    "risk_level": "low"
+  },
+  {
+    "name": "Skenderija",
+    "description": "Area around the Skenderija complex.",
+    "polygon": [
+      [18.4150, 43.8480],
+      [18.4300, 43.8480],
+      [18.4300, 43.8540],
+      [18.4150, 43.8540],
+      [18.4150, 43.8480]
+    ],
+    "risk_level": "medium"
+  },
+  {
+    "name": "Bascarsija",
+    "description": "Historic area of Sarajevo.",
+    "polygon": [
+      [18.4250, 43.8580],
+      [18.4350, 43.8580],
+      [18.4350, 43.8650],
+      [18.4250, 43.8650],
+      [18.4250, 43.8580]
+    ],
+    "risk_level": "low"
+  },
+  {
+    "name": "Grbavica",
+    "description": "Residential area in Sarajevo.",
+    "polygon": [
+      [18.3850, 43.8400],
+      [18.4050, 43.8400],
+      [18.4050, 43.8480],
+      [18.3850, 43.8480],
+      [18.3850, 43.8400]
+    ],
+    "risk_level": "medium"
+  }
+]

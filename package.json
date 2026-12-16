@@ -23,5 +23,8 @@
   "homepage": "https://github.com/adnasdz/alertly-app#readme",
   "workspaces": [
     "client"
-  ]
+  ],
+  "dependencies": {
+    "multer": "^2.5.0"
+  }
 }

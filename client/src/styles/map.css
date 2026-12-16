@@ -434,3 +434,62 @@ body {
     min-width: 30px;
   }
 }
+/* Authenticated user controls in the header */
+.alertly-header__actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.alertly-header__account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 0.8rem;
+  min-width: 0;
+}
+
+.alertly-header__account > span {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alertly-header__logout {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.alertly-header__logout:hover {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.alertly-header__logout:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 700px) {
+  .alertly-header__actions {
+    flex-wrap: wrap;
+    justify-self: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .alertly-header__account {
+    justify-content: center;
+  }
+}
+

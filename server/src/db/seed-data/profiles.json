@@ -1,0 +1,163 @@
+
+[
+  {
+    "name": "Amelia Carter",
+    "age": 24,
+    "bio": "Enjoys hiking and outdoor activities.",
+    "image_url": "https://i.pravatar.cc/300?img=47",
+    "latitude": 43.8563,
+    "longitude": 18.4131
+  },
+  {
+    "name": "Daniel Wilson",
+    "age": 29,
+    "bio": "Photography enthusiast and traveler.",
+    "image_url": "https://i.pravatar.cc/300?img=12",
+    "latitude": 43.8580,
+    "longitude": 18.4100
+  },
+  {
+    "name": "Sophia Martin",
+    "age": 22,
+    "bio": "Loves exploring new places.",
+    "image_url": "https://i.pravatar.cc/300?img=44",
+    "latitude": 43.8500,
+    "longitude": 18.4200
+  },
+  {
+    "name": "Oliver Brown",
+    "age": 31,
+    "bio": "Cycling and nature lover.",
+    "image_url": "https://i.pravatar.cc/300?img=13",
+    "latitude": 43.8600,
+    "longitude": 18.4050
+  },
+  {
+    "name": "Emma Davis",
+    "age": 27,
+    "bio": "Interested in community volunteering.",
+    "image_url": "https://i.pravatar.cc/300?img=45",
+    "latitude": 43.8540,
+    "longitude": 18.4150
+  },
+  {
+    "name": "James Miller",
+    "age": 26,
+    "bio": "Runner who enjoys urban adventures.",
+    "image_url": "https://i.pravatar.cc/300?img=14",
+    "latitude": 43.8480,
+    "longitude": 18.4250
+  },
+  {
+    "name": "Isabella Garcia",
+    "age": 23,
+    "bio": "Student and amateur photographer.",
+    "image_url": "https://i.pravatar.cc/300?img=46",
+    "latitude": 43.8620,
+    "longitude": 18.4180
+  },
+  {
+    "name": "Lucas Anderson",
+    "age": 30,
+    "bio": "Enjoys mountain biking.",
+    "image_url": "https://i.pravatar.cc/300?img=15",
+    "latitude": 43.8450,
+    "longitude": 18.4080
+  },
+  {
+    "name": "Mia Thomas",
+    "age": 25,
+    "bio": "Food lover and city explorer.",
+    "image_url": "https://i.pravatar.cc/300?img=48",
+    "latitude": 43.8520,
+    "longitude": 18.4220
+  },
+  {
+    "name": "Ethan Taylor",
+    "age": 28,
+    "bio": "Technology enthusiast.",
+    "image_url": "https://i.pravatar.cc/300?img=16",
+    "latitude": 43.8640,
+    "longitude": 18.4120
+  },
+  {
+    "name": "Charlotte Moore",
+    "age": 21,
+    "bio": "Loves walking and discovering nature.",
+    "image_url": "https://i.pravatar.cc/300?img=49",
+    "latitude": 43.8490,
+    "longitude": 18.4170
+  },
+  {
+    "name": "Benjamin Jackson",
+    "age": 32,
+    "bio": "Outdoor sports enthusiast.",
+    "image_url": "https://i.pravatar.cc/300?img=17",
+    "latitude": 43.8570,
+    "longitude": 18.4300
+  },
+  {
+    "name": "Ava White",
+    "age": 24,
+    "bio": "Enjoys art and cultural events.",
+    "image_url": "https://i.pravatar.cc/300?img=50",
+    "latitude": 43.8550,
+    "longitude": 18.4070
+  },
+  {
+    "name": "Henry Harris",
+    "age": 27,
+    "bio": "Football and fitness enthusiast.",
+    "image_url": "https://i.pravatar.cc/300?img=18",
+    "latitude": 43.8430,
+    "longitude": 18.4140
+  },
+  {
+    "name": "Grace Clark",
+    "age": 29,
+    "bio": "Passionate about environmental protection.",
+    "image_url": "https://i.pravatar.cc/300?img=51",
+    "latitude": 43.8610,
+    "longitude": 18.4250
+  },
+  {
+    "name": "Alexander Lewis",
+    "age": 23,
+    "bio": "Student who enjoys traveling.",
+    "image_url": "https://i.pravatar.cc/300?img=19",
+    "latitude": 43.8470,
+    "longitude": 18.4190
+  },
+  {
+    "name": "Ella Robinson",
+    "age": 26,
+    "bio": "Music and nature enthusiast.",
+    "image_url": "https://i.pravatar.cc/300?img=52",
+    "latitude": 43.8590,
+    "longitude": 18.4020
+  },
+  {
+    "name": "William Walker",
+    "age": 33,
+    "bio": "Enjoys running and hiking.",
+    "image_url": "https://i.pravatar.cc/300?img=20",
+    "latitude": 43.8510,
+    "longitude": 18.4280
+  },
+  {
+    "name": "Lily Hall",
+    "age": 22,
+    "bio": "Interested in photography and design.",
+    "image_url": "https://i.pravatar.cc/300?img=53",
+    "latitude": 43.8630,
+    "longitude": 18.4160
+  },
+  {
+    "name": "Matthew Young",
+    "age": 28,
+    "bio": "Enjoys exploring the city.",
+    "image_url": "https://i.pravatar.cc/300?img=21",
+    "latitude": 43.8460,
+    "longitude": 18.4110
+  }
+]
