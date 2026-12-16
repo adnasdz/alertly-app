@@ -16,6 +16,7 @@ const profileRoutes = require('./routes/profiles');
 const zoneRoutes = require('./routes/zones');
 const adminRoutes = require('./routes/admin');
 const analyticsRoutes = require('./routes/analytics');
+const supportRoutes = require('./routes/support');
 
 const app = express();
 const uploadsDirectory = path.join(__dirname, '../public/uploads');
@@ -51,6 +52,7 @@ app.use('/api/profiles', profileRoutes);
 app.use('/api/zones', zoneRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api', supportRoutes);
 
 // Home route
 app.get('/', (req, res) => {

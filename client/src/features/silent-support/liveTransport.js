@@ -1,12 +1,12 @@
-/*
-  Connection to the Human Support service over HTTP polling (see server/silent-support).
-  VITE_SILENT_SUPPORT_URL points to the service. In development it defaults to a local one.
-*/
-export const LIVE_SUPPORT_URL =
-  import.meta.env.VITE_SILENT_SUPPORT_URL ??
-  (import.meta.env.DEV ? "http://localhost:8787" : "");
 
-export const isLiveSupportConfigured = Boolean(LIVE_SUPPORT_URL);
+/*
+  Human Support connection to the existing Alertly Express backend.
+  All requests use the current login session.
+*/
+
+export const LIVE_SUPPORT_URL = "";
+
+export const isLiveSupportConfigured = true;
 
 const POLL_INTERVAL = 2000;
 const MAX_FAILURES = 3;
@@ -14,25 +14,25 @@ const MAX_FAILURES = 3;
 async function request(path, { body, ...options } = {}) {
   const response = await fetch(`${LIVE_SUPPORT_URL}${path}`, {
     ...options,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
+    credentials: "include",
+    headers: body
+      ? { "Content-Type": "application/json" }
+      : undefined,
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {
-    throw Object.assign(new Error("Support request failed"), { status: response.status });
+    throw Object.assign(new Error("Support request failed"), {
+      status: response.status,
+    });
   }
+
   return response.json();
 }
 
-/** Resolves with true or false, or null when the service cannot be reached. */
 export async function getOperatorAvailability() {
-  try {
-    const { operatorsAvailable } = await request("/api/support/availability");
-    return Boolean(operatorsAvailable);
-  } catch {
-    return null;
-  }
+  return undefined;
 }
 
 export function createLiveTransport(onEvent) {
@@ -43,55 +43,97 @@ export function createLiveTransport(onEvent) {
   let lastSeenId = 0;
   let failures = 0;
 
-  const conversationPath = () => `/api/conversations/${conversationId}`;
+  const conversationPath = () =>
+    `/api/conversations/${conversationId}`;
 
   function endOnServer() {
-    request(`${conversationPath()}/end`, { method: "POST", keepalive: true }).catch(() => {});
+    request(`${conversationPath()}/end`, {
+      method: "POST",
+      keepalive: true,
+    }).catch(() => {});
   }
 
   async function poll() {
     try {
-      const conversation = await request(`${conversationPath()}?after=${lastSeenId}`);
+      const conversation = await request(
+        `${conversationPath()}?after=${lastSeenId}`
+      );
+
       if (stopped) return;
+
       failures = 0;
 
-      onEvent({ type: "availability", operatorsAvailable: conversation.operatorsAvailable });
       if (conversation.status === "connected") {
-        onEvent({ type: "status", status: "connected", operator: conversation.operator });
+        onEvent({
+          type: "status",
+          status: "connected",
+          operator: conversation.operator,
+        });
       }
+
       for (const message of conversation.messages) {
-        lastSeenId = message.id;
-        if (message.from === "operator") onEvent({ type: "message", text: message.text });
+        lastSeenId = Math.max(lastSeenId, message.id);
+
+        if (message.sender === "operator") {
+          onEvent({
+            type: "message",
+            text: message.message,
+          });
+        }
       }
-      if (conversation.status === "ended") onEvent({ type: "status", status: "ended" });
+
+      if (conversation.status === "ended") {
+        onEvent({ type: "status", status: "ended" });
+        return;
+      }
     } catch (error) {
       failures += 1;
-      if (!stopped && (error.status === 404 || failures >= MAX_FAILURES)) {
+
+      if (!stopped && (error.status === 404 || error.status === 403 || failures >= MAX_FAILURES)) {
         onEvent({ type: "status", status: "error" });
+        return;
       }
     }
 
-    if (!stopped) timer = setTimeout(poll, POLL_INTERVAL);
+    if (!stopped) {
+      timer = setTimeout(poll, POLL_INTERVAL);
+    }
   }
 
   return {
     async connect() {
       try {
-        ({ id: conversationId } = await request("/api/conversations", { method: "POST" }));
+        const conversation = await request(
+          "/api/conversations",
+          { method: "POST" }
+        );
+
+        conversationId = conversation.id;
+        lastSeenId = 0;
       } catch {
-        if (!stopped) onEvent({ type: "status", status: "error" });
+        if (!stopped) {
+          onEvent({ type: "status", status: "error" });
+        }
         return;
       }
 
-      if (ended) endOnServer();
+      if (ended) {
+        endOnServer();
+      }
+
       if (stopped) return;
+
       onEvent({ type: "status", status: "waiting" });
       poll();
     },
 
     async send(text) {
       try {
-        await request(`${conversationPath()}/messages`, { method: "POST", body: { text } });
+        await request(`${conversationPath()}/messages`, {
+          method: "POST",
+          body: { text },
+        });
+
         return true;
       } catch {
         return false;

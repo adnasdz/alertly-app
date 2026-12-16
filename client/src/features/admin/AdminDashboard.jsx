@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import './admin.css'
+import HumanSupportAdmin from './HumanSupportAdmin'
 
 const API = '/api'
 
@@ -332,6 +333,7 @@ export default function AdminDashboard({ user, onLogout }) {
           ['profiles', 'Demo profiles'],
           ['users', 'Users'],
           ['activity', 'Activity'],
+          ['support', 'Human Support'],
         ].map(([tab, label]) => (
           <button
             key={tab}
@@ -863,6 +865,9 @@ export default function AdminDashboard({ user, onLogout }) {
           </div>
         </section>
       )}
+      {activeTab === 'support' && (
+  <HumanSupportAdmin user={user} />
+)}
     </main>
   )
 }
