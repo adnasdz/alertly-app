@@ -25,6 +25,7 @@ import {
   wasDiscreet,
 } from './features/silent-support/discreet/discreetStorage.js'
 import './styles/map.css'
+import './styles/motion.css'
 
 const THEME_STORAGE_KEY = 'alertly.theme'
 const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
@@ -54,7 +55,6 @@ export default function App() {
 
   const [activePage, setActivePage] = useState('About')
   const [hasOpenedMap, setHasOpenedMap] = useState(false)
-  const [query, setQuery] = useState('')
 
   const [theme, setTheme] = useState(() => {
     try {
@@ -65,7 +65,6 @@ export default function App() {
   })
 
   const [selectedProfileId, setSelectedProfileId] = useState(null)
-  const [onlyWithinRadius, setOnlyWithinRadius] = useState(false)
   const [proximityAlerts, setProximityAlerts] = useState([])
   const [alertHistory, setAlertHistory] = useState([])
   const [sosFocusRequest, setSosFocusRequest] = useState(0)
@@ -268,8 +267,6 @@ export default function App() {
     setProximityAlerts([])
   }
 
-  const search = query.trim().toLowerCase()
-
   const profilesWithCoordinates = profiles.filter(hasValidCoordinates)
 
   const hasProfileWithinRadius = profilesWithCoordinates.some(
@@ -281,10 +278,6 @@ export default function App() {
       profile,
       distance: distanceInMeters(demoPosition, profile.coordinates),
     }))
-    .filter(({ profile }) =>
-      String(profile.id || '').toLowerCase().includes(search),
-    )
-    .filter(({ distance }) => !onlyWithinRadius || distance <= alertRadius)
     .sort((first, second) => first.distance - second.distance)
 
   const selectedProfile = visibleProfiles.find(
@@ -326,7 +319,7 @@ export default function App() {
     rememberDiscreet(false)
     setDiscreet(false)
     setAppStarted(true)
-    navigate('Silent Support')
+    setActivePage('Silent Support')
   }
 
   function changeAlertRadius(event) {
@@ -357,8 +350,6 @@ export default function App() {
   }
 
   function viewAlertProfile(profileId) {
-    setQuery('')
-    setOnlyWithinRadius(false)
     setSelectedProfileId(profileId)
     navigate('Map')
   }
@@ -522,10 +513,6 @@ export default function App() {
             setSelectedProfileId={setSelectedProfileId}
             demoPosition={demoPosition}
             demoStep={demoStep}
-            query={query}
-            setQuery={setQuery}
-            onlyWithinRadius={onlyWithinRadius}
-            setOnlyWithinRadius={setOnlyWithinRadius}
           />
         </div>
       )}
@@ -552,6 +539,7 @@ export default function App() {
           onViewChange={setSupportView}
           visible={activePage === 'Silent Support' && !discreet}
           onHide={openDiscreetMode}
+          discreet={discreet}
         />
       </div>
 
