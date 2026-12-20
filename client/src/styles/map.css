@@ -338,6 +338,8 @@ body {
   --text-2: #4d5c73;
   --mint: #136754;
   --nav-capsule: #ffffffeb;
+  --glass-panel: #ffffffd9;
+  --glass-border: #17223733;
   --nav-active: #dcefe9;
   color-scheme: light;
 }

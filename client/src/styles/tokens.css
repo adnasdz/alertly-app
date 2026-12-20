@@ -30,6 +30,8 @@
   --demo-panel: #0000009b;     /* Demo Profiles panel (not used on this page yet) */
   --nav-capsule: #151f33;      /* navigation capsule background */
   --nav-active: #293d61;       /* active navigation item */
+  --glass-panel: #000000b8;    /* floating map panels */
+  --glass-border: #ffffff26;   /* subtle border on glass panels */
 
   /* Shape */
   --radius-sm: 12px;   /* buttons, inputs, status messages */
