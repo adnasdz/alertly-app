@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import styles from "./MessageList.module.css";
 
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -19,10 +19,12 @@ function renderText(text) {
 export function MessageList({ messages, typing, operatorName, visible }) {
   const scrollRef = useRef(null);
 
-  useEffect(() => {
+  const lastMessageId = messages.at(-1)?.id;
+
+  useLayoutEffect(() => {
     const scroller = scrollRef.current;
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
-  }, [messages.length, typing, visible]);
+  }, [messages.length, lastMessageId, typing, visible]);
 
   return (
     <div ref={scrollRef} className={styles.scroller} role="log" aria-label="Conversation">
