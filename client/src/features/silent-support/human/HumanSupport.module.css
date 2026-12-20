@@ -6,3 +6,22 @@
   font-size: 1rem;
   font-weight: 600;
 }
+
+.locationRequest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem clamp(0.9rem, 3vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--nav-capsule);
+  font-weight: 600;
+}
+
+.locationRequest span {
+  flex: 1 1 12rem;
+}
+
+.locationRequest button {
+  min-height: 40px;
+}

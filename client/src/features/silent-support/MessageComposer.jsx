@@ -7,6 +7,7 @@ export function MessageComposer({
   placeholder = "Type a message",
   disabled,
   onSend,
+  onShareLocation,
 }) {
   const inputId = useId();
   const [text, setText] = useState("");
@@ -36,6 +37,11 @@ export function MessageComposer({
             {reply}
           </button>
         ))}
+        {onShareLocation && (
+          <button type="button" className={styles.chip} disabled={disabled} onClick={onShareLocation}>
+            Share my location
+          </button>
+        )}
       </div>
 
       <div className={styles.row}>

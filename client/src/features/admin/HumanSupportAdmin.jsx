@@ -176,6 +176,22 @@ export default function HumanSupportAdmin({ user }) {
     }
   }
 
+  async function requestLocation() {
+    if (!selected) return
+
+    setLoading(true)
+    setError('')
+
+    try {
+      await request(`${API}/${selected.id}/location-request`, { method: 'POST' })
+      await loadMessages(selected.id)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   async function endConversation() {
     if (!selected) return
 
@@ -424,7 +440,10 @@ export default function HumanSupportAdmin({ user }) {
                     </Button>
                   </form>
 
-                  <div style={{ marginTop: '12px' }}>
+                  <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <Button disabled={loading} onClick={requestLocation}>
+                      Request location
+                    </Button>
                     <Button
                       variant="danger"
                       disabled={loading}

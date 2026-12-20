@@ -16,8 +16,15 @@ const QUICK_REPLIES = [
   "I’m safe for now",
 ];
 
+function formatLocation({ latitude, longitude, accuracy }) {
+  const lat = latitude.toFixed(5);
+  const lng = longitude.toFixed(5);
+  return `My location: ${lat}, ${lng} (accuracy about ${Math.round(accuracy)} m) https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+}
+
 export function HumanSupport({ chat, visible, onHide }) {
   const [availability, setAvailability] = useState();
+  const [locationError, setLocationError] = useState("");
   const active = isActiveStatus(chat.status);
   const idle = chat.status === "idle";
   const canWrite = chat.status === "waiting" || chat.status === "connected";
@@ -38,6 +45,24 @@ export function HumanSupport({ chat, visible, onHide }) {
       clearInterval(interval);
     };
   }, [visible, idle]);
+
+  function shareLocation() {
+    setLocationError("");
+
+    if (!navigator.geolocation) {
+      setLocationError("Your device cannot share its location.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        chat.send(formatLocation(coords));
+        chat.dismissLocationRequest();
+      },
+      () => setLocationError("Location could not be read. Check your browser's location permission."),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
 
   let actions = null;
   if (active) {
@@ -85,6 +110,16 @@ export function HumanSupport({ chat, visible, onHide }) {
               danger.
             </p>
           )}
+          {chat.locationRequested && (
+            <div className={styles.locationRequest} role="alert">
+              <span>The operator asked for your location.</span>
+              <Button variant="primary" onClick={shareLocation}>Share my location</Button>
+              <Button onClick={chat.dismissLocationRequest}>Not now</Button>
+            </div>
+          )}
+          {locationError && (
+            <p className={styles.banner} role="alert">{locationError}</p>
+          )}
           <MessageList
             messages={chat.messages}
             typing={chat.typing}
@@ -96,6 +131,7 @@ export function HumanSupport({ chat, visible, onHide }) {
               quickReplies={QUICK_REPLIES}
               disabled={!canWrite}
               onSend={chat.send}
+              onShareLocation={shareLocation}
             />
           )}
         </>
