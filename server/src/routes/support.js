@@ -70,6 +70,30 @@ router.post('/conversations/:id/messages', requireAuth, (req, res) => {
   res.status(201).json(message);
 });
 
+// USER: Tell the operator the chat was hidden or reopened
+router.post('/conversations/:id/presence', requireAuth, (req, res) => {
+  const conversation = support.getConversation(req.params.id);
+
+  if (!conversation) {
+    return res.status(404).json({ error: 'Conversation not found.' });
+  }
+
+  if (conversation.userId !== getUserId(req)) {
+    return res.status(403).json({ error: 'Access denied.' });
+  }
+
+  if (conversation.status === 'ended') {
+    return res.status(409).json({ error: 'Conversation has ended.' });
+  }
+
+  const text = req.body.hidden
+    ? 'The user hid the chat and switched to Safe Space. They may not see replies right now.'
+    : 'The user returned to the chat.';
+
+  support.addMessage(req.params.id, 'system', text);
+  res.status(201).json({ ok: true });
+});
+
 // USER: End own conversation
 router.post('/conversations/:id/end', requireAuth, (req, res) => {
   const conversation = support.getConversation(req.params.id);
@@ -140,6 +164,26 @@ router.post('/admin/conversations/:id/messages', requireAdmin, (req, res) => {
   }
 
   const message = support.addMessage(req.params.id, 'operator', req.body.text);
+  res.status(201).json(message);
+});
+
+// ADMIN: Ask the user to share their location
+router.post('/admin/conversations/:id/location-request', requireAdmin, (req, res) => {
+  const conversation = support.getConversation(req.params.id);
+
+  if (!conversation) {
+    return res.status(404).json({ error: 'Conversation not found.' });
+  }
+
+  if (conversation.status !== 'connected') {
+    return res.status(409).json({ error: 'Accept the conversation first.' });
+  }
+
+  const message = support.addMessage(
+    req.params.id,
+    'system',
+    support.LOCATION_REQUEST_TEXT
+  );
   res.status(201).json(message);
 });
 

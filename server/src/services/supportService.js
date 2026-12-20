@@ -2,6 +2,8 @@
 const { randomUUID } = require('crypto');
 const db = require('../db/connection');
 
+const LOCATION_REQUEST_TEXT = 'The operator asked the user to share their location.';
+
 const createConversationQuery = db.prepare(`
   INSERT INTO support_conversations (id, user_id, status)
   VALUES (?, ?, 'waiting')
@@ -140,6 +142,7 @@ function endConversation(id) {
 }
 
 module.exports = {
+  LOCATION_REQUEST_TEXT,
   createConversation,
   getConversation,
   listConversations,

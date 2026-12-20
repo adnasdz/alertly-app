@@ -29,6 +29,7 @@ export function useSupportChat() {
   const [typing, setTyping] = useState(false);
   const [messages, setMessages] = useState([]);
   const [operatorsAvailable, setOperatorsAvailable] = useState(null);
+  const [locationRequested, setLocationRequested] = useState(false);
 
   const transportRef = useRef(null);
   const statusRef = useRef("idle");
@@ -71,6 +72,9 @@ export function useSupportChat() {
         changeStatus(event.status, event.operator);
       } else if (event?.type === "availability") {
         setOperatorsAvailable(Boolean(event.operatorsAvailable));
+      } else if (event?.type === "locationRequest") {
+        setLocationRequested(true);
+        addMessage(createMessage("system", "The operator asked you to share your location."));
       } else if (event?.type === "typing") {
         setTyping(Boolean(event.typing));
       } else if (event?.type === "message" && typeof event.text === "string" && event.text.trim()) {
@@ -105,6 +109,7 @@ export function useSupportChat() {
     setTyping(false);
     setMessages([]);
     setOperatorsAvailable(null);
+    setLocationRequested(false);
 
     const transport =
       nextMode === "demo" ? createDemoTransport(handleEvent) : createLiveTransport(handleEvent);
@@ -128,6 +133,10 @@ export function useSupportChat() {
     return true;
   }
 
+  function setHidden(hidden) {
+    if (isActiveStatus(statusRef.current)) transportRef.current?.setHidden?.(hidden);
+  }
+
   function end() {
     transportRef.current?.end?.();
     changeStatus("ended");
@@ -140,6 +149,7 @@ export function useSupportChat() {
     setStatus("idle");
     setOperator(null);
     setMessages([]);
+    setLocationRequested(false);
   }
 
   return {
@@ -149,8 +159,11 @@ export function useSupportChat() {
     typing,
     messages,
     operatorsAvailable,
+    locationRequested,
+    dismissLocationRequest: () => setLocationRequested(false),
     start,
     send,
+    setHidden,
     end,
     reset,
   };

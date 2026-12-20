@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Button } from "../../components/ui/Button";
 import { AssistantChat } from "./assistant/AssistantChat";
 import { useAssistantChat } from "./assistant/useAssistantChat.js";
@@ -7,9 +8,17 @@ import { isActiveStatus, useSupportChat } from "./useSupportChat.js";
 import styles from "./SilentSupportPage.module.css";
 
 /** view: "menu" | "assistant" | "human". Both chats stay mounted so conversations are kept. */
-export function SilentSupportPage({ view, onViewChange, visible, onHide }) {
+export function SilentSupportPage({ view, onViewChange, visible, onHide, discreet }) {
   const assistant = useAssistantChat();
   const human = useSupportChat();
+  const { setHidden } = human;
+  const wasDiscreet = useRef(Boolean(discreet));
+
+  useEffect(() => {
+    if (wasDiscreet.current === Boolean(discreet)) return;
+    wasDiscreet.current = Boolean(discreet);
+    setHidden(Boolean(discreet));
+  }, [discreet, setHidden]);
 
   return (
     <section className={styles.page} aria-labelledby="silent-support-title">

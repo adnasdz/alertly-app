@@ -8,6 +8,7 @@ export const LIVE_SUPPORT_URL = "";
 
 export const isLiveSupportConfigured = true;
 
+const LOCATION_REQUEST_TEXT = "The operator asked the user to share their location.";
 const POLL_INTERVAL = 2000;
 const MAX_FAILURES = 3;
 
@@ -79,6 +80,8 @@ export function createLiveTransport(onEvent) {
             type: "message",
             text: message.message,
           });
+        } else if (message.sender === "system" && message.message === LOCATION_REQUEST_TEXT) {
+          onEvent({ type: "locationRequest" });
         }
       }
 
@@ -137,6 +140,18 @@ export function createLiveTransport(onEvent) {
         return true;
       } catch {
         return false;
+      }
+    },
+
+    async setHidden(hidden) {
+      if (!conversationId) return;
+      try {
+        await request(`${conversationPath()}/presence`, {
+          method: "POST",
+          body: { hidden },
+        });
+      } catch {
+        // The operator notice is best-effort.
       }
     },
 
