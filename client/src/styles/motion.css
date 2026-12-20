@@ -1,0 +1,81 @@
+/* Subtle motion: short fades and small lifts. Reduced-motion users get none (see base.css). */
+
+@keyframes alertly-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes alertly-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes alertly-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes alertly-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes alertly-bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+.alertly-page > .alertly-header {
+  animation: alertly-fade-down 0.45s ease-out both;
+}
+
+.alertly-page > div:not([hidden]):not(:has(.map-page)),
+.alertly-page > main,
+.alertly-page > section {
+  animation: alertly-fade-up 0.4s ease-out both;
+}
+
+.alertly-page > div:not([hidden]):has(.map-page) {
+  animation: alertly-fade 0.5s ease-out both;
+}
+
+.alertly-header .alertly-nav button,
+.alertly-header .alertly-wordmark,
+.safety-panel summary {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.alertly-header .alertly-nav button:hover {
+  transform: translateY(-1px);
+}
+
+.alertly-header .alertly-wordmark:hover {
+  transform: scale(1.03);
+}
+
+.map-page .demo-toolbar {
+  animation: alertly-bar-in 0.5s 0.15s ease-out both;
+}
+
+.map-page .map-view-controls .map-recenter-button {
+  animation: alertly-fade-up 0.4s ease-out both;
+}
+
+.map-page .map-view-controls .map-recenter-button:nth-child(2) { animation-delay: 0.05s; }
+.map-page .map-view-controls .map-recenter-button:nth-child(3) { animation-delay: 0.1s; }
+.map-page .map-view-controls .map-recenter-button:nth-child(4) { animation-delay: 0.15s; }
+
+.map-page .map-profile-overlay,
+.map-page .proximity-alert,
+#walking-route-planner {
+  animation: alertly-panel-in 0.3s ease-out both;
+}

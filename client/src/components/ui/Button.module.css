@@ -12,11 +12,15 @@
   font: 700 0.95rem var(--font-body);
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
 
 .button:hover {
   border-color: var(--text-2);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Main / emergency action: burgundy-pink */
