@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import MapView from './MapView.jsx'
-import ProfilesPanel from './ProfilesPanel.jsx'
 import ProfileDetails from './ProfileDetails.jsx'
 import RoutePlanner, { MapPointPicker } from './walking-route/RoutePlanner.jsx'
 import { useWalkingRoute } from './walking-route/useWalkingRoute.js'
@@ -26,10 +25,6 @@ export default function MapPage({
   setSelectedProfileId,
   demoPosition,
   demoStep,
-  query,
-  setQuery,
-  onlyWithinRadius,
-  setOnlyWithinRadius,
 }) {
   const planner = useWalkingRoute(isVisible, alertRadius, profiles)
   const plannerTrigger = useRef(null)
@@ -138,7 +133,7 @@ export default function MapPage({
               </div>
             </div>
 
-            {selectedProfile && !planner.open && (
+            {selectedProfile && (
               <div className="map-profile-overlay">
                 <ProfileDetails profile={selectedProfile} onClose={() => setSelectedProfileId(null)} />
               </div>
@@ -146,23 +141,13 @@ export default function MapPage({
           </div>
         </section>
 
-        {planner.open ? (
+        {planner.open && (
           <RoutePlanner
             planner={planner}
             radius={alertRadius}
             onClose={closePlanner}
             onFindRoute={findRoute}
             onFinish={finishRoute}
-          />
-        ) : (
-          <ProfilesPanel
-            visibleProfiles={visibleProfiles}
-            selectedProfile={selectedProfile}
-            setSelectedProfileId={setSelectedProfileId}
-            query={query}
-            setQuery={setQuery}
-            onlyWithinRadius={onlyWithinRadius}
-            setOnlyWithinRadius={setOnlyWithinRadius}
           />
         )}
       </div>
