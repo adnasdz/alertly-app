@@ -49,7 +49,7 @@ function FocusSelectedProfile({ profile, markerRefs }) {
   return null
 }
 
-function RecenterMapButton({ position }) {
+function MapControls({ position, showDemo }) {
   const map = useMap()
 
   return (
@@ -69,10 +69,14 @@ function RecenterMapButton({ position }) {
 
       <Button
         className="map-recenter-button"
+        disabled={!showDemo}
         onClick={() => map.panTo(position, { animate: false })}
       >
         Recenter Map
       </Button>
+
+      <Button className="map-recenter-button" onClick={() => map.zoomIn()}>Zoom In (+)</Button>
+      <Button className="map-recenter-button" onClick={() => map.zoomOut()}>Zoom Out (−)</Button>
     </div>
   )
 }
@@ -99,6 +103,7 @@ export default function MapView({
     <MapContainer
       center={INITIAL_CENTER}
       zoom={INITIAL_ZOOM}
+      zoomControl={false}
       style={{ width: '100%' }}
     >
       <SyncMapView isVisible={isVisible} resetViewRequest={resetViewRequest} />
@@ -211,7 +216,7 @@ export default function MapView({
         markerRefs={markerRefs}
       />
       <WalkingRouteLayers planner={planner} />
-      {showDemo && <RecenterMapButton position={demoPosition} />}
+      <MapControls position={demoPosition} showDemo={showDemo} />
     </MapContainer>
   )
 }
