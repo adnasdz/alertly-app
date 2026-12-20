@@ -46,7 +46,7 @@
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: transparent;
   font-size: 1.2rem;
   line-height: 1;
 }
@@ -95,17 +95,13 @@
 
 .map-profile-overlay {
   position: absolute;
-  z-index: 1;
-  top: calc(var(--map-controls-top) + 3.25rem);
-  left: 3.25rem;
-  width: min(310px, calc(100% - 4.5rem));
-  max-height: calc(var(--map-height) - var(--map-controls-top) - 12rem);
+  z-index: 1000;
+  top: var(--map-controls-top);
+  right: var(--map-inset);
+  width: min(20rem, 28vw);
+  max-height: calc(var(--map-height) - var(--map-controls-top) - var(--map-bottom-bar));
   overflow: auto;
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--nav-capsule);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
-  backdrop-filter: blur(8px);
 }
 
 .map-profile-overlay .profile-details {
