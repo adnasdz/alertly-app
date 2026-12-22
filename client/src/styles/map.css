@@ -16,6 +16,7 @@ body {
 }
 
 .alertly-page {
+  display: flow-root;
   --bg: #000;
   --card: #0d1424;
   --text: #f5f4fa;
@@ -104,9 +105,10 @@ body {
 
 .safety-panel summary {
   background: var(--rose);
-  color: var(--bg);
-  border: 0;
+  color: var(--on-accent);
+  border: 1px solid #ffffff3d;
   border-radius: 8px;
+  box-shadow: 0 0 0 3px rgb(164 38 76 / 25%), 0 4px 14px rgb(164 38 76 / 40%);
   padding: .55rem .8rem;
   font-size: .875rem;
   font-weight: 700;
@@ -119,9 +121,10 @@ body {
   display: none;
 }
 
-.safety-panel summary:hover {
+.safety-panel summary:hover,
+.safety-panel[open] summary {
   background: var(--rose-hover);
-  color: var(--bg);
+  box-shadow: 0 0 0 4px rgb(164 38 76 / 32%), 0 6px 18px rgb(164 38 76 / 50%);
 }
 
 .safety-panel__content {
@@ -139,7 +142,7 @@ body {
 
 .safety-panel__content {
   border: 1px solid var(--border);
-  background: var(--card);
+  background: linear-gradient(var(--card), var(--card)), var(--bg);
   border-radius: 12px;
   box-shadow: 0 10px 28px #00000059;
 }
@@ -341,7 +344,16 @@ body {
   --glass-panel: #ffffffd9;
   --glass-border: #17223733;
   --nav-active: #dcefe9;
+  --shadow-card: 0 4px 14px #1722371f;
+  --accent-soft: #a4264c;
+  --accent-glow: #a4264c40;
   color-scheme: light;
+  background: var(--page-tint);
+}
+
+html:has(.alertly-page[data-theme="light"]),
+html:has(.alertly-page[data-theme="light"]) body {
+  background: var(--page-tint);
 }
 
 .alertly-page[data-theme="light"] .alertly-wordmark .alertly-wordmark__text {
@@ -358,10 +370,6 @@ body {
   background: var(--nav-active);
 }
 
-.alertly-page[data-theme="light"] .safety-panel summary {
-  color: #fff;
-}
-
 .alertly-page[data-theme="light"] .settings-card--contact h3 {
   color: var(--accent);
 }
@@ -372,9 +380,9 @@ body {
 
 .alertly-page[data-theme="light"] .alertly-header--capsule {
   color: var(--text);
-  background: #ffffff54;
+  background: var(--nav-capsule);
   border-color: #bac8da;
-  box-shadow: 0 8px 24px #1722372e;
+  box-shadow: 0 6px 20px #17223324;
 }
 
 @media (width <= 760px) {
@@ -382,7 +390,7 @@ body {
     position: sticky;
     top: 0;
     padding-inline: 0.65rem;
-    background: var(--surface);
+    background: linear-gradient(var(--surface), var(--surface)), var(--bg);
   }
 
   .alertly-header.alertly-header--capsule .alertly-nav {

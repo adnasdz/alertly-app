@@ -21,6 +21,8 @@
   --border: #30394a;        /* borders */
   --accent: #a4264c;        /* burgundy-pink: Feeling Unsafe? + primary emergency actions */
   --accent-hover: #a8426e;  /* hover for burgundy-pink actions */
+  --accent-soft: #e08aa6;   /* readable pink for text on dark surfaces */
+  --accent-glow: #a4264c59; /* soft glow under emergency buttons */
   --on-accent: #f5f4fa;     /* text on burgundy-pink, in every theme */
   --mint: #8ddbc4;          /* active navigation + selected items */
   --blue: #82afff;          /* demo controls, focus states, links */
@@ -41,6 +43,8 @@
   --radius-pill: 999px;
 
   --shadow-float: 0 8px 24px #000000b3;
+  --page-tint: #f1f4f9;     /* light-mode page background, so white cards stand out */
+  --shadow-card: 0 4px 14px #00000066;
 
   --content-width: 1120px;
   --page-gutter: 2.5rem;

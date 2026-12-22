@@ -51,7 +51,7 @@
 .alertly-header .alertly-nav button,
 .alertly-header .alertly-wordmark,
 .safety-panel summary {
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .alertly-header .alertly-nav button:hover {
