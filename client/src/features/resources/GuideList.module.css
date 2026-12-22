@@ -3,13 +3,24 @@
 }
 
 .heading {
-  margin: 0 0 1rem;
-  font-size: 1.15rem;
+  margin: 0 0 1.1rem;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
 }
 
-/* Accent colour per group: red for urgent guides, blue for the rest */
+.heading::after {
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--tone);
+  content: "";
+}
+
+/* Accent colour per group: mint for urgent guides, blue for the rest */
 .group:first-child {
-  --tone: var(--accent);
+  --tone: var(--mint);
 }
 
 .group + .group {
@@ -31,12 +42,17 @@
   border-top: 3px solid var(--tone);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  transition: border-color 0.15s;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .card:hover,
 .card[open] {
   border-color: var(--tone);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--tone);
 }
 
 .summary {
