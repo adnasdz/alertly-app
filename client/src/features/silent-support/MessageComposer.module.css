@@ -73,7 +73,7 @@
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
 
 .iconButton:hover:not(:disabled) {
@@ -84,11 +84,16 @@
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
+  box-shadow: 0 3px 12px var(--accent-glow), inset 0 1px 0 #ffffff26;
 }
 
 .send:hover:not(:disabled) {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .composer button:disabled,

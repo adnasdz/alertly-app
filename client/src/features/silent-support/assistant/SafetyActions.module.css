@@ -10,7 +10,7 @@
 
 .actions[data-level="critical"] {
   border-top: 3px solid var(--accent);
-  background: var(--nav-capsule);
+  background: linear-gradient(180deg, rgb(164 38 76 / 16%), transparent 70%), var(--nav-capsule);
 }
 
 .warning {

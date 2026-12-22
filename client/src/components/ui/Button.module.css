@@ -30,9 +30,14 @@
   color: var(--on-accent);
 }
 
+.primary {
+  box-shadow: var(--button-shadow, none);
+}
+
 .primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+  box-shadow: var(--button-shadow-hover, var(--button-shadow, none));
 }
 
 /* Destructive action: outlined, fills on hover */

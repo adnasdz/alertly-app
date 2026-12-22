@@ -1,4 +1,6 @@
 .page {
+  --button-shadow: 0 4px 14px var(--accent-glow), inset 0 1px 0 #ffffff26;
+  --button-shadow-hover: 0 6px 20px var(--accent-glow), inset 0 1px 0 #ffffff33;
   width: min(960px, calc(100% - 2rem));
   margin: clamp(2rem, 6vw, 4rem) auto;
 }

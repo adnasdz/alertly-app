@@ -8,7 +8,8 @@
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: linear-gradient(90deg, rgb(164 38 76 / 14%), transparent 45%), var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .notice > div {
@@ -17,7 +18,7 @@
 
 .hint {
   margin-top: 0.6rem;
-  color: var(--accent-hover);
+  color: var(--accent-soft);
   font-size: 1.2rem;
   font-weight: 700;
 }
@@ -40,14 +41,25 @@
   border-top: 3px solid var(--blue);
   border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.option:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--border);
 }
 
 .option[data-option="assistant"] {
   border-top-color: var(--mint);
 }
 
-.option[data-option="discreet"] {
+.option[data-option="human"] {
   border-top-color: var(--accent);
+}
+
+.option[data-option="discreet"] {
+  border-top-color: var(--blue);
 }
 
 .option h3 {

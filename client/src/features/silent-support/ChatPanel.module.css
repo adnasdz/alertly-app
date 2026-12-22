@@ -4,8 +4,10 @@
   margin-top: 1.25rem;
   overflow: hidden;
   border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .chat[data-conversation="true"] {
