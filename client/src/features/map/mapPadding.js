@@ -1,4 +1,4 @@
-// Measure only visible overlays. On phones the usable map is below the panel.
+// Measure visible overlays so routes and selected markers stay in the usable map.
 export function mapPadding(map) {
   const layout = map.getContainer().parentElement
   const rail = layout.querySelector('.map-view-controls')
@@ -7,19 +7,22 @@ export function mapPadding(map) {
   const legend = layout.querySelector('.demo-legend')
   const toolbar = layout.querySelector('.demo-toolbar')
   const { clientWidth: width, clientHeight: height } = layout
-  let left = rail.offsetLeft + rail.offsetWidth
-  let top = rail.offsetTop
-  let right = 0
-
-  if (window.matchMedia('(width < 700px)').matches) {
-    top += Math.max(panels.offsetHeight, profile?.offsetHeight ?? 0)
-  } else {
-    if (panels.offsetHeight) left = panels.offsetLeft + panels.offsetWidth
-    if (profile?.offsetHeight) right = width - profile.offsetLeft
+  const actions = layout.querySelector('.map-thumb-actions')
+  if (actions) {
+    const bottom = Math.min(...[actions, panels, profile, toolbar]
+      .filter((element) => element?.offsetHeight)
+      .map((element) => element.offsetTop))
+    const top = legend.offsetTop + legend.offsetHeight
+    return {
+      paddingTopLeft: [16, top + Math.min(40, (bottom - top) / 3)],
+      paddingBottomRight: [width - rail.offsetLeft + 12, height - bottom + 12],
+    }
   }
 
+  const left = panels.offsetHeight ? panels.offsetLeft + panels.offsetWidth : rail.offsetLeft + rail.offsetWidth
+  const right = profile?.offsetHeight ? width - profile.offsetLeft : 0
   return {
-    paddingTopLeft: [left + 20, top + 44],
+    paddingTopLeft: [left + 20, rail.offsetTop + 44],
     paddingBottomRight: [right + 20, height - Math.min(legend.offsetTop, toolbar.offsetTop) + 16],
   }
 }

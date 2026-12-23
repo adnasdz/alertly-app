@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import AdminDashboard from './features/admin/AdminDashboard.jsx'
 import AboutPage from './features/about/AboutPage.jsx'
 import { useDemoRoute } from './features/map/useDemoRoute.js'
@@ -38,6 +38,7 @@ function needsAcknowledgement() {
   }
 }
 
+const mobileLayout = window.matchMedia('(width <= 768px)')
 const THEME_STORAGE_KEY = 'alertly.theme'
 const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
@@ -54,6 +55,17 @@ function hasValidCoordinates(profile) {
 }
 
 export default function App() {
+  const menuRef = useRef(null)
+  const [mobile, setMobile] = useState(mobileLayout.matches)
+
+  useEffect(() => {
+    function updateLayout() {
+      setMobile(mobileLayout.matches)
+    }
+    mobileLayout.addEventListener('change', updateLayout)
+    return () => mobileLayout.removeEventListener('change', updateLayout)
+  }, [])
+
   const [currentUser, setCurrentUser] = useState(null)
   const [authMode, setAuthMode] = useState('login')
   const [authLoading, setAuthLoading] = useState(true)
@@ -393,7 +405,13 @@ export default function App() {
   if (authLoading) {
     return (
       <>
-        {disclaimer}        <main className="auth-page">          <section className="auth-card">            <div className="auth-brand">Alertly<span>.</span></div>            <p>Checking your session...</p>          </section>        </main>
+        {disclaimer}
+        <main className="auth-page">
+          <section className="auth-card">
+            <div className="auth-brand">Alertly<span>.</span></div>
+            <p>Checking your session...</p>
+          </section>
+        </main>
       </>
     )
   }
@@ -436,6 +454,39 @@ export default function App() {
       </>
     )
   }
+
+  const navigation = (
+    <nav className={mobile ? 'mobile-nav' : 'alertly-nav'} aria-label="Main navigation">
+      {PAGES.map((page) => (
+        <button
+          key={page}
+          type="button"
+          aria-label={page}
+          aria-pressed={activePage === page}
+          onClick={() => {
+            menuRef.current?.hidePopover()
+            navigate(page)
+          }}
+        >
+          <span className="alertly-nav__label">{page}</span>
+        </button>
+      ))}
+    </nav>
+  )
+  const account = (
+    <div className="alertly-header__account">
+      <span>{currentUser.name || currentUser.email}</span>
+      <button
+        className="alertly-header__logout"
+        type="button"
+        onClick={handleLogout}
+        disabled={logoutLoading}
+      >
+        {logoutLoading ? 'Signing out...' : 'Sign out'}
+      </button>
+    </div>
+  )
+
   const app = (
     <div className="alertly-page" data-theme={theme}>
       <header className="alertly-header alertly-header--capsule">
@@ -455,38 +506,28 @@ export default function App() {
           <span className="alertly-demo-badge">Demo</span>
         </button>
 
-        <nav className="alertly-nav" aria-label="Main navigation">
-          {PAGES.map((page) => (
-            <button
-              key={page}
-              type="button"
-              aria-label={page}
-              aria-pressed={activePage === page}
-              onClick={() => navigate(page)}
-            >
-              <span className="alertly-nav__label">{page}</span>
-            </button>
-          ))}
-        </nav>
+        {!mobile && navigation}
 
         <div className="alertly-header__actions">
-          <div className="alertly-header__account">
-            <span>{currentUser.name || currentUser.email}</span>
-            <button
-              className="alertly-header__logout"
-              type="button"
-              onClick={handleLogout}
-              disabled={logoutLoading}
-            >
-              {logoutLoading ? 'Signing out...' : 'Sign out'}
-            </button>
-          </div>
-
+          {!mobile && account}
           <SafetyPanel
             emergencyContact={emergencyContact}
             onOpenSettings={() => navigate('Settings')}
             onOpenSosLines={openSosLines}
           />
+          {mobile && (
+            <>
+              <button type="button" className="mobile-menu-toggle" popoverTarget="mobile-menu" aria-label="Navigation menu">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </button>
+              <div id="mobile-menu" ref={menuRef} popover="auto">
+                {navigation}
+                {account}
+              </div>
+            </>
+          )}
         </div>
       </header>
 
@@ -516,6 +557,7 @@ export default function App() {
       {hasOpenedMap && (
         <div hidden={activePage !== 'Map'}>
           <MapPage
+            mobile={mobile}
             isVisible={activePage === 'Map'}
             theme={theme}
             alertRadius={alertRadius}

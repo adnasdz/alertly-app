@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import { DEMO_ROUTE } from './data/demoRoute.js'
 import { focusPoint, mapPadding } from './mapPadding.js'
@@ -9,6 +9,7 @@ import { useWalkingRoute } from './walking-route/useWalkingRoute.js'
 import './map-page.css'
 
 export default function MapPage({
+  mobile,
   isVisible,
   theme,
   alertRadius,
@@ -29,11 +30,32 @@ export default function MapPage({
   demoStep,
 }) {
   const planner = useWalkingRoute(isVisible, alertRadius, profiles)
+  const [demoOpen, setDemoOpen] = useState(false)
+  const demoTrigger = useRef(null)
   const mapRef = useRef(null)
   const pageRef = useRef(null)
   const plannerTrigger = useRef(null)
   const [resetViewRequest, setResetViewRequest] = useState(0)
   const showDemo = !planner.loading && !planner.result
+
+  const alerts = (
+    <div className="map-frame__alerts" aria-live="polite">
+      {showDemo && proximityAlerts.length > 0 && (
+        <div className="proximity-alert">
+          <strong>Demo proximity alert</strong>
+          {proximityAlerts.map((alert) => (
+            <p key={alert.id}>Demo location {alert.id} entered your alert radius at {alert.distance} m.</p>
+          ))}
+          <Button onClick={onDismissAlerts}>Dismiss</Button>
+        </div>
+      )}
+    </div>
+  )
+
+  function closeDemo() {
+    setDemoOpen(false)
+    demoTrigger.current?.focus()
+  }
 
   function closePlanner() {
     planner.close()
@@ -52,8 +74,23 @@ export default function MapPage({
     closePlanner()
   }
 
+  if (demoOpen && (!isVisible || !mobile)) setDemoOpen(false)
+
+  const onEscape = useEffectEvent((event) => {
+    if (event.key !== 'Escape' || document.querySelector('.safety-panel[open], #mobile-menu:popover-open')) return
+    if (demoOpen) closeDemo()
+    else if (planner.open) closePlanner()
+    else if (selectedProfile) setSelectedProfileId(null)
+  })
+
+  useEffect(() => {
+    if (!isVisible || !mobile) return
+    document.addEventListener('keydown', onEscape)
+    return () => document.removeEventListener('keydown', onEscape)
+  }, [isVisible, mobile])
+
   useLayoutEffect(() => {
-    if (!isVisible) return
+    if (!isVisible || mobile) return
     const page = pageRef.current
     const header = page.closest('.alertly-page').querySelector('.alertly-header')
     const mark = header.querySelector('.alertly-mark')
@@ -74,10 +111,11 @@ export default function MapPage({
     const observer = new ResizeObserver(alignControls)
     for (const element of [page, header, mark, safety, rail, toolbar]) observer.observe(element)
     return () => observer.disconnect()
-  }, [isVisible])
+  }, [isVisible, mobile])
 
   function togglePlanner() {
-    if (planner.open) {
+    setDemoOpen(false)
+    if (planner.open && !demoOpen) {
       closePlanner()
     } else {
       planner.setOpen(true)
@@ -89,31 +127,34 @@ export default function MapPage({
     map.fitBounds(DEMO_ROUTE, { ...mapPadding(map), animate: false })
   }
 
-  const controls = [
-    { label: 'Show Full Map', icon: 'route', onClick: showRoute },
-    {
-      label: 'Recenter Map', icon: 'crosshair', disabled: !showDemo,
-      onClick: () => focusPoint(mapRef.current, demoPosition),
-    },
-    { label: 'Zoom In', icon: 'plus', onClick: () => mapRef.current.zoomIn() },
-    { label: 'Zoom Out', icon: 'minus', onClick: () => mapRef.current.zoomOut() },
-    {
-      label: 'Find a Route', icon: 'navigation', ref: plannerTrigger,
-      'aria-expanded': planner.open, onClick: togglePlanner,
-    },
-  ]
+  const routeButton = (
+    <Button
+      icon="navigation"
+      ref={plannerTrigger}
+      title="Find a Route"
+      aria-label="Find a Route"
+      aria-expanded={planner.open && !demoOpen}
+      onClick={togglePlanner}
+    >
+      Find a Route
+    </Button>
+  )
 
   return (
     <main className="map-page" ref={pageRef}>
       <h1 className="sr-only">Map</h1>
       <section className="map-layout" aria-label="Sarajevo map">
         <MapView
+          mobile={mobile}
           mapRef={mapRef}
           isVisible={isVisible}
           theme={theme}
           profiles={visibleProfiles.map(({ profile }) => profile)}
           selectedProfile={planner.open ? null : selectedProfile}
-          onSelectProfile={setSelectedProfileId}
+          onSelectProfile={(id) => {
+            setDemoOpen(false)
+            setSelectedProfileId(id)
+          }}
           demoPosition={demoPosition}
           demoStep={demoStep}
           alertRadius={alertRadius}
@@ -124,14 +165,45 @@ export default function MapPage({
         />
 
         <div className="map-view-controls" role="group" aria-label="Map controls">
-          {controls.map(({ label, ...props }) => (
-            <Button key={label} title={label} aria-label={label} {...props}>
-              {label}
-            </Button>
-          ))}
+          <Button title="Show Full Map" aria-label="Show Full Map" icon="route" onClick={showRoute}>
+            {!mobile && 'Show Full Map'}
+          </Button>
+          <Button
+            title="Recenter Map" aria-label="Recenter Map" icon="crosshair"
+            disabled={!showDemo} onClick={() => focusPoint(mapRef.current, demoPosition)}
+          >
+            {!mobile && 'Recenter Map'}
+          </Button>
+          <Button title="Zoom In" aria-label="Zoom In" icon="plus" onClick={() => mapRef.current.zoomIn()}>
+            {!mobile && 'Zoom In'}
+          </Button>
+          <Button title="Zoom Out" aria-label="Zoom Out" icon="minus" onClick={() => mapRef.current.zoomOut()}>
+            {!mobile && 'Zoom Out'}
+          </Button>
+          {!mobile && routeButton}
         </div>
 
-        <div className="map-panels">
+        {mobile && (
+          <div className="map-thumb-actions">
+            {routeButton}
+            <Button
+              ref={demoTrigger}
+              aria-expanded={demoOpen}
+              aria-controls="demo-controls"
+              onClick={() => {
+                if (demoOpen) closeDemo()
+                else {
+                  planner.setPicking(null)
+                  setDemoOpen(true)
+                }
+              }}
+            >
+              Demo Controls
+            </Button>
+          </div>
+        )}
+
+        <div className="map-panels" hidden={mobile && demoOpen}>
           {planner.picking && (
             <MapPointPicker point={planner.picking} message={planner.message} onCancel={() => planner.setPicking(null)} />
           )}
@@ -144,20 +216,10 @@ export default function MapPage({
               onFinish={finishRoute}
             />
           )}
-          <div className="map-frame__alerts" aria-live="polite">
-            {showDemo && proximityAlerts.length > 0 && (
-              <div className="proximity-alert">
-                <strong>Demo proximity alert</strong>
-                {proximityAlerts.map((alert) => (
-                  <p key={alert.id}>Demo location {alert.id} entered your alert radius at {alert.distance} m.</p>
-                ))}
-                <Button onClick={onDismissAlerts}>Dismiss</Button>
-              </div>
-            )}
-          </div>
+          {!mobile && alerts}
         </div>
 
-        {selectedProfile && (
+        {selectedProfile && (!mobile || (!planner.open && !demoOpen)) && (
           <div className="map-profile-overlay">
             <ProfileDetails profile={selectedProfile} onClose={() => setSelectedProfileId(null)} />
           </div>
@@ -179,9 +241,16 @@ export default function MapPage({
               {hasProfileWithinRadius ? 'Demo profile within radius' : 'No demo profiles within radius'}
             </span>
           )}
+          {mobile && alerts}
         </div>
 
-        <div className="demo-toolbar">
+        <div className="demo-toolbar" id="demo-controls" hidden={mobile && !demoOpen}>
+          {mobile && (
+            <div className="demo-toolbar__header">
+              <strong>Demo Controls</strong>
+              <Button onClick={closeDemo} aria-label="Close demo controls">Close</Button>
+            </div>
+          )}
           <label className="demo-toolbar__radius">
             Alert radius
             <select id="alert-radius" value={alertRadius} onChange={onRadiusChange}>
@@ -191,6 +260,11 @@ export default function MapPage({
             </select>
           </label>
 
+          {mobile && !showDemo && (
+            <p role="status">
+              {planner.loading ? 'Calculating a walking route…' : 'Finish or clear your walking route to start the demo.'}
+            </p>
+          )}
           <div className="demo-toolbar__actions">
             {showDemo && (
               <>

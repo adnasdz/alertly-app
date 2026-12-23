@@ -54,6 +54,7 @@ function FocusSelectedProfile({ profile, markerRefs }) {
 }
 
 export default function MapView({
+  mobile,
   mapRef,
   isVisible,
   profiles,
@@ -175,13 +176,15 @@ export default function MapView({
             },
           }}
         >
-          <Popup>
-            <strong>{profile.id}</strong>
-            <br />
-            Age: {profile.age}
-            <br />
-            Fictional profile · Demo location
-          </Popup>
+          {!mobile && (
+            <Popup>
+              <strong>{profile.id}</strong>
+              <br />
+              Age: {profile.age}
+              <br />
+              Fictional profile · Demo location
+            </Popup>
+          )}
         </CircleMarker>
       ))}
 
