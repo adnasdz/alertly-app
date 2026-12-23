@@ -1,0 +1,63 @@
+﻿html:has(.prototype-dialog[open]) {
+  overflow: hidden;
+}
+
+.prototype-dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text-2);
+  font: 400 1rem/1.45 var(--font-body);
+  box-shadow: var(--shadow-float);
+  overscroll-behavior: contain;
+}
+
+.prototype-dialog::backdrop {
+  background: #000a;
+}
+
+.prototype-dialog h2,
+.prototype-dialog strong {
+  color: var(--text);
+}
+
+.prototype-dialog h2 {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  letter-spacing: -.035em;
+}
+
+.prototype-dialog em,
+.prototype-dialog li::marker {
+  color: var(--accent-soft);
+}
+
+.prototype-dialog p,
+.prototype-dialog ul {
+  margin-top: 1rem;
+}
+
+.prototype-dialog ul {
+  padding-left: 1.25rem;
+}
+
+.prototype-dialog li + li {
+  margin-top: .65rem;
+}
+
+.prototype-dialog details {
+  margin-bottom: 1rem;
+  color: var(--blue);
+}
+
+.prototype-dialog summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.prototype-dialog a {
+  display: block;
+  padding-block: .5rem;
+}

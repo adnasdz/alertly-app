@@ -9,6 +9,7 @@ import MapPage from './features/map/MapPage.jsx'
 import { distanceInMeters } from './features/map/distance.js'
 import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
+import PrototypeDialog from './components/PrototypeDialog.jsx'
 import ResourcesPage from './features/resources/ResourcesPage.jsx'
 import LoginPage from './features/auth/LoginPage.jsx'
 import RegisterPage from './features/auth/RegisterPage.jsx'
@@ -26,6 +27,16 @@ import {
 } from './features/silent-support/discreet/discreetStorage.js'
 import './styles/map.css'
 import './styles/motion.css'
+
+const PROTOTYPE_STORAGE_KEY = 'alertly.prototypeAcknowledged.v1'
+
+function needsAcknowledgement() {
+  try {
+    return localStorage.getItem(PROTOTYPE_STORAGE_KEY) !== 'true'
+  } catch {
+    return true
+  }
+}
 
 const THEME_STORAGE_KEY = 'alertly.theme'
 const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
@@ -70,6 +81,7 @@ export default function App() {
   const [sosFocusRequest, setSosFocusRequest] = useState(0)
   const [supportView, setSupportView] = useState('menu')
   const [discreet, setDiscreet] = useState(wasDiscreet)
+  const [showPrototype, setShowPrototype] = useState(needsAcknowledgement)
   const [appStarted, setAppStarted] = useState(() => !wasDiscreet())
 
   const [alertRadius, setAlertRadius] = useState(() => {
@@ -364,19 +376,31 @@ export default function App() {
     }
   }
 
+  function acknowledgePrototype() {
+    try {
+      localStorage.setItem(PROTOTYPE_STORAGE_KEY, 'true')
+    } catch {
+      // Continue for this session when storage is unavailable.
+    }
+    setShowPrototype(false)
+  }
+
+  const hidingApp = discreet && (authLoading || (currentUser && currentUser.role !== 'admin'))
+  const disclaimer = showPrototype && !hidingApp && (
+    <PrototypeDialog theme={theme} onContinue={acknowledgePrototype} />
+  )
+
   if (authLoading) {
     return (
-      <main className="auth-page">
-        <section className="auth-card">
-          <div className="auth-brand">Alertly<span>.</span></div>
-          <p>Checking your session...</p>
-        </section>
-      </main>
+      <>
+        {disclaimer}        <main className="auth-page">          <section className="auth-card">            <div className="auth-brand">Alertly<span>.</span></div>            <p>Checking your session...</p>          </section>        </main>
+      </>
     )
   }
-    if (!currentUser) {
+  if (!currentUser) {
     return (
       <>
+        {disclaimer}
         {authError && (
           <p className="auth-error" role="alert">
             {authError}
@@ -406,10 +430,10 @@ export default function App() {
 
   if (currentUser.role === 'admin') {
     return (
-      <AdminDashboard
-        user={currentUser}
-        onLogout={handleLogout}
-      />
+      <>
+        {disclaimer}
+        <AdminDashboard user={currentUser} onLogout={handleLogout} />
+      </>
     )
   }
   const app = (
@@ -418,7 +442,7 @@ export default function App() {
         <button
           className="alertly-wordmark"
           type="button"
-          aria-label="Alertly home"
+          aria-label="Alertly home (Demo)"
           onClick={() => navigate('About')}
         >
           <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -428,6 +452,7 @@ export default function App() {
           <span className="alertly-wordmark__text">
             Alertly<span className="alertly-wordmark__dot">.</span>
           </span>
+          <span className="alertly-demo-badge">Demo</span>
         </button>
 
         <nav className="alertly-nav" aria-label="Main navigation">
@@ -554,6 +579,7 @@ export default function App() {
           onAlertsEnabledChange={changeAlertsEnabled}
           theme={theme}
           onThemeChange={changeTheme}
+          onOpenPrototype={() => setShowPrototype(true)}
         />
       </div>
     </div>
@@ -561,6 +587,7 @@ export default function App() {
 
   return (
     <>
+      {disclaimer}
       {discreet && <DiscreetPage theme={theme} onExit={closeDiscreetMode} />}
       {appStarted && <div hidden={discreet}>{app}</div>}
     </>

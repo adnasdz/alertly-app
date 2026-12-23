@@ -11,6 +11,7 @@ export default function SettingsPage({
   onAlertsEnabledChange,
   theme,
   onThemeChange,
+  onOpenPrototype,
 }) {
   return (
     <section className="settings-page" aria-labelledby="settings-title">
@@ -107,6 +108,9 @@ export default function SettingsPage({
           </div>
         </section>
       </div>
+      <button className="settings-prototype" type="button" aria-haspopup="dialog" onClick={onOpenPrototype}>
+        About this prototype
+      </button>
     </section>
   )
 }
