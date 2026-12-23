@@ -1,3 +1,4 @@
+import { mapPadding } from '../mapPadding.js'
 import { useEffect } from 'react'
 import { Circle, CircleMarker, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 
@@ -15,11 +16,8 @@ export default function WalkingRouteLayers({ planner }) {
 
   useEffect(() => {
     if (!result || !start || !destination) return
-    const width = map.getSize().x
-    const panelWidth = window.matchMedia('(width > 1000px)').matches ? Math.min(368, width * 0.33) : 0
     map.fitBounds([...result.coordinates, start.coordinates, destination.coordinates], {
-      paddingTopLeft: [32, panelWidth ? 128 : 76],
-      paddingBottomRight: [panelWidth + 32, panelWidth ? 176 : 32],
+      ...mapPadding(map),
       maxZoom: 17,
     })
   }, [map, result, start, destination])

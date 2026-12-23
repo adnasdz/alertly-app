@@ -1,3 +1,17 @@
+.planner,
+.picker {
+  font-size: .9rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.planner button,
+.picker button {
+  padding: .4rem .65rem;
+  min-height: 38px;
+  font-size: .875rem;
+}
+
 .planner {
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--glass-border);
@@ -31,6 +45,11 @@
 }
 
 .planner form,
+.point {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.planner form,
 .point,
 .result {
   display: grid;
@@ -58,6 +77,7 @@
 }
 
 .point input {
+  min-width: 0;
   min-height: 40px;
   width: 100%;
 }
@@ -105,46 +125,10 @@
 }
 
 .picker {
-  position: absolute;
-  z-index: 4;
-  top: var(--map-controls-top);
-  left: calc(var(--map-left) + 10.5rem);
-  max-width: calc(100% - 2 * var(--map-inset));
   padding: 0.65rem;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
   background: var(--glass-panel);
   backdrop-filter: blur(10px);
   color: var(--text);
-}
-
-@media (width > 1000px) {
-  .planner {
-    position: absolute;
-    z-index: 4;
-    top: calc(var(--map-controls-top) + 12.5rem);
-    left: var(--map-left);
-    width: min(20rem, 30vw);
-    max-height: calc(var(--map-height) - var(--map-controls-top) - 12.5rem - var(--map-bottom-bar));
-    overflow: auto;
-  }
-}
-
-@media (width <= 1000px) {
-  .planner {
-    margin: var(--map-inset);
-  }
-}
-
-@media (width <= 760px) {
-  .picker {
-    position: static;
-    max-width: none;
-    justify-content: space-between;
-    margin: var(--map-inset);
-  }
-
-  .point > button {
-    width: 100%;
-  }
 }

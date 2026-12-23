@@ -8,6 +8,12 @@ function searchKey(text) {
 }
 
 function RouteResult({ result, onFinish }) {
+  const heading = useRef(null)
+
+  useEffect(() => {
+    heading.current?.focus()
+  }, [result])
+
   const minutes = Math.max(1, Math.round(result.seconds / 60))
   const distance = result.kilometers >= 1
     ? `${result.kilometers.toFixed(1)} km`
@@ -15,7 +21,7 @@ function RouteResult({ result, onFinish }) {
 
   return (
     <section className={styles.result} aria-labelledby="walking-result-title">
-      <h3 id="walking-result-title">Walking route</h3>
+      <h3 id="walking-result-title" ref={heading} tabIndex={-1}>Walking route</h3>
       <p className={styles.metrics}><strong>{distance}</strong> · About <strong>{minutes} min</strong> on foot</p>
       <p>
         {result.areas.length

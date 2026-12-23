@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Button } from '../../components/ui/Button.jsx'
+import { focusPoint } from './mapPadding.js'
 import {
   Circle,
   CircleMarker,
@@ -23,7 +23,10 @@ function SyncMapView({ isVisible, resetViewRequest }) {
   const map = useMap()
 
   useEffect(() => {
-    if (isVisible) map.invalidateSize({ pan: false })
+    if (!isVisible) return
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }))
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
   }, [isVisible, map])
 
   useEffect(() => {
@@ -42,46 +45,16 @@ function FocusSelectedProfile({ profile, markerRefs }) {
       return
     }
 
-    map.setView(profile.coordinates, map.getZoom(), { animate: false })
-    markerRefs.current.get(profile.id)?.openPopup()
+    const marker = markerRefs.current.get(profile.id)
+    marker?.openPopup()
+    focusPoint(map, profile.coordinates, marker?.getPopup()?.getElement()?.offsetHeight)
   }, [map, profile, markerRefs])
 
   return null
 }
 
-function MapControls({ position, showDemo }) {
-  const map = useMap()
-
-  return (
-    <div className="map-view-controls" onClick={(event) => event.stopPropagation()}>
-      <Button
-        className="map-recenter-button"
-        onClick={() =>
-          map.fitBounds(DEMO_ROUTE, {
-            paddingTopLeft: [32, 64],
-            paddingBottomRight: [32, 48],
-            animate: false,
-          })
-        }
-      >
-        Show Full Route
-      </Button>
-
-      <Button
-        className="map-recenter-button"
-        disabled={!showDemo}
-        onClick={() => map.panTo(position, { animate: false })}
-      >
-        Recenter Map
-      </Button>
-
-      <Button className="map-recenter-button" onClick={() => map.zoomIn()}>Zoom In (+)</Button>
-      <Button className="map-recenter-button" onClick={() => map.zoomOut()}>Zoom Out (−)</Button>
-    </div>
-  )
-}
-
 export default function MapView({
+  mapRef,
   isVisible,
   profiles,
   selectedProfile,
@@ -101,6 +74,7 @@ export default function MapView({
 
   return (
     <MapContainer
+      ref={mapRef}
       center={INITIAL_CENTER}
       zoom={INITIAL_ZOOM}
       zoomControl={false}
@@ -216,7 +190,6 @@ export default function MapView({
         markerRefs={markerRefs}
       />
       <WalkingRouteLayers planner={planner} />
-      <MapControls position={demoPosition} showDemo={showDemo} />
     </MapContainer>
   )
 }

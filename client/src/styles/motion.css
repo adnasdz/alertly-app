@@ -27,13 +27,6 @@
   }
 }
 
-@keyframes alertly-bar-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 10px);
-  }
-}
-
 .alertly-page > .alertly-header {
   animation: alertly-fade-down 0.45s ease-out both;
 }
@@ -62,17 +55,10 @@
   transform: scale(1.03);
 }
 
-.map-page .demo-toolbar {
-  animation: alertly-bar-in 0.5s 0.15s ease-out both;
-}
-
-.map-page .map-view-controls .map-recenter-button {
+.map-page .demo-toolbar,
+.map-page .map-view-controls {
   animation: alertly-fade-up 0.4s ease-out both;
 }
-
-.map-page .map-view-controls .map-recenter-button:nth-child(2) { animation-delay: 0.05s; }
-.map-page .map-view-controls .map-recenter-button:nth-child(3) { animation-delay: 0.1s; }
-.map-page .map-view-controls .map-recenter-button:nth-child(4) { animation-delay: 0.15s; }
 
 .map-page .map-profile-overlay,
 .map-page .proximity-alert,

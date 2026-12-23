@@ -94,14 +94,9 @@
 }
 
 .map-profile-overlay {
-  position: absolute;
-  z-index: 1000;
-  top: var(--map-controls-top);
-  right: var(--map-inset);
-  width: min(20rem, 28vw);
-  max-height: calc(var(--map-height) - var(--map-controls-top) - var(--map-bottom-bar));
   overflow: auto;
-  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
 }
 
 .map-profile-overlay .profile-details {
@@ -119,11 +114,14 @@
   font-size: 0.8rem;
 }
 
-@media (width <= 1000px) {
-  .map-profile-overlay {
-    position: static;
-    width: auto;
-    max-height: none;
-    margin: 0.75rem;
+@media (width < 480px) {
+  .map-profile-overlay .profile-details {
+    padding: .65rem;
+    font-size: .875rem;
+  }
+
+  .map-profile-overlay .profile-details__avatar {
+    width: 38px;
+    height: 38px;
   }
 }
