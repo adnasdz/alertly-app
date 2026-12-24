@@ -36,7 +36,35 @@ export default function MapPage({
   const pageRef = useRef(null)
   const plannerTrigger = useRef(null)
   const [resetViewRequest, setResetViewRequest] = useState(0)
+  const trackedAlerts = useRef(new Set())
   const showDemo = !planner.loading && !planner.result
+  useEffect(() => {
+  if (!isVisible || !showDemo || proximityAlerts.length === 0) return
+
+  proximityAlerts.forEach((alert) => {
+    if (trackedAlerts.current.has(alert.id)) return
+
+    trackedAlerts.current.add(alert.id)
+
+    fetch('/api/analytics/events', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        event_type: 'alert_view',
+        event_data: {
+          alert_id: alert.id,
+          distance: alert.distance,
+          page: 'map',
+        },
+      }),
+    }).catch((error) => {
+      console.error('Could not record alert activity:', error)
+    })
+  })
+}, [isVisible, showDemo, proximityAlerts])
 
   const alerts = (
     <div className="map-frame__alerts" aria-live="polite">

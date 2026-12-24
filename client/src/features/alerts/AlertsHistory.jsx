@@ -13,6 +13,27 @@ export default function AlertsHistory({
   onViewProfile,
   onClearHistory,
 }) {
+    const handleViewAlert = (alert) => {
+    fetch('/api/analytics/events', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        event_type: 'alert_view',
+        event_data: {
+          alert_id: alert.eventId,
+          profile_id: alert.id,
+          action: 'view_on_map',
+        },
+      }),
+    }).catch((error) => {
+      console.error('Could not record alert activity:', error)
+    })
+
+    onViewProfile(alert.id)
+  }
   return (
     <main className="alerts-page" aria-labelledby="alerts-title">
       <header className="alerts-page__header">
@@ -54,7 +75,7 @@ export default function AlertsHistory({
               <Button
                 icon="pin"
                 aria-label={`View ${alert.id} on map`}
-                onClick={() => onViewProfile(alert.id)}
+               onClick={() => handleViewAlert(alert)}
               >
                 View on Map
               </Button>

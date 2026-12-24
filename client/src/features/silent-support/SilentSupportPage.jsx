@@ -13,6 +13,29 @@ export function SilentSupportPage({ view, onViewChange, visible, onHide, discree
   const human = useSupportChat();
   const { setHidden } = human;
   const wasDiscreet = useRef(Boolean(discreet));
+  const analyticsSent = useRef(false);
+
+useEffect(() => {
+  if (!visible || analyticsSent.current) return;
+
+  analyticsSent.current = true;
+
+  fetch("/api/analytics/events", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({
+      event_type: "support_opened",
+      event_data: {
+        page: "silent_support",
+      },
+    }),
+  }).catch((error) => {
+    console.error("Could not record support activity:", error);
+  });
+}, [visible]);
 
   useEffect(() => {
     if (wasDiscreet.current === Boolean(discreet)) return;

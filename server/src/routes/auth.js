@@ -6,6 +6,24 @@ const db = require('../db/connection');
 
 const router = express.Router();
 
+// RECORD ANALYTICS EVENT
+function recordAnalyticsEvent(userId, eventType) {
+  try {
+    db.prepare(`
+      INSERT INTO analytics_events
+      (user_id, event_type, event_data)
+      VALUES (?, ?, ?)
+    `).run(
+      userId,
+      eventType,
+      JSON.stringify({})
+    );
+  } catch (error) {
+    // Analytics failure should not interrupt authentication
+    console.error('Could not record analytics event:', error);
+  }
+}
+
 // HASH IDENTITY NUMBER
 function hashIdentityNumber(identityNumber) {
   return crypto
@@ -25,7 +43,6 @@ router.post('/register', (req, res) => {
       password
     } = req.body;
 
-    // Check required fields
     if (
       typeof first_name !== 'string' ||
       typeof last_name !== 'string' ||
@@ -43,7 +60,6 @@ router.post('/register', (req, res) => {
       });
     }
 
-    // Check password length
     if (password.length < 8) {
       return res.status(400).json({
         error: 'Password must contain at least 8 characters.'
@@ -54,10 +70,8 @@ router.post('/register', (req, res) => {
     const normalizedLastName = last_name.trim();
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Hash identity number
     const identityHash = hashIdentityNumber(identity_number);
 
-    // Check whether email already exists
     const existingUser = db.prepare(
       'SELECT id FROM users WHERE email = ?'
     ).get(normalizedEmail);
@@ -68,13 +82,9 @@ router.post('/register', (req, res) => {
       });
     }
 
-    // Hash password
     const passwordHash = bcrypt.hashSync(password, 10);
 
-    // Register user and mark identity record as used
     const registerUser = db.transaction(() => {
-
-      // Find matching unused fictional identity
       const identityRecord = db.prepare(`
         SELECT id
         FROM demo_identity_records
@@ -94,9 +104,9 @@ router.post('/register', (req, res) => {
         throw error;
       }
 
-      const fullName = `${normalizedFirstName} ${normalizedLastName}`;
+      const fullName =
+        `${normalizedFirstName} ${normalizedLastName}`;
 
-      // Create user account
       const result = db.prepare(`
         INSERT INTO users (name, email, password_hash, role)
         VALUES (?, ?, ?, 'user')
@@ -106,7 +116,6 @@ router.post('/register', (req, res) => {
         passwordHash
       );
 
-      // Mark identity record as used
       const updateIdentity = db.prepare(`
         UPDATE demo_identity_records
         SET used_by_user_id = ?,
@@ -130,6 +139,9 @@ router.post('/register', (req, res) => {
     const user = registerUser();
 
     req.session.user = user;
+
+    // Record successful registration
+    recordAnalyticsEvent(user.id, 'user_register');
 
     return res.status(201).json({
       message: 'Registration and identity verification successful.',
@@ -187,10 +199,14 @@ router.post('/login', (req, res) => {
       role: user.role
     };
 
+    // Record successful login
+    recordAnalyticsEvent(user.id, 'user_login');
+
     return res.json({
       message: 'Login successful.',
       user: req.session.user
     });
+
   } catch (error) {
     console.error('Login error:', error);
 
@@ -202,6 +218,15 @@ router.post('/login', (req, res) => {
 
 // USER LOGOUT
 router.post('/logout', (req, res) => {
+
+  // Save user information before destroying session
+  const userId = req.session?.user?.id;
+
+  // Record logout only for authenticated users
+  if (userId) {
+    recordAnalyticsEvent(userId, 'user_logout');
+  }
+
   req.session.destroy((error) => {
     if (error) {
       return res.status(500).json({
