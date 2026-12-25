@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const db = require('../db/connection');
+const { sendWelcomeEmail } = require('../services/emailService')
 
 const router = express.Router();
 
@@ -142,6 +143,10 @@ router.post('/register', (req, res) => {
 
     // Record successful registration
     recordAnalyticsEvent(user.id, 'user_register');
+    // Send welcome email without interrupting registration
+sendWelcomeEmail(user).catch((error) => {
+  console.error('Welcome email failed:', error.message)
+})
 
     return res.status(201).json({
       message: 'Registration and identity verification successful.',

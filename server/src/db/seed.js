@@ -1,6 +1,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const db = require('./connection');
 
 // Folder containing seed data
@@ -15,6 +16,18 @@ const zones = JSON.parse(
   fs.readFileSync(path.join(seedDataDir, 'zones.json'), 'utf8')
 );
 
+const identities = JSON.parse(
+  fs.readFileSync(path.join(seedDataDir, 'identity-records.json'), 'utf8')
+);
+
+// Hash identity number exactly as in auth.js
+function hashIdentityNumber(identityNumber) {
+  return crypto
+    .createHash('sha256')
+    .update(identityNumber.trim().toUpperCase())
+    .digest('hex');
+}
+
 // Insert profiles only if the table is empty
 const insertProfiles = db.prepare(`
   INSERT INTO demo_profiles
@@ -27,6 +40,13 @@ const insertZones = db.prepare(`
   INSERT INTO demo_zones
   (name, description, polygon, risk_level)
   VALUES (?, ?, ?, ?)
+`);
+
+// Insert identities only if they do not already exist
+const insertIdentity = db.prepare(`
+  INSERT OR IGNORE INTO demo_identity_records
+  (first_name, last_name, identity_number_hash)
+  VALUES (?, ?, ?)
 `);
 
 const seedDatabase = db.transaction(() => {
@@ -69,6 +89,25 @@ const seedDatabase = db.transaction(() => {
   } else {
     console.log('Zones already exist. Skipping.');
   }
+
+  let identitiesInserted = 0;
+
+  for (const identity of identities) {
+    const result = insertIdentity.run(
+      identity.first_name.trim(),
+      identity.last_name.trim(),
+      hashIdentityNumber(identity.identity_number)
+    );
+
+    identitiesInserted += result.changes;
+  }
+
+  const identityCount = db.prepare(
+    'SELECT COUNT(*) AS count FROM demo_identity_records'
+  ).get().count;
+
+  console.log(`${identitiesInserted} new demo identities inserted.`);
+  console.log(`${identityCount} demo identities currently in database.`);
 });
 
 try {
