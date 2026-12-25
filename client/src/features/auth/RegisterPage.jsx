@@ -13,6 +13,8 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin }) {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   function updateField(event) {
     const { name, value } = event.target
@@ -58,6 +60,48 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin }) {
     } finally {
       setLoading(false)
     }
+  }
+
+  function PasswordToggle({ visible, onToggle }) {
+    return (
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        title={visible ? 'Hide password' : 'Show password'}
+        style={{
+          position: 'absolute',
+          right: '12px',
+          top: '50%',
+          transform: 'translateY(-50%)',
+          background: 'transparent',
+          border: 'none',
+          padding: '4px',
+          width: 'auto',
+          height: 'auto',
+          cursor: 'pointer',
+          color: 'inherit',
+        }}
+      >
+        {visible ? (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 3l18 18" />
+            <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+            <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 7 9 7a16 16 0 01-3 3.8" />
+            <path d="M6.2 6.2C3.5 8.1 2 12 2 12s4 7 10 7a10 10 0 004-.8" />
+          </svg>
+        ) : (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        )}
+      </button>
+    )
   }
 
   return (
@@ -118,28 +162,42 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin }) {
           />
 
           <label htmlFor="register-password">Password</label>
-          <input
-            id="register-password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={updateField}
-            placeholder="Create a password"
-            autoComplete="new-password"
-            required
-          />
+          <div style={{ position: 'relative' }}>
+            <input
+              id="register-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              value={form.password}
+              onChange={updateField}
+              placeholder="Create a password"
+              autoComplete="new-password"
+              required
+              style={{ paddingRight: '45px' }}
+            />
+            <PasswordToggle
+              visible={showPassword}
+              onToggle={() => setShowPassword(!showPassword)}
+            />
+          </div>
 
           <label htmlFor="register-confirm-password">Confirm password</label>
-          <input
-            id="register-confirm-password"
-            name="confirmPassword"
-            type="password"
-            value={form.confirmPassword}
-            onChange={updateField}
-            placeholder="Repeat your password"
-            autoComplete="new-password"
-            required
-          />
+          <div style={{ position: 'relative' }}>
+            <input
+              id="register-confirm-password"
+              name="confirmPassword"
+              type={showConfirmPassword ? 'text' : 'password'}
+              value={form.confirmPassword}
+              onChange={updateField}
+              placeholder="Repeat your password"
+              autoComplete="new-password"
+              required
+              style={{ paddingRight: '45px' }}
+            />
+            <PasswordToggle
+              visible={showConfirmPassword}
+              onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
+            />
+          </div>
 
           {error && <p className="auth-error" role="alert">{error}</p>}
 
