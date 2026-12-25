@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect,useRef, useState } from 'react'
 import './admin.css'
 import HumanSupportAdmin from './HumanSupportAdmin'
 
@@ -78,6 +78,16 @@ export default function AdminDashboard({ user, onLogout }) {
   const [viewingProfile, setViewingProfile] = useState(null)
   const [formData, setFormData] = useState({ ...emptyForm })
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const formRef = useRef(null)
+
+useEffect(() => {
+  if (showForm && formRef.current) {
+    formRef.current.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+}, [showForm])
 
   useEffect(() => {
     async function loadDashboard() {
@@ -410,7 +420,7 @@ export default function AdminDashboard({ user, onLogout }) {
           </button>
 
           {showForm && (
-            <form className="admin-form" onSubmit={saveProfile}>
+            <form ref={formRef} className="admin-form" onSubmit={saveProfile}>
               <h3>
                 {editingProfile ? 'Edit demo profile' : 'Add demo profile'}
               </h3>

@@ -532,3 +532,24 @@
     transform: scale(0.75);
   }
 }
+/* Smaller image preview when adding or editing a demo profile */
+.admin-photo-preview img {
+  display: block;
+  width: 180px;
+  height: 180px;
+  max-width: 100%;
+  object-fit: cover;
+}
+/* Smaller image preview when adding or editing a demo profile */
+.admin-photo-preview img {
+  display: block;
+  width: 150px;
+  height: 150px;
+  max-width: 100%;
+  object-fit: cover;
+}
+
+/* Keep the form visible after automatic scrolling */
+.admin-form {
+  scroll-margin-top: 24px;
+}
