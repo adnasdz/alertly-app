@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Al'hana",
+    "category": "pharmacy",
+    "coordinates": [
+      43.829925,
+      18.3097781
+    ],
+    "source": "https://www.openstreetmap.org/node/993018376"
+  },
+  {
+    "name": "Unalijek UL 5",
+    "category": "pharmacy",
+    "coordinates": [
+      43.8577015,
+      18.3218784
+    ],
+    "source": "https://www.openstreetmap.org/node/1795491039"
+  },
+  {
+    "name": "Apoteka Grbavica",
+    "category": "pharmacy",
+    "coordinates": [
+      43.8519074,
+      18.3962507
+    ],
+    "source": "https://www.openstreetmap.org/node/1840007562"
+  },
+  {
+    "name": "Apoteka Skenderija",
+    "category": "pharmacy",
+    "coordinates": [
+      43.8569995,
+      18.4141066
+    ],
+    "source": "https://www.openstreetmap.org/node/2007320471"
+  },
+  {
+    "name": "Apoteka Baščaršija",
+    "category": "pharmacy",
+    "coordinates": [
+      43.8583698,
+      18.4307199
+    ],
+    "source": "https://www.openstreetmap.org/node/2008184943"
+  },
+  {
+    "name": "Opća bolnica Prim. dr. Abdulah Nakaš",
+    "category": "hospital",
+    "coordinates": [
+      43.8585619,
+      18.4074454
+    ],
+    "source": "https://www.openstreetmap.org/way/45902268"
+  },
+  {
+    "name": "Policijska stanica Sarajevo (Novo Sarajevo)",
+    "category": "police",
+    "coordinates": [
+      43.8552552,
+      18.3986658
+    ],
+    "source": "https://www.openstreetmap.org/way/69578184"
+  },
+  {
+    "name": "MUP Ilidža",
+    "category": "police",
+    "coordinates": [
+      43.8294341,
+      18.3038924
+    ],
+    "source": "https://www.openstreetmap.org/way/150492769"
+  },
+  {
+    "name": "Klinički centar Univerziteta u Sarajevu",
+    "category": "hospital",
+    "coordinates": [
+      43.8697313,
+      18.4159651
+    ],
+    "source": "https://www.openstreetmap.org/way/375862791"
+  },
+  {
+    "name": "Policijska stanica Sarajevo (Stari Grad)",
+    "category": "police",
+    "coordinates": [
+      43.8607449,
+      18.4283139
+    ],
+    "source": "https://www.openstreetmap.org/way/667412085"
+  },
+  {
+    "name": "Medicana Sarajevo",
+    "category": "hospital",
+    "coordinates": [
+      43.8439982,
+      18.3379916
+    ],
+    "source": "https://www.openstreetmap.org/way/847528979"
+  }
+]

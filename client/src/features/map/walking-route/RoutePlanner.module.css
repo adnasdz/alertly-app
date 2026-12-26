@@ -49,6 +49,20 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.planner .choice {
+  display: grid;
+  justify-content: start;
+  gap: .2rem;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--nav-active);
+}
+
 .planner form,
 .point,
 .result {
@@ -58,7 +72,6 @@
 }
 
 .point legend,
-.metrics strong,
 .point strong {
   color: var(--text);
   font-weight: 700;

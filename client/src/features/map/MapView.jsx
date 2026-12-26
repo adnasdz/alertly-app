@@ -12,6 +12,7 @@ import {
 } from 'react-leaflet'
 import { DEMO_START } from './data/demoRoute.js'
 import WalkingRouteLayers from './walking-route/WalkingRouteLayers.jsx'
+import { AssistanceLayer } from './Assistance.jsx'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
@@ -59,6 +60,8 @@ export default function MapView({
   hasProfileWithinRadius,
   theme,
   planner,
+  assistance,
+  onRouteToPlace,
   showDemo,
   resetViewRequest,
 }) {
@@ -209,6 +212,7 @@ export default function MapView({
 
       <FocusSelectedProfile profile={selectedProfile} />
       <WalkingRouteLayers planner={planner} />
+      {!planner.picking && <AssistanceLayer filters={assistance} onRoute={onRouteToPlace} />}
     </MapContainer>
   )
 }

@@ -56,6 +56,9 @@ const PATHS = {
   shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
   siren: <path d="M7 18v-6a5 5 0 0 1 10 0v6M5 21h14v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4M2 12h2M20 12h2" />,
   headset: <path d="M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></>,
+  hospital: <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" />,
+  pharmacy: <path d="M4 13 13 4a5 5 0 0 1 7 7l-9 9a5 5 0 0 1-7-7zM8 9l7 7" />,
   chevron: <path d="m6 9 6 6 6-6" />,
 };
 

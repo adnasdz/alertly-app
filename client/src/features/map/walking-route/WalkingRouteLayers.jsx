@@ -6,7 +6,9 @@ const endpointStyle = { color: 'var(--bg)', fillColor: 'var(--mint)', fillOpacit
 
 export default function WalkingRouteLayers({ planner }) {
   const map = useMap()
-  const { start, destination, picking, result, selectPoint } = planner
+  const { start, destination, picking, result: comparison, selection, selectPoint } = planner
+  const result = comparison?.[selection]
+  const other = selection === 'shortest' ? 'avoiding' : 'shortest'
 
   useMapEvents({
     click({ latlng }) {
@@ -15,12 +17,12 @@ export default function WalkingRouteLayers({ planner }) {
   })
 
   useEffect(() => {
-    if (!result || !start || !destination) return
-    map.fitBounds([...result.coordinates, start.coordinates, destination.coordinates], {
+    if (!comparison || !start || !destination) return
+    map.fitBounds([...comparison.shortest.coordinates, ...comparison.avoiding.coordinates, start.coordinates, destination.coordinates], {
       ...mapPadding(map),
       maxZoom: 17,
     })
-  }, [map, result, start, destination])
+  }, [map, comparison, start, destination])
 
   useEffect(() => {
     map.getContainer().classList.toggle('map-picking-point', Boolean(picking))
@@ -33,6 +35,13 @@ export default function WalkingRouteLayers({ planner }) {
     <>
       {result && (
         <>
+          {!comparison.identical && (
+            <Polyline
+              positions={comparison[other].coordinates}
+              eventHandlers={{ click: () => planner.setSelection(other) }}
+              pathOptions={{ color: other === 'shortest' ? 'var(--blue)' : 'var(--mint)', weight: 5, opacity: 0.6, dashArray: '9 6' }}
+            />
+          )}
           {result.areas.map(({ id, coordinates }) => (
             <Circle
               key={id}
@@ -45,7 +54,7 @@ export default function WalkingRouteLayers({ planner }) {
           <Polyline
             positions={result.coordinates}
             interactive={false}
-            pathOptions={{ className: 'walking-route-line', color: 'var(--mint)', weight: 6, opacity: 1 }}
+            pathOptions={{ className: 'walking-route-line', color: selection === 'shortest' ? 'var(--blue)' : 'var(--mint)', weight: 6, opacity: 1 }}
           />
           {result.crossings.length > 0 && (
             <Polyline

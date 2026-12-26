@@ -9,6 +9,7 @@ export function useWalkingRoute(isVisible, radius, profiles = [], profilesStatus
   const [picking, setPicking] = useState(null)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [selection, setSelection] = useState('shortest')
   const [result, setResult] = useState(null)
   const [previousScope, setPreviousScope] = useState({ isVisible, radius, profilesStatus })
   const request = useRef(null)
@@ -86,15 +87,13 @@ export function useWalkingRoute(isVisible, radius, profiles = [], profilesStatus
     setResult(null)
     try {
       const route = await findWalkingRoute(
-  start.coordinates,
-  destination.coordinates,
-  radius,
-  controller.signal,
-  profiles,
-)
+        start.coordinates, destination.coordinates, radius, controller.signal, profiles,
+      )
       if (request.current !== controller) return
-      if (route) setResult(route)
-      else setMessage('No walking route was found. Try selecting a nearby destination on a street or path.')
+      if (route) {
+        setSelection(route.identical ? 'shortest' : 'avoiding')
+        setResult(route)
+      } else setMessage('No walking route was found. Try selecting a nearby destination on a street or path.')
     } catch (error) {
       if (request.current !== controller) return
       if (controller.signal.aborted) setMessage('The routing request timed out. Try again.')
@@ -112,6 +111,6 @@ export function useWalkingRoute(isVisible, radius, profiles = [], profilesStatus
 
   return {
     open, setOpen, close, start, destination, selectPoint, picking, setPicking,
-    resetPoints, swapPoints, loading, findRoute, message, result, profilesStatus,
+    selection, setSelection, resetPoints, swapPoints, loading, findRoute, message, result, profilesStatus,
   }
 }

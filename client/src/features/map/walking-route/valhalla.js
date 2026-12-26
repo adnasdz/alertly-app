@@ -62,7 +62,7 @@ function readTrip(trip) {
   }
 }
 
-async function requestRoutes(start, destination, signal, polygons = []) {
+async function requestRoutes(start, destination, signal, polygons = [], shortest = false) {
   signal.throwIfAborted()
   if (!endpoint) throw new Error('Walking routing is unavailable. The Valhalla URL needs to be configured.')
   const response = await fetch(`${endpoint.href.replace(/\/$/, '')}/route`, {
@@ -75,7 +75,7 @@ async function requestRoutes(start, destination, signal, polygons = []) {
     body: JSON.stringify({
       locations: [start, destination].map(([lat, lon]) => ({ lat, lon, radius: 50 })),
       costing: 'pedestrian',
-      costing_options: { pedestrian: { use_ferry: 0 } },
+      costing_options: { pedestrian: { use_ferry: 0, ...(shortest && { shortest }) } },
       units: 'kilometers',
       shape_format: 'polyline6',
       directions_type: 'none',
@@ -131,22 +131,23 @@ export async function findWalkingRoute(start, destination, radius, signal, profi
   const evaluate = (route) =>
     evaluateRoute(route, validProfiles, radius, startAreas, destinationAreas)
 
-  const constrained = polygons.length
+  const byDistance = (a, b) => a.kilometers - b.kilometers || a.seconds - b.seconds
+  const unrestricted = (await requestRoutes(start, destination, signal, [], true)).map(evaluate)
+  const shortest = unrestricted.sort(byDistance)[0]
+  if (!shortest) return null
+
+  // Endpoint areas cannot be avoided, so skip detours if already at that minimum.
+  const constrained = shortest.areas.length > endpointIds.size && polygons.length
     ? (await requestRoutes(start, destination, signal, polygons)).map(evaluate)
     : []
 
-  const avoiding = constrained.filter(({ areas }) => areas.length === 0)
-
-  if (avoiding.length) {
-    return { ...avoiding.sort((a, b) => a.seconds - b.seconds)[0], profileCount: validProfiles.length }
-  }
-
-  const alternatives = (
-    await requestRoutes(start, destination, signal)
-  ).map(evaluate)
-
-  const bestRoute = [...constrained, ...alternatives]
-    .sort((a, b) => a.areas.length - b.areas.length || a.seconds - b.seconds)[0] ?? null
-
-  return bestRoute ? { ...bestRoute, profileCount: validProfiles.length } : null
+  const avoiding = [...unrestricted, ...constrained].sort((a, b) =>
+    a.areas.length - b.areas.length || byDistance(a, b),
+  )[0]
+  const identical = shortest === avoiding || (
+    shortest.coordinates.length === avoiding.coordinates.length &&
+    shortest.coordinates.every(([lat, lon], i) =>
+      lat === avoiding.coordinates[i][0] && lon === avoiding.coordinates[i][1])
+  )
+  return { shortest, avoiding, identical, profileCount: validProfiles.length }
 }

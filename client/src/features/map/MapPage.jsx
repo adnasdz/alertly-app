@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import MapView from './MapView.jsx'
+import { AssistanceDialog, AssistanceLegend } from './Assistance.jsx'
 import ProfileDetails from './ProfileDetails.jsx'
 import RoutePlanner, { MapPointPicker } from './walking-route/RoutePlanner.jsx'
 import { useWalkingRoute } from './walking-route/useWalkingRoute.js'
@@ -8,6 +9,8 @@ import './map-page.css'
 
 export default function MapPage({
   mobile,
+  onCheckIn,
+  legendRef,
   isVisible,
   theme,
   alertRadius,
@@ -37,6 +40,8 @@ export default function MapPage({
   const [demoOpen, setDemoOpen] = useState(false)
   const demoTrigger = useRef(null)
   const mapRef = useRef(null)
+  const assistanceDialog = useRef(null)
+  const [assistance, setAssistance] = useState([])
   const pageRef = useRef(null)
   const plannerTrigger = useRef(null)
   const [resetViewRequest, setResetViewRequest] = useState(0)
@@ -173,6 +178,13 @@ export default function MapPage({
       <h1 className="sr-only">Map</h1>
       <section className="map-layout" aria-label="Sarajevo map">
         <MapView
+          assistance={assistance}
+          onRouteToPlace={place => {
+            setDemoOpen(false)
+            setSelectedProfileId(null)
+            planner.selectPoint('destination', place)
+            planner.setOpen(true)
+          }}
           mobile={mobile}
           mapRef={mapRef}
           isVisible={isVisible}
@@ -210,7 +222,13 @@ export default function MapPage({
             {!mobile && 'Zoom Out'}
           </Button>
           {!mobile && routeButton}
+          <div className="map-tools">
+            <Button icon="clock" aria-label="Journey Check-In" title="Journey Check-In" onClick={onCheckIn} />
+            <Button icon="lifebuoy" aria-label="Points of Assistance" title="Points of Assistance"
+              aria-pressed={assistance.length > 0} onClick={() => assistanceDialog.current.showModal()} />
+          </div>
         </div>
+        <AssistanceDialog dialog={assistanceDialog} filters={assistance} setFilters={setAssistance} mapRef={mapRef} />
 
         {mobile && (
           <div className="map-thumb-actions">
@@ -255,7 +273,21 @@ export default function MapPage({
           </div>
         )}
 
-        <div className="demo-legend">
+        <div className="demo-legend" ref={legendRef}>
+          {planner.result && (
+            <>
+              <span className="demo-legend__label" style={{ color: 'var(--blue)' }}>
+                <span className="route-swatch" data-selected={planner.selection === 'shortest'} />
+                Shortest Route
+              </span>
+              {!planner.result.identical && (
+                <span className="demo-legend__label" style={{ color: 'var(--mint)' }}>
+                  <span className="route-swatch" data-selected={planner.selection === 'avoiding'} />
+                  Profile-Avoiding Route
+                </span>
+              )}
+            </>
+          )}
           {showDemo && (
             <span className="demo-legend__label">
               <span className="demo-legend__dot" aria-hidden="true" />
@@ -270,8 +302,9 @@ export default function MapPage({
           )}
           <span className="demo-legend__label">
             <span className="demo-legend__dot demo-legend__dot--profile" aria-hidden="true" />
-            Profiles
+            Fictional profiles
           </span>
+          <AssistanceLegend filters={assistance} />
           {showDemo && (
             <span className="demo-legend__status" data-within-radius={hasProfileWithinRadius} role="status">
               {hasProfileWithinRadius ? 'Profile within radius' : 'No profiles within radius'}

@@ -6,6 +6,7 @@ import { useDemoRoute } from './features/map/useDemoRoute.js'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
 import EducationPage from './features/education/EducationPage.jsx'
 import MapPage from './features/map/MapPage.jsx'
+import JourneyCheckIn from './features/map/JourneyCheckIn.jsx'
 import { distanceInMeters } from './features/map/distance.js'
 import SafetyPanel from './features/safety/SafetyPanel.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
@@ -56,6 +57,9 @@ function hasValidCoordinates(profile) {
 
 export default function App() {
   const menuRef = useRef(null)
+  const checkInDialog = useRef(null)
+  const safetyTrigger = useRef(null)
+  const [mapLegend, setMapLegend] = useState(null)
   const [mobile, setMobile] = useState(mobileLayout.matches)
 
   useEffect(() => {
@@ -549,6 +553,7 @@ export default function App() {
         <div className="alertly-header__actions">
           {!mobile && account}
           <SafetyPanel
+            triggerRef={safetyTrigger}
             emergencyContact={emergencyContact}
             onOpenSettings={() => navigate('Settings')}
             onOpenSosLines={openSosLines}
@@ -593,9 +598,18 @@ export default function App() {
         />
       )}
 
+      <JourneyCheckIn
+        key={currentUser.id}
+        dialog={checkInDialog}
+        discreet={discreet}
+        legend={activePage === 'Map' ? mapLegend : null}
+        onHelp={() => safetyTrigger.current.open()}
+      />
       {hasOpenedMap && (
         <div hidden={activePage !== 'Map'}>
           <MapPage
+            onCheckIn={() => checkInDialog.current.showModal()}
+            legendRef={setMapLegend}
             mobile={mobile}
             isVisible={activePage === 'Map'}
             theme={theme}

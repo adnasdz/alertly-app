@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Icon } from '../../components/ui/Icon.jsx'
 import { formatTelHref } from '../settings/contact.js'
 import { POLICE_NUMBER } from './constants.js'
@@ -24,9 +24,16 @@ function SafetyOption({ icon, label, detail, urgent = false, ...props }) {
   )
 }
 
-export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSosLines, onOpenSupport }) {
+export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSosLines, onOpenSupport, triggerRef }) {
   const [open, setOpen] = useState(false)
   const panelRef = useRef(null)
+
+  useImperativeHandle(triggerRef, () => ({
+    open() {
+      setOpen(true)
+      panelRef.current?.querySelector('summary')?.focus()
+    },
+  }), [])
 
   useEffect(() => {
     if (!open) return undefined

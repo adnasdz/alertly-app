@@ -38,6 +38,82 @@
   isolation: isolate;
 }
 
+.map-dialog {
+  width: min(23rem, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+.map-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.map-dialog :is(h2, h3, p) { margin: 0; }
+.map-dialog[open], .map-dialog form, .assistance-popup {
+  display: grid;
+  gap: .75rem;
+}
+
+.map-options, .map-dialog label, .map-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.map-dialog label { min-height: 40px; }
+.map-dialog input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }
+.map-tools { justify-content: space-evenly; }
+.map-tools button { min-width: 44px; }
+.map-tools [aria-pressed="true"] { color: var(--mint); border-color: currentColor; }
+.map-view-controls { max-height: calc(var(--panel-height) - 4rem); overflow: auto; }
+.demo-legend { max-height: 10rem; overflow: auto; }
+.demo-legend .journey-clock { order: -1; min-height: 38px; }
+.route-swatch { width: 1.4rem; border-top: 3px dashed currentColor; }
+.route-swatch[data-selected="true"] { border-top: 5px solid currentColor; }
+
+.assistance-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--bg);
+}
+
+.assistance-symbol.hospital { background: var(--accent-soft); }
+.assistance-symbol.pharmacy { background: var(--mint); }
+.assistance-marker .assistance-symbol {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--bg);
+  box-shadow: var(--shadow-float);
+}
+
+.map-layout .assistance-popup a { color: var(--blue); }
+.journey-clock.floating {
+  position: fixed;
+  bottom: calc(1rem + var(--safe-bottom, 0px));
+  right: calc(1rem + var(--safe-right, 0px));
+  z-index: 100;
+  background: var(--surface);
+}
+
+.alertly-page .journey-clock {
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  padding: .35rem;
+}
+
+.alertly-page .journey-clock[data-overdue="true"], .map-dialog [role="alert"] {
+  color: var(--accent-soft);
+  font-weight: bold;
+}
+
 .demo-toolbar,
 .demo-legend,
 .map-profile-overlay,
@@ -364,6 +440,7 @@
 
   .map-view-controls {
     top: .6rem;
+    max-height: calc(100% - var(--sheet-bottom) - 1rem);
     right: var(--edge-right);
     left: auto;
     padding: .125rem;
@@ -375,6 +452,8 @@
     padding: 0;
     justify-content: center;
   }
+
+  .map-tools { flex-direction: column; gap: 0; }
 
   .demo-legend {
     top: .6rem;

@@ -7,32 +7,45 @@ function searchKey(text) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 }
 
-function RouteResult({ result, onFinish }) {
+function difference(value, unit) {
+  return `${value > 0 ? '+' : ''}${value} ${unit}`
+}
+
+function RouteResult({ planner, onFinish }) {
+  const { result, selection, setSelection } = planner
+  const { shortest, avoiding, identical, profileCount } = result
   const heading = useRef(null)
 
   useEffect(() => {
     heading.current?.focus()
   }, [result])
 
-  const minutes = Math.max(1, Math.round(result.seconds / 60))
-  const distance = result.kilometers >= 1
-    ? `${result.kilometers.toFixed(1)} km`
-    : `${Math.round(result.kilometers * 1000)} m`
-
   return (
     <section className={styles.result} aria-labelledby="walking-result-title">
-      <h3 id="walking-result-title" ref={heading} tabIndex={-1}>Walking route</h3>
-      <p className={styles.metrics}><strong>{distance}</strong> · About <strong>{minutes} min</strong> on foot</p>
-      <p>
-        {result.profileCount === 0
-          ? 'No published profiles were available to check, so there were no profile areas to avoid.'
-          : result.areas.length
-          ? `No route that avoids every profile area was found among the returned options. This fallback touches ${result.areas.length} ${result.areas.length === 1 ? 'area' : 'areas'}, outlined on the map. Orange dashes show any overlapping route sections.`
-          : `The returned path avoids all ${result.profileCount} published profile areas at the ${result.radius} m radius.`}
-      </p>
-      {result.startAreas.length > 0 && <p>Your selected start is inside a profile area.</p>}
-      {result.destinationAreas.length > 0 && <p>Your selected destination is inside a profile area.</p>}
-      <p className={styles.note}>This route checks sample profile locations only. It is not a real-world safety assessment.</p>
+      <h3 id="walking-result-title" ref={heading} tabIndex={-1}>Walking routes</h3>
+      {(identical ? ['shortest'] : ['shortest', 'avoiding']).map((key) => {
+        const route = result[key]
+        const seconds = Math.round(route.seconds - shortest.seconds)
+        const meters = Math.round((route.kilometers - shortest.kilometers) * 1000)
+        return (
+          <Button key={key} className={styles.choice} aria-pressed={selection === key}
+            onClick={() => setSelection(key)}>
+            <strong style={{ color: key === 'shortest' ? 'var(--blue)' : 'var(--mint)' }}>
+              {key === 'shortest' ? 'Shortest Route' : 'Profile-Avoiding Route'}
+            </strong>
+            <span>~{Math.max(1, Math.round(route.seconds / 60))} min · {route.kilometers.toFixed(3)} km</span>
+            <span>Fictional areas encountered: {route.areas.length}</span>
+            <small>vs shortest: {Math.abs(seconds) < 60 ? difference(seconds, 's') : difference(Math.round(seconds / 60), 'min')} · {difference(meters, 'm')}</small>
+          </Button>
+        )
+      })}
+      {identical && <p>Both choices match. {profileCount
+        ? 'The shortest route already encounters the fewest areas among the routes found.'
+        : 'There are no published profiles to avoid.'}</p>}
+      {avoiding.areas.length > 0 && <p role="status">Complete avoidance was unavailable. Even the best match still crosses {avoiding.areas.length} fictional profile {avoiding.areas.length === 1 ? 'area' : 'areas'}.</p>}
+      {shortest.startAreas.length > 0 && <p>Your selected start is inside a profile area.</p>}
+      {shortest.destinationAreas.length > 0 && <p>Your selected destination is inside a profile area.</p>}
+      <p className={styles.note}>Solid line = selected route. Orange dashes mark crossings. Fictional profiles cannot predict real-world safety.</p>
       <div><Button className={styles.find} onClick={onFinish}>Finish</Button></div>
     </section>
   )
@@ -149,7 +162,7 @@ export default function RoutePlanner({ planner, radius, onClose, onFindRoute, on
         </div>
       </form>
 
-      {result && <RouteResult result={result} onFinish={onFinish} />}
+      {result && <RouteResult planner={planner} onFinish={onFinish} />}
     </section>
   )
 }
