@@ -1,36 +1,37 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import { Icon } from '../../components/ui/Icon.jsx'
+import SafetyChecklist from './SafetyChecklist.jsx'
 import styles from '../../styles/InformationPage.module.css'
 
 function Identify() {
   return (
     <>
       <div className={styles.readingGroups}>
-        <section>
-          <h3>A child or teen starts avoiding someone</h3>
+        <details>
+          <summary>A child or teen starts avoiding someone<Icon name="chevron" /></summary>
           <p>
             A child who used to enjoy a club might ask to stay home whenever a particular adult
             is there. A teen might stop going to a friend’s house and seem tense when it comes up.
             Pick a quiet moment and ask what has changed. Give them time to answer in their own words.
           </p>
-        </section>
-        <section>
-          <h3>An adult you know changes their routine</h3>
+        </details>
+        <details>
+          <summary>An adult you know changes their routine<Icon name="chevron" /></summary>
           <p>
             A friend might stop joining a weekly activity or leave whenever a particular person
             arrives. Mention what you’ve noticed in private and ask how they’re doing.
             Let them decide what they want to share.
           </p>
-        </section>
-        <section>
-          <h3>You see someone ignore a boundary</h3>
+        </details>
+        <details>
+          <summary>You see someone ignore a boundary<Icon name="chevron" /></summary>
           <p>
             You might see an adult keep trying to hug a child who pulls away, or see someone
             repeatedly touch a colleague who has asked them to stop. If it is safe to step in,
             support the boundary in the moment and check in privately afterwards.
           </p>
-        </section>
+        </details>
       </div>
 
       <p className={styles.callout}>
@@ -45,22 +46,22 @@ function Respond({ onOpenResources }) {
   return (
     <>
       <div className={styles.responseGroups}>
-        <section>
-          <h3>When you’re worried about someone</h3>
+        <details>
+          <summary>When you’re worried about someone<Icon name="chevron" /></summary>
           <p>Choose a quiet moment. Say what you’ve noticed and leave them room to respond.</p>
           <blockquote>“I noticed you left early yesterday. How are you doing?”</blockquote>
           <p>If they don’t want to talk, let them know they can come to you later.</p>
-        </section>
+        </details>
 
-        <section>
-          <h3>When someone tells you they were harmed</h3>
+        <details>
+          <summary>When someone tells you they were harmed<Icon name="chevron" /></summary>
           <p>Take them seriously and listen calmly. Let them use their own words and share at their own pace.</p>
           <blockquote>“Thank you for telling me. It wasn’t your fault. What would help right now?”</blockquote>
           <p>
             Avoid questions that imply blame or press for details. Ask what support they want
             and offer to help them contact someone they trust.
           </p>
-        </section>
+        </details>
       </div>
 
       <div className={styles.support}>
@@ -83,29 +84,29 @@ function Prevent() {
       </p>
 
       <div className={styles.readingGroups}>
-        <section>
-          <h3>Respect consent in everyday situations</h3>
+        <details>
+          <summary>Respect consent in everyday situations<Icon name="chevron" /></summary>
           <p>
             Ask before hugging or touching someone. If they hesitate, pull away or change their
             mind, stop and give them space. In a family setting, let a child choose how to greet relatives.
           </p>
-        </section>
-        <section>
-          <h3>Check in when someone seems uncomfortable</h3>
+        </details>
+        <details>
+          <summary>Check in when someone seems uncomfortable<Icon name="chevron" /></summary>
           <p>
             If a friend goes quiet or moves away when someone keeps getting close at a gathering,
             ask privately, “Would you like me to stay with you or help you step outside?”
             Give them room to choose.
           </p>
-        </section>
-        <section>
-          <h3>Make help easy to ask for</h3>
+        </details>
+        <details>
+          <summary>Make help easy to ask for<Icon name="chevron" /></summary>
           <p>
             At a school or club, leaders can name the people who handle concerns, provide a private
             way to reach them and agree on how staff will follow up. Tell young people who else they
             can approach if their usual contact is unavailable or involved in the concern.
           </p>
-        </section>
+        </details>
       </div>
     </>
   )
@@ -145,13 +146,13 @@ function Questions({ onOpenResources }) {
 }
 
 const SECTIONS = [
-  { id: 'identify', title: 'How to Identify', Content: Identify },
-  { id: 'respond', title: 'How to Respond', Content: Respond },
-  { id: 'prevent', title: 'How to Prevent', Content: Prevent },
-  { id: 'faq', title: 'Frequently Asked Questions', Content: Questions },
+  { id: 'identify', title: 'How to Identify', icon: 'user', description: 'Recognise changes in behaviour and boundaries.', Content: Identify },
+  { id: 'respond', title: 'How to Respond', icon: 'message', description: 'Find words to listen and offer support.', Content: Respond },
+  { id: 'prevent', title: 'How to Prevent', icon: 'shield', description: 'Practise consent and make help easier to ask for.', Content: Prevent },
+  { id: 'faq', title: 'Frequently Asked Questions', icon: 'lifebuoy', description: 'Review common questions and support options.', Content: Questions },
 ]
 
-export default function EducationPage({ onOpenResources }) {
+export default function EducationPage({ onOpenResources, userId }) {
   const [section, setSection] = useState(SECTIONS[0])
   const { id, title, Content } = section
 
@@ -172,7 +173,9 @@ export default function EducationPage({ onOpenResources }) {
             aria-controls="education-section"
             onClick={() => setSection(option)}
           >
-            {option.title}
+            <Icon name={option.icon} />
+            <strong>{option.title}</strong>
+            <span>{option.description}</span>
           </button>
         ))}
       </div>
@@ -186,6 +189,7 @@ export default function EducationPage({ onOpenResources }) {
         <h2 id="education-heading">{title}</h2>
         <Content onOpenResources={onOpenResources} />
       </section>
+      <SafetyChecklist key={userId} userId={userId} />
     </main>
   )
 }

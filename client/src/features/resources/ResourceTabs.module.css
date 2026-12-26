@@ -1,8 +1,8 @@
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.4fr 1fr 1fr;
   gap: 0.25rem;
-  width: min(100%, 26rem);
+  width: min(100%, 44rem);
   padding: 0.3rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -31,6 +31,11 @@
 .tab[aria-selected="true"] {
   background: var(--nav-active);
   color: var(--mint);
+}
+
+@media (max-width: 700px) {
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--radius-lg); }
+  .tab { flex-direction: column; padding: .5rem .15rem; border-radius: var(--radius-md); font-size: .85rem; }
 }
 
 @media (forced-colors: active) {

@@ -6,8 +6,10 @@ export const PRIMARY_HELPLINE = {
   number: "033 222 000",
   tel: "033222000",
   description:
-    "SOS red line run by the Foundation of Local Democracy for urgent interventions and placement in the Safe House in Sarajevo.",
-  tags: ["24 hours", "You can call anonymously", "Safe House placement"],
+    "Report domestic violence anonymously. The Foundation of Local Democracy can coordinate urgent help and possible Safe House placement.",
+  icon: "lifebuoy",
+  hours: "24 hours",
+  source: "https://fld.ba/bs/servisi/sos",
 };
 
 export const HELPLINES = [
@@ -17,6 +19,8 @@ export const HELPLINES = [
     number: POLICE_NUMBER,
     tel: POLICE_NUMBER,
     icon: "siren",
+    hours: "Emergency line · nationwide hours not confirmed",
+    source: "https://www.gov.uk/foreign-travel-advice/bosnia-and-herzegovina/getting-help",
     description: "Immediate danger. Urgent on-the-spot intervention.",
   },
   {
@@ -24,20 +28,38 @@ export const HELPLINES = [
     region: "Federation of BiH",
     number: "1265",
     tel: "1265",
+    hours: "24 hours",
+    source: "https://fld.ba/assets/files/h9PCvT1uoA-brosura-pdf.pdf#page=24",
     icon: "headset",
     description:
-      "Psychological support, legal information, risk assessment and safe house coordination.",
+      "Domestic violence support, information about protection and referrals to local services.",
   },
   {
     name: "SOS Helpline",
     region: "Republika Srpska",
     number: "1264",
     tel: "1264",
+    hours: "24 hours",
+    source: "https://udruzene-zene.org/wp-content/uploads/2025/01/Godisnji-izvjestaj-2023_.pdf#page=10",
+    network: "m:tel",
+    alternate: { number: "051 427 464", tel: "051427464" },
     icon: "headset",
     description:
       "Counselling, support and information on protecting women and children who experience violence.",
   },
 ];
+
+export const YOUTH_LINE = {
+  name: "Plavi telefon",
+  region: "Bosnia and Herzegovina",
+  number: "080 05 03 05",
+  tel: "080050305",
+  icon: "message",
+  description: "Free counselling for children, young people and parents who need to talk or ask for advice.",
+  hours: "Weekdays, 09:00–17:00 local time",
+  source: "https://plavitelefon.ba/",
+  schedule: "https://plavitelefon.ba/wp-content/uploads/2024/03/male_tajne_roditeljstva.pdf#page=5",
+};
 
 export const GUIDE_GROUPS = [
   {

@@ -1,7 +1,52 @@
 import { EmergencyContactManager } from './EmergencyContactManager.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '../../components/ui/Button.jsx'
+import { Icon } from '../../components/ui/Icon.jsx'
+import alertSoundUrl from '../alerts/proximity-alert.mp3'
 import './settings.css'
 
+function SoundPreview() {
+  const audio = useRef(null)
+  const [playing, setPlaying] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    const player = audio.current
+    return () => player.pause()
+  }, [])
+
+  function togglePreview() {
+    const player = audio.current
+    if (playing) {
+      player.pause()
+      player.currentTime = 0
+      setPlaying(false)
+      return
+    }
+    setFailed(false)
+    setPlaying(true)
+    player.play().catch(error => {
+      if (error.name === 'AbortError') return
+      setPlaying(false)
+      setFailed(true)
+    })
+  }
+
+  return (
+    <div className="sound-preview">
+      <audio ref={audio} preload="none" src={alertSoundUrl} onEnded={() => setPlaying(false)} />
+      <Button icon="headset" onClick={togglePreview}>
+        {playing ? 'Stop Preview' : 'Preview Alert Sound'}
+      </Button>
+      {failed && <p role="alert">Could not play the preview. Check your audio settings.</p>}
+    </div>
+  )
+}
+
 export default function SettingsPage({
+  visible,
+  textSize,
+  onTextSizeChange,
   contact,
   onContactChange,
   alertRadius,
@@ -26,7 +71,7 @@ export default function SettingsPage({
           aria-labelledby="emergency-contact-title"
         >
           <div className="settings-card__header">
-            <h3 id="emergency-contact-title">Emergency Contact</h3>
+            <h3 id="emergency-contact-title"><Icon name="user" />Emergency Contact</h3>
             <p>The person you can call from Feeling Unsafe? in one tap.</p>
           </div>
 
@@ -38,7 +83,7 @@ export default function SettingsPage({
           aria-labelledby="appearance-title"
         >
           <div className="settings-card__header">
-            <h3 id="appearance-title">Appearance</h3>
+            <h3 id="appearance-title"><Icon name="edit" />Appearance and Accessibility</h3>
             <p>Choose how Alertly and the map look.</p>
           </div>
 
@@ -53,6 +98,15 @@ export default function SettingsPage({
               <option value="light">Light</option>
             </select>
           </div>
+          <div className="settings-field">
+            <label htmlFor="settings-text-size">Text size</label>
+            <select id="settings-text-size" value={textSize} onChange={event => onTextSizeChange(event.target.value)}>
+              <option value="small">Small</option>
+              <option value="default">Default</option>
+              <option value="large">Large</option>
+            </select>
+            <p className="settings-sample">Preview · Plan your journey and find support.</p>
+          </div>
         </section>
 
         <section
@@ -60,7 +114,7 @@ export default function SettingsPage({
           aria-labelledby="alert-preferences-title"
         >
           <div className="settings-card__header">
-            <h3 id="alert-preferences-title">Alert Preferences</h3>
+            <h3 id="alert-preferences-title"><Icon name="siren" />Alerts and Sound</h3>
             <p id="proximity-alerts-hint">
               Show an alert when your location enters the selected radius. Visual proximity feedback remains on the map when alerts are off.
             </p>
@@ -76,6 +130,7 @@ export default function SettingsPage({
               onChange={(event) => onAlertsEnabledChange(event.target.checked)}
             />
           </label>
+          {visible && <SoundPreview />}
         </section>
 
         <section
@@ -83,7 +138,7 @@ export default function SettingsPage({
           aria-labelledby="map-preferences-title"
         >
           <div className="settings-card__header">
-            <h3 id="map-preferences-title">Map Preferences</h3>
+            <h3 id="map-preferences-title"><Icon name="pin" />Map Preferences</h3>
             <p>Choose when proximity alerts appear.</p>
           </div>
 
@@ -107,10 +162,14 @@ export default function SettingsPage({
             </p>
           </div>
         </section>
+        <section className="settings-card settings-card--prototype" aria-labelledby="settings-prototype-title">
+          <div className="settings-card__header">
+            <h3 id="settings-prototype-title"><Icon name="shield" />Prototype Information</h3>
+            <p>Alertly is a student project. Profiles and alerts are fictional. It cannot contact emergency services for you.</p>
+          </div>
+          <Button aria-haspopup="dialog" onClick={onOpenPrototype}>View safety notice</Button>
+        </section>
       </div>
-      <button className="settings-prototype" type="button" aria-haspopup="dialog" onClick={onOpenPrototype}>
-        View safety notice
-      </button>
     </section>
   )
 }

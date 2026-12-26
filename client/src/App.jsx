@@ -40,6 +40,7 @@ function needsAcknowledgement() {
 
 const mobileLayout = window.matchMedia('(width <= 768px)')
 const THEME_STORAGE_KEY = 'alertly.theme'
+const TEXT_SIZE_KEY = 'alertly.textSize'
 const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
@@ -81,6 +82,15 @@ export default function App() {
   const [logoutLoading, setLogoutLoading] = useState(false)
 
   const [activePage, setActivePage] = useState('About')
+  const [textSize, setTextSize] = useState(() => {
+    try {
+      const saved = localStorage.getItem(TEXT_SIZE_KEY)
+      return ['small', 'large'].includes(saved) ? saved : 'default'
+    } catch {
+      return 'default'
+    }
+  })
+  const [mapTool, setMapTool] = useState(null)
   const [hasOpenedMap, setHasOpenedMap] = useState(false)
 
   const [theme, setTheme] = useState(() => {
@@ -368,7 +378,8 @@ export default function App() {
     setSosFocusRequest((request) => request + 1)
   }
 
-  function navigate(page) {
+  function navigate(page, tool = null) {
+    setMapTool(tool)
     if (page === 'Map') setHasOpenedMap(true)
     if (page !== 'Map' && isPlaying) {
       pauseDemo()
@@ -419,6 +430,15 @@ export default function App() {
   function viewAlertProfile(profileId) {
     setSelectedProfileId(profileId)
     navigate('Map')
+  }
+
+  function changeTextSize(size) {
+    setTextSize(size)
+    try {
+      localStorage.setItem(TEXT_SIZE_KEY, size)
+    } catch {
+      // Use the selection for this session when storage is unavailable.
+    }
   }
 
   function changeTheme(nextTheme) {
@@ -531,7 +551,7 @@ export default function App() {
   )
 
   const app = (
-    <div className="alertly-page" data-theme={theme}>
+    <div className="alertly-page" data-theme={theme} data-text-size={textSize}>
       <header className="alertly-header alertly-header--capsule">
         <button
           className="alertly-wordmark"
@@ -592,10 +612,10 @@ export default function App() {
       )}
 
       {activePage === 'About' && (
-        <AboutPage
-          onOpenMap={() => navigate('Map')}
-          onOpenEducation={() => navigate('Education')}
-        />
+        <AboutPage onNavigate={(page, tool) => {
+          navigate(page, tool)
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        }} />
       )}
 
       <JourneyCheckIn
@@ -608,6 +628,7 @@ export default function App() {
       {hasOpenedMap && (
         <div hidden={activePage !== 'Map'}>
           <MapPage
+            initialTool={mapTool}
             onCheckIn={() => checkInDialog.current.showModal()}
             legendRef={setMapLegend}
             mobile={mobile}
@@ -652,11 +673,11 @@ export default function App() {
       )}
 
       <div hidden={activePage !== 'Resources'}>
-        <ResourcesPage sosFocusRequest={sosFocusRequest} />
+        <ResourcesPage sosFocusRequest={sosFocusRequest} visible={activePage === 'Resources'} />
       </div>
 
       {activePage === 'Education' && (
-        <EducationPage onOpenResources={() => navigate('Resources')} />
+        <EducationPage userId={currentUser.id} onOpenResources={() => navigate('Resources')} />
       )}
 
       <div hidden={activePage !== 'Silent Support'}>
@@ -672,6 +693,9 @@ export default function App() {
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
           key={currentUser.id}
+          visible={activePage === 'Settings' && !showPrototype && !discreet}
+          textSize={textSize}
+          onTextSizeChange={changeTextSize}
           contact={emergencyContact}
           onContactChange={saveEmergencyContact}
           alertRadius={alertRadius}

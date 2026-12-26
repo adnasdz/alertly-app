@@ -28,6 +28,29 @@
   outline: none;
 }
 
+.finder {
+  --tone: var(--mint);
+  display: grid;
+  gap: 1rem;
+}
+
+.finder > h3 { font-size: 1.4rem; scroll-margin-top: 6rem; }
+.finder > button { justify-self: start; }
+.finder a { color: var(--blue); }
+.situations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: .8rem;
+}
+.situations button {
+  padding: 1.15rem;
+  justify-content: flex-start;
+  text-align: left;
+  background: var(--surface);
+}
+.situations button:hover { border-color: var(--mint); }
+.situations svg { color: var(--mint); flex: none; }
+
 .panel:focus-visible {
   outline: 2px solid var(--mint);
   outline-offset: 0.5rem;

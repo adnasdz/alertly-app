@@ -8,6 +8,7 @@ import { useWalkingRoute } from './walking-route/useWalkingRoute.js'
 import './map-page.css'
 
 export default function MapPage({
+  initialTool,
   mobile,
   onCheckIn,
   legendRef,
@@ -46,6 +47,16 @@ export default function MapPage({
   const plannerTrigger = useRef(null)
   const [resetViewRequest, setResetViewRequest] = useState(0)
   const showDemo = !planner.loading && !planner.result
+
+  const openTool = useEffectEvent((tool) => {
+    if (tool === 'route') planner.setOpen(true)
+    if (tool === 'checkin') onCheckIn()
+    if (tool === 'assistance') assistanceDialog.current.showModal()
+  })
+
+  useEffect(() => {
+    if (isVisible && initialTool) openTool(initialTool)
+  }, [isVisible, initialTool])
 
   const alerts = (
     <div className="map-frame__alerts" aria-live="polite">

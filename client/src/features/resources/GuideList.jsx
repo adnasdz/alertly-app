@@ -26,7 +26,15 @@ function GuideCard({ title, description, steps }) {
   );
 }
 
-export function GuideList() {
+export function GuideList({ ids }) {
+  if (ids) {
+    const guides = GUIDE_GROUPS.flatMap(group => group.guides);
+    return (
+      <ul className={styles.grid}>
+        {ids.map(id => <GuideCard key={id} {...guides.find(guide => guide.id === id)} />)}
+      </ul>
+    );
+  }
   return GUIDE_GROUPS.map(({ title, guides }) => (
     <section key={title} className={styles.group}>
       <h3 className={styles.heading}>{title}</h3>

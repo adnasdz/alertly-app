@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { GuideList } from './GuideList.jsx'
 import { HelplineList } from './HelplineList.jsx'
 import { ResourceTabs } from './ResourceTabs.jsx'
+import SupportFinder from './SupportFinder.jsx'
 import styles from './ResourcesPage.module.css'
 
 const TABS = [
+  { id: 'finder', label: 'Help Me Find Support', icon: 'lifebuoy', Content: SupportFinder },
   { id: 'sos', label: 'SOS Lines', icon: 'siren', Content: HelplineList },
   { id: 'guides', label: 'Safety Guides', icon: 'shield', Content: GuideList },
 ]
 
-export default function ResourcesPage({ sosFocusRequest }) {
-  const [activeTab, setActiveTab] = useState('sos')
+export default function ResourcesPage({ sosFocusRequest, visible }) {
+  const [activeTab, setActiveTab] = useState('finder')
   const [handledRequest, setHandledRequest] = useState(sosFocusRequest)
   const sosRef = useRef(null)
 
@@ -47,7 +49,7 @@ export default function ResourcesPage({ sosFocusRequest }) {
           tabIndex={-1}
           hidden={activeTab !== id}
         >
-          <Content />
+          {id === 'finder' ? visible && activeTab === id && <Content /> : <Content />}
         </div>
       ))}
     </section>
