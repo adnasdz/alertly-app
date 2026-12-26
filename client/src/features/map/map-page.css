@@ -298,6 +298,19 @@
   color: var(--accent-soft);
 }
 
+.demo-route-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  color: var(--muted);
+}
+
+.demo-route-status button {
+  min-height: 34px;
+  padding: 0.25rem 0.6rem;
+}
+
 @media (width <= 1000px) {
   .map-page {
     --map-height: max(28rem, 100dvh - var(--header-height, 128px) - 1.5rem);

@@ -91,7 +91,7 @@ export function HumanSupport({ chat, visible, onHide }) {
     >
       {chat.mode === "demo" && (
         <p className={styles.banner}>
-          Simulated demo. No real person is reading these messages and nothing is sent anywhere.
+          Sample chat only. No person reads these messages, and nothing is sent.
         </p>
       )}
 

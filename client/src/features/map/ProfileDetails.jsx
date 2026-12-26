@@ -41,8 +41,9 @@ export default function ProfileDetails({ profile, onClose }) {
           <h3 id="profile-details-title">{fullName || profile.id}</h3>
           <p>
             {fullName ? `${profile.id} · ` : ''}
-            Fictional profile
+            Map profile
           </p>
+          <span className="profile-details__fictional-badge">Fictional Profile</span>
         </div>
 
         <button
@@ -79,11 +80,11 @@ export default function ProfileDetails({ profile, onClose }) {
       <dl className="profile-details__records">
         <div>
           <dt>Location</dt>
-          <dd>{profile.location || 'Simulated marker'}</dd>
+          <dd>{profile.location || 'Map marker'}</dd>
         </div>
 
         <div>
-          <dt>Modus Operandi</dt>
+          <dt>Description</dt>
           <dd>{profile.modusOperandi || 'No details recorded'}</dd>
         </div>
 

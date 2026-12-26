@@ -245,6 +245,10 @@ export default function App() {
   }
 
   const {
+    demoRoute,
+    routeStatus: demoRouteStatus,
+    routeMessage: demoRouteMessage,
+    reloadDemoRoute,
     demoStep,
     demoPosition,
     isDemoFinished,
@@ -253,7 +257,7 @@ export default function App() {
     toggleDemo,
     pauseDemo,
     resetRoute,
-  } = useDemoRoute()
+  } = useDemoRoute(hasOpenedMap)
 
   useEffect(() => {
     if ((activePage !== 'Map' || discreet) && isPlaying) {
@@ -509,7 +513,7 @@ export default function App() {
         <button
           className="alertly-wordmark"
           type="button"
-          aria-label="Alertly home (Demo)"
+          aria-label="Alertly home"
           onClick={() => navigate('About')}
         >
           <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -519,7 +523,6 @@ export default function App() {
           <span className="alertly-wordmark__text">
             Alertly<span className="alertly-wordmark__dot">.</span>
           </span>
-          <span className="alertly-demo-badge">Demo</span>
         </button>
 
         {!mobile && navigation}
@@ -554,12 +557,12 @@ export default function App() {
       )}
 
       {activePage === 'Map' && profilesLoading && (
-        <p role="status">Loading published demo profiles...</p>
+        <p role="status">Loading profiles...</p>
       )}
 
       {activePage === 'Map' && !profilesLoading && !profileError && profiles.length === 0 && (
         <p role="status">
-          No published fictional demo profiles are currently available.
+          No profiles are currently available.
         </p>
       )}
 
@@ -586,10 +589,16 @@ export default function App() {
               toggleDemo()
             }}
             demoButtonLabel={demoButtonLabel}
+            demoRoute={demoRoute}
+            demoRouteStatus={demoRouteStatus}
+            demoRouteMessage={demoRouteMessage}
+            onRetryDemoRoute={reloadDemoRoute}
             onResetDemo={resetDemo}
             hasProfileWithinRadius={hasProfileWithinRadius}
             currentProximity={currentProximity}
             alertsEnabled={alertsEnabled}
+            profilesStatus={profilesLoading ? 'loading' : profileError ? 'error' : 'ready'}
+            onRetryProfiles={loadProfiles}
             visibleProfiles={visibleProfiles}
             profiles={profiles}
             selectedProfile={selectedProfile}

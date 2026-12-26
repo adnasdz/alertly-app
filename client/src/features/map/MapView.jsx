@@ -6,18 +6,17 @@ import {
   MapContainer,
   Pane,
   Polyline,
-  Popup,
   TileLayer,
   useMap,
 } from 'react-leaflet'
-import { DEMO_ROUTE } from './data/demoRoute.js'
+import { DEMO_START } from './data/demoRoute.js'
 import WalkingRouteLayers from './walking-route/WalkingRouteLayers.jsx'
 import 'leaflet/dist/leaflet.css'
 
 const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
 const CARTO_URL = 'https://{s}.basemaps.cartocdn.com'
-const INITIAL_CENTER = [43.8563, 18.4131]
-const INITIAL_ZOOM = 14
+const INITIAL_CENTER = DEMO_START
+const INITIAL_ZOOM = 15
 
 function SyncMapView({ isVisible, resetViewRequest }) {
   const map = useMap()
@@ -36,25 +35,17 @@ function SyncMapView({ isVisible, resetViewRequest }) {
   return null
 }
 
-function FocusSelectedProfile({ profile, markerRefs }) {
+function FocusSelectedProfile({ profile }) {
   const map = useMap()
 
   useEffect(() => {
-    if (!profile) {
-      map.closePopup()
-      return
-    }
-
-    const marker = markerRefs.current.get(profile.id)
-    marker?.openPopup()
-    focusPoint(map, profile.coordinates, marker?.getPopup()?.getElement()?.offsetHeight)
-  }, [map, profile, markerRefs])
+    if (profile) focusPoint(map, profile.coordinates)
+  }, [map, profile])
 
   return null
 }
 
 export default function MapView({
-  mobile,
   mapRef,
   isVisible,
   profiles,
@@ -62,6 +53,7 @@ export default function MapView({
   onSelectProfile,
   demoPosition,
   demoStep,
+  demoRoute,
   alertRadius,
   hasProfileWithinRadius,
   theme,
@@ -69,8 +61,8 @@ export default function MapView({
   showDemo,
   resetViewRequest,
 }) {
-  const markerRefs = useRef(new Map())
   const tileErrorSeen = useRef(false)
+  const hasLoadedTiles = useRef(false)
   const tileTheme = theme === 'light' ? 'light' : 'dark'
   const radiusColor = hasProfileWithinRadius ? '#A4264C' : '#82AFFF'
   const hasCartoKey = typeof CARTO_KEY === 'string' && CARTO_KEY.trim().length > 0
@@ -78,10 +70,11 @@ export default function MapView({
 
   useEffect(() => {
     tileErrorSeen.current = false
-    setTileStatus(hasCartoKey ? 'loading' : 'error')
+    setTileStatus(hasCartoKey ? (hasLoadedTiles.current ? 'loaded' : 'loading') : 'error')
   }, [hasCartoKey, tileTheme])
 
   function handleTileLoad() {
+    hasLoadedTiles.current = true
     if (!tileErrorSeen.current) setTileStatus('loaded')
   }
 
@@ -91,7 +84,9 @@ export default function MapView({
   }
 
   const tileLayerEvents = {
-    loading: () => setTileStatus((status) => status === 'error' ? status : 'loading'),
+    loading: () => {
+      if (!hasLoadedTiles.current) setTileStatus((status) => status === 'error' ? status : 'loading')
+    },
     load: handleTileLoad,
     tileerror: handleTileError,
   }
@@ -156,16 +151,16 @@ export default function MapView({
 
       {showDemo && (
         <>
-          <Polyline
-            positions={DEMO_ROUTE}
+          {demoRoute.length > 1 && <Polyline
+            positions={demoRoute}
             interactive={false}
-            pathOptions={{ color: '#82afff', weight: 3, opacity: 0.3 }}
-          />
-          {demoStep > 0 && (
+            pathOptions={{ color: '#82afff', weight: 4, opacity: 0.72, lineCap: 'round', lineJoin: 'round' }}
+          />}
+          {demoStep > 0 && demoRoute.length > 1 && (
             <Polyline
-              positions={DEMO_ROUTE.slice(0, demoStep + 1)}
+              positions={demoRoute.slice(0, demoStep + 1)}
               interactive={false}
-              pathOptions={{ color: '#82afff', weight: 4, opacity: 0.95 }}
+              pathOptions={{ color: '#82afff', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }}
             />
           )}
           <Circle
@@ -191,13 +186,6 @@ export default function MapView({
       {profiles.map((profile) => (
         <CircleMarker
           key={profile.id}
-          ref={(marker) => {
-            if (marker) {
-              markerRefs.current.set(profile.id, marker)
-            } else {
-              markerRefs.current.delete(profile.id)
-            }
-          }}
           center={profile.coordinates}
           radius={7}
           pathOptions={{
@@ -211,23 +199,10 @@ export default function MapView({
               if (!planner.open) onSelectProfile(profile.id)
             },
           }}
-        >
-          {!mobile && (
-            <Popup>
-              <strong>{profile.id}</strong>
-              <br />
-              Age: {profile.age}
-              <br />
-              Fictional profile · Demo location
-            </Popup>
-          )}
-        </CircleMarker>
+        />
       ))}
 
-      <FocusSelectedProfile
-        profile={selectedProfile}
-        markerRefs={markerRefs}
-      />
+      <FocusSelectedProfile profile={selectedProfile} />
       <WalkingRouteLayers planner={planner} />
     </MapContainer>
   )

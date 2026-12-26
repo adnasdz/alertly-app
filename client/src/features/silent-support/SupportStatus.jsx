@@ -27,7 +27,6 @@ export function SupportStatus({ mode, status, operator, liveConfigured }) {
     <p className={styles.status} role="status">
       <span className={styles.dot} data-tone={tone} aria-hidden="true" />
       <span>{text}</span>
-      {mode === "demo" && <span className={styles.demo}>Simulated</span>}
     </p>
   );
 }

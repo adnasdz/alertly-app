@@ -46,7 +46,7 @@ export function ConversationStart({ liveConfigured, availability, onStartLive, o
         >
           Request human support
         </Button>
-        <Button onClick={onStartDemo}>Try simulated demo</Button>
+        <Button onClick={onStartDemo}>Try sample chat</Button>
       </ButtonRow>
     </div>
   );

@@ -39,7 +39,7 @@ export default function AlertsHistory({
       <header className="alerts-page__header">
         <div>
           <h1 id="alerts-title">Alerts</h1>
-          <p>Proximity alerts from your current demo session.</p>
+          <p>Proximity alerts from this session.</p>
         </div>
 
         {alerts.length > 0 && (
@@ -52,7 +52,7 @@ export default function AlertsHistory({
           <span className="alerts-empty__icon"><Icon name="siren" /></span>
           <div>
             <h2>No alerts yet</h2>
-            <p>Run the map demo to see when a fictional profile enters your alert radius.</p>
+            <p>Start the route on the Map to see when a profile enters your alert radius.</p>
           </div>
         </div>
       ) : (
@@ -68,7 +68,7 @@ export default function AlertsHistory({
               </div>
 
               <p>
-                This demo location was <strong>{alert.distance} m away</strong>{' '}
+                This profile was <strong>{alert.distance} m away</strong>{' '}
                 when it entered your <strong>{alert.radius} m radius</strong>.
               </p>
 

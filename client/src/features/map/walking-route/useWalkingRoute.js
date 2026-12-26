@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { isInSarajevo } from '../data/sarajevoLandmarks.js'
 import { findWalkingRoute } from './valhalla.js'
 
-export function useWalkingRoute(isVisible, radius, profiles = [])  {
+export function useWalkingRoute(isVisible, radius, profiles = [], profilesStatus = 'ready')  {
   const [open, setOpen] = useState(false)
   const [start, setStart] = useState(null)
   const [destination, setDestination] = useState(null)
@@ -10,14 +10,20 @@ export function useWalkingRoute(isVisible, radius, profiles = [])  {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [result, setResult] = useState(null)
-  const [previousScope, setPreviousScope] = useState({ isVisible, radius })
+  const [previousScope, setPreviousScope] = useState({ isVisible, radius, profilesStatus })
   const request = useRef(null)
 
-  if (previousScope.isVisible !== isVisible || previousScope.radius !== radius) {
-    setPreviousScope({ isVisible, radius })
+  if (
+    previousScope.isVisible !== isVisible ||
+    previousScope.radius !== radius ||
+    previousScope.profilesStatus !== profilesStatus
+  ) {
+    setPreviousScope({ isVisible, radius, profilesStatus })
     setLoading(false)
     setResult(null)
-    setMessage('')
+    setMessage(profilesStatus === 'error'
+      ? 'Published profiles could not be loaded. Retry before calculating a route.'
+      : '')
     if (!isVisible) {
       setOpen(false)
       setPicking(null)
@@ -29,7 +35,7 @@ export function useWalkingRoute(isVisible, radius, profiles = [])  {
   useLayoutEffect(() => () => {
     request.current?.abort()
     request.current = null
-  }, [isVisible, radius])
+  }, [isVisible, radius, profilesStatus])
 
   function cancelRoute() {
     request.current?.abort()
@@ -51,6 +57,13 @@ export function useWalkingRoute(isVisible, radius, profiles = [])  {
     setDestination(null)
   }
 
+  function swapPoints() {
+    if (!start || !destination) return
+    cancelRoute()
+    setStart(destination)
+    setDestination(start)
+  }
+
   function selectPoint(point, place) {
     if (place && !isInSarajevo(place.coordinates)) {
       setMessage('Choose a point within Sarajevo.')
@@ -63,7 +76,7 @@ export function useWalkingRoute(isVisible, radius, profiles = [])  {
   }
 
   async function findRoute() {
-    if (request.current || !start || !destination) return
+    if (request.current || !start || !destination || profilesStatus !== 'ready') return
 
     const controller = new AbortController()
     request.current = controller
@@ -99,6 +112,6 @@ export function useWalkingRoute(isVisible, radius, profiles = [])  {
 
   return {
     open, setOpen, close, start, destination, selectPoint, picking, setPicking,
-    resetPoints, loading, findRoute, message, result,
+    resetPoints, swapPoints, loading, findRoute, message, result, profilesStatus,
   }
 }

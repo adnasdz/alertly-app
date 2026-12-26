@@ -62,7 +62,7 @@ export default function SettingsPage({
           <div className="settings-card__header">
             <h3 id="alert-preferences-title">Alert Preferences</h3>
             <p id="proximity-alerts-hint">
-              Show an alert when your demo location enters the selected radius. The map keeps its visual proximity feedback when alerts are off.
+              Show an alert when your location enters the selected radius. Visual proximity feedback remains on the map when alerts are off.
             </p>
           </div>
 
@@ -109,7 +109,7 @@ export default function SettingsPage({
         </section>
       </div>
       <button className="settings-prototype" type="button" aria-haspopup="dialog" onClick={onOpenPrototype}>
-        About this prototype
+        View safety notice
       </button>
     </section>
   )

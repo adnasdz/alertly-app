@@ -24,13 +24,15 @@ function RouteResult({ result, onFinish }) {
       <h3 id="walking-result-title" ref={heading} tabIndex={-1}>Walking route</h3>
       <p className={styles.metrics}><strong>{distance}</strong> · About <strong>{minutes} min</strong> on foot</p>
       <p>
-        {result.areas.length
-          ? `No route that avoids every simulated area was found among the returned options. This fallback touches ${result.areas.length} simulated ${result.areas.length === 1 ? 'area' : 'areas'}, outlined on the map. Orange dashes show any overlapping route sections.`
-          : `The returned path avoids all 20 simulated areas at the ${result.radius} m radius.`}
+        {result.profileCount === 0
+          ? 'No published profiles were available to check, so there were no profile areas to avoid.'
+          : result.areas.length
+          ? `No route that avoids every profile area was found among the returned options. This fallback touches ${result.areas.length} ${result.areas.length === 1 ? 'area' : 'areas'}, outlined on the map. Orange dashes show any overlapping route sections.`
+          : `The returned path avoids all ${result.profileCount} published profile areas at the ${result.radius} m radius.`}
       </p>
-      {result.startAreas.length > 0 && <p>Your selected start is inside a simulated area.</p>}
-      {result.destinationAreas.length > 0 && <p>Your selected destination is inside a simulated area.</p>}
-      <p className={styles.note}>This route uses simulated avoidance points. It is not a real-world safety assessment.</p>
+      {result.startAreas.length > 0 && <p>Your selected start is inside a profile area.</p>}
+      {result.destinationAreas.length > 0 && <p>Your selected destination is inside a profile area.</p>}
+      <p className={styles.note}>This route checks sample profile locations only. It is not a real-world safety assessment.</p>
       <div><Button className={styles.find} onClick={onFinish}>Finish</Button></div>
     </section>
   )
@@ -95,7 +97,7 @@ function RoutePoint({ point, label, planner }) {
   )
 }
 
-export default function RoutePlanner({ planner, radius, onClose, onFindRoute, onFinish }) {
+export default function RoutePlanner({ planner, radius, onClose, onFindRoute, onFinish, onRetryProfiles }) {
   const heading = useRef(null)
   const { start, destination, picking, result } = planner
 
@@ -109,17 +111,35 @@ export default function RoutePlanner({ planner, radius, onClose, onFindRoute, on
         <h2 id="walking-planner-title" ref={heading} tabIndex={-1}>Find a Route</h2>
         <Button onClick={onClose}>Close</Button>
       </header>
-      <p>Plan a walk in Sarajevo. The demo areas use your {radius} m alert radius.</p>
+      <p>Plan a walk in Sarajevo. Profile areas use your {radius} m alert radius.</p>
+
+      {planner.profilesStatus === 'error' && (
+        <div className={styles.dataError} role="alert">
+          <p>Published profile data failed to load. A route cannot be checked for avoidance until it loads.</p>
+          <Button onClick={onRetryProfiles}>Retry loading profiles</Button>
+        </div>
+      )}
+      {planner.profilesStatus === 'loading' && (
+        <p role="status" className={styles.status}>Loading published profiles before route calculation…</p>
+      )}
 
       <form onSubmit={(event) => {
         event.preventDefault()
-        if (start && destination && !planner.loading) onFindRoute()
+        if (start && destination && !planner.loading && planner.profilesStatus === 'ready') onFindRoute()
       }}>
         <RoutePoint point="start" label="Start" planner={planner} />
         <RoutePoint point="destination" label="Destination" planner={planner} />
 
+        <Button
+          type="button"
+          onClick={planner.swapPoints}
+          disabled={!start || !destination || planner.loading}
+        >
+          Swap start and destination
+        </Button>
+
         <div className={styles.actions}>
-          <Button className={styles.find} type="submit" disabled={!start || !destination || planner.loading}>
+          <Button className={styles.find} type="submit" disabled={!start || !destination || planner.loading || planner.profilesStatus !== 'ready'}>
             {planner.loading ? 'Finding route…' : 'Find Route'}
           </Button>
           {(start || destination) && <Button onClick={planner.resetPoints}>Clear route</Button>}

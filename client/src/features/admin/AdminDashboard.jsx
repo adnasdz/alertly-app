@@ -254,7 +254,7 @@ useEffect(() => {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Could not save demo profile.')
+        throw new Error(data.error || 'Could not save profile.')
       }
 
       if (editingProfile) {
@@ -313,7 +313,7 @@ useEffect(() => {
 
   async function deleteProfile(profile) {
     const confirmed = window.confirm(
-      `Delete fictional demo profile ${profile.profile_code || profile.id}?`,
+      `Delete profile ${profile.profile_code || profile.id}?`,
     )
 
     if (!confirmed) return
@@ -375,7 +375,7 @@ useEffect(() => {
       <nav className="admin-tabs">
         {[
           ['overview', 'Overview'],
-          ['profiles', 'Demo profiles'],
+          ['profiles', 'Profiles'],
           ['users', 'Users'],
           ['activity', 'Activity'],
           ['support', 'Human Support'],
@@ -397,7 +397,7 @@ useEffect(() => {
           <div className="admin-stat-grid">
             {[
               ['Users', statistics.totalUsers],
-              ['Demo profiles', statistics.totalProfiles],
+              ['Profiles', statistics.totalProfiles],
               ['Zones', statistics.totalZones],
               ['Events', statistics.totalEvents],
             ].map(([label, value]) => (
@@ -412,17 +412,17 @@ useEffect(() => {
 
       {activeTab === 'profiles' && (
         <section>
-          <h2>Fictional demo profiles</h2>
-          <p>Manage demonstration records and their publication status.</p>
+          <h2>Profiles</h2>
+          <p>Manage profiles and their publication status.</p>
 
           <button className="admin-add" onClick={openCreateForm}>
-            + Add demo profile
+            + Add profile
           </button>
 
           {showForm && (
             <form ref={formRef} className="admin-form" onSubmit={saveProfile}>
               <h3>
-                {editingProfile ? 'Edit demo profile' : 'Add demo profile'}
+                {editingProfile ? 'Edit profile' : 'Add profile'}
               </h3>
 
               <div className="admin-photo-upload">
@@ -445,7 +445,7 @@ useEffect(() => {
                   <div className="admin-photo-preview">
                     <img
                       src={formData.image_url}
-                      alt="Selected fictional demo profile"
+                      alt="Selected profile photo"
                     />
                   </div>
                 )}
@@ -592,7 +592,7 @@ useEffect(() => {
               </div>
 
               <label className="admin-form-description">
-                Demo scenario description
+                Scenario description
                 <textarea
                   rows="4"
                   value={formData.modusOperandi}
@@ -643,7 +643,7 @@ useEffect(() => {
                     <img
                       className="admin-profile-photo"
                       src={viewingProfile.image_url || viewingProfile.avatar}
-                      alt="Fictional demo profile"
+                      alt="Profile photo"
                     />
                   ) : (
                     <div className="admin-profile-placeholder">
@@ -654,11 +654,11 @@ useEffect(() => {
                     </div>
                   )}
 
-                  <p className="admin-eyebrow">FICTIONAL DEMO PROFILE</p>
+                  <p className="admin-eyebrow">PROFILE</p>
                   <h2>
                     {viewingProfile.first_name} {viewingProfile.last_name}
                   </h2>
-                  <p>{viewingProfile.profile_code || 'Demo profile'}</p>
+                  <p>{viewingProfile.profile_code || 'Profile'}</p>
                   <span className="admin-profile-location">
                     {viewingProfile.location || 'Location not specified'}
                   </span>
@@ -750,17 +750,12 @@ useEffect(() => {
                   </div>
 
                   <div className="admin-profile-description">
-                    <h3>Demo scenario description</h3>
+                    <h3>Scenario description</h3>
                     <p>
                       {viewingProfile.modus_operandi ||
                         viewingProfile.bio ||
                         'No description provided.'}
                     </p>
-                  </div>
-
-                  <div className="admin-notice">
-                    Fictional demonstration data only. This profile does not
-                    represent a real person or a verified threat.
                   </div>
 
                   <div className="admin-form-actions">
@@ -842,7 +837,7 @@ useEffect(() => {
 
                 {profiles.length === 0 && (
                   <tr>
-                    <td colSpan="7">No demo profiles found.</td>
+                    <td colSpan="7">No profiles found.</td>
                   </tr>
                 )}
               </tbody>

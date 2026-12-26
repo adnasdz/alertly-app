@@ -144,7 +144,7 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin }) {
             name="identity_number"
             value={form.identity_number}
             onChange={updateField}
-            placeholder="Enter demo identity card number"
+            placeholder="Enter the provided identity number"
             autoComplete="off"
             required
           />
@@ -214,7 +214,7 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin }) {
         </p>
 
         <p className="auth-note">
-          This project uses fictional demonstration identity records.
+          This project uses sample identity records.
           Do not enter real identity card information.
         </p>
       </section>

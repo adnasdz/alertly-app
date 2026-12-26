@@ -131,8 +131,8 @@ function Questions({ onOpenResources }) {
       <details>
         <summary>Are the profiles on the Alertly map real?<Icon name="chevron" /></summary>
         <p>
-          The profiles are fictional. A demo alert means a profile entered the selected radius
-          along the simulated route. It tells you nothing about the safety of a real location.
+          A proximity alert means a map marker entered the selected radius along the route.
+          It does not assess the safety of a real location.
         </p>
       </details>
       <details>

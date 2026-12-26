@@ -95,6 +95,13 @@ async function requestRoutes(start, destination, signal, polygons = []) {
   return [data.trip, ...(data.alternates ?? []).map(({ trip }) => trip)].map(readTrip)
 }
 
+export async function loadDemoRoute(start, destination, signal) {
+  const routes = await requestRoutes(start, destination, signal)
+  const route = routes.sort((first, second) => first.seconds - second.seconds)[0]
+  if (!route?.coordinates?.length) throw new Error('No walkable demo route was found between IUS and Stup.')
+  return route.coordinates
+}
+
 export async function findWalkingRoute(start, destination, radius, signal, profiles = []) {
   const validProfiles = profiles.filter(
     ({ coordinates }) =>
@@ -124,13 +131,15 @@ export async function findWalkingRoute(start, destination, radius, signal, profi
   const avoiding = constrained.filter(({ areas }) => areas.length === 0)
 
   if (avoiding.length) {
-    return avoiding.sort((a, b) => a.seconds - b.seconds)[0]
+    return { ...avoiding.sort((a, b) => a.seconds - b.seconds)[0], profileCount: validProfiles.length }
   }
 
   const alternatives = (
     await requestRoutes(start, destination, signal)
   ).map(evaluate)
 
-  return [...constrained, ...alternatives]
+  const bestRoute = [...constrained, ...alternatives]
     .sort((a, b) => a.areas.length - b.areas.length || a.seconds - b.seconds)[0] ?? null
+
+  return bestRoute ? { ...bestRoute, profileCount: validProfiles.length } : null
 }

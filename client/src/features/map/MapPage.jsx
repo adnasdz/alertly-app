@@ -1,7 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
-import { DEMO_ROUTE } from './data/demoRoute.js'
-import { focusPoint, mapPadding } from './mapPadding.js'
 import MapView from './MapView.jsx'
 import ProfileDetails from './ProfileDetails.jsx'
 import RoutePlanner, { MapPointPicker } from './walking-route/RoutePlanner.jsx'
@@ -18,10 +16,16 @@ export default function MapPage({
   isDemoFinished,
   onToggleDemo,
   demoButtonLabel,
+  demoRoute,
+  demoRouteStatus,
+  demoRouteMessage,
+  onRetryDemoRoute,
   onResetDemo,
   hasProfileWithinRadius,
   currentProximity,
   alertsEnabled,
+  profilesStatus,
+  onRetryProfiles,
   visibleProfiles,
   profiles,
   selectedProfile,
@@ -29,7 +33,7 @@ export default function MapPage({
   demoPosition,
   demoStep,
 }) {
-  const planner = useWalkingRoute(isVisible, alertRadius, profiles)
+  const planner = useWalkingRoute(isVisible, alertRadius, profiles, profilesStatus)
   const [demoOpen, setDemoOpen] = useState(false)
   const demoTrigger = useRef(null)
   const mapRef = useRef(null)
@@ -46,7 +50,7 @@ export default function MapPage({
             {alertsEnabled ? 'Currently within alert radius' : 'Nearby (visual proximity only; alerts are off)'}
           </strong>
           {currentProximity.map((profile) => (
-            <p key={profile.id}>Demo location {profile.id} is {profile.distance} m away.</p>
+            <p key={profile.id}>Profile {profile.id} is {profile.distance} m away.</p>
           ))}
         </div>
       )}
@@ -64,6 +68,7 @@ export default function MapPage({
   }
 
   function findRoute() {
+    if (planner.profilesStatus !== 'ready') return
     onResetDemo()
     planner.findRoute()
   }
@@ -125,7 +130,29 @@ export default function MapPage({
 
   function showRoute() {
     const map = mapRef.current
-    map.fitBounds(DEMO_ROUTE, { ...mapPadding(map), animate: false })
+    if (!map || demoRoute.length < 2 || demoRouteStatus !== 'ready') return
+    map.stop()
+    map.invalidateSize({ pan: false })
+    requestAnimationFrame(() => {
+      map.invalidateSize({ pan: false })
+      map.fitBounds(demoRoute, {
+        padding: [64, 64],
+        maxZoom: 15,
+        animate: true,
+        duration: 0.4,
+      })
+    })
+  }
+
+  function recenterDemo() {
+    const map = mapRef.current
+    if (!map) return
+    map.stop()
+    map.invalidateSize({ pan: false })
+    requestAnimationFrame(() => {
+      map.invalidateSize({ pan: false })
+      map.panTo(demoPosition, { animate: true, duration: 0.35 })
+    })
   }
 
   const routeButton = (
@@ -158,6 +185,7 @@ export default function MapPage({
           }}
           demoPosition={demoPosition}
           demoStep={demoStep}
+          demoRoute={demoRoute}
           alertRadius={alertRadius}
           hasProfileWithinRadius={hasProfileWithinRadius}
           showDemo={showDemo}
@@ -166,12 +194,12 @@ export default function MapPage({
         />
 
         <div className="map-view-controls" role="group" aria-label="Map controls">
-          <Button title="Show Full Map" aria-label="Show Full Map" icon="route" onClick={showRoute}>
-            {!mobile && 'Show Full Map'}
+          <Button title="Show Demo Route" aria-label="Show Demo Route" icon="route" disabled={demoRouteStatus !== 'ready'} onClick={showRoute}>
+            {!mobile && 'Show Demo Route'}
           </Button>
           <Button
             title="Recenter Map" aria-label="Recenter Map" icon="crosshair"
-            disabled={!showDemo} onClick={() => focusPoint(mapRef.current, demoPosition)}
+            disabled={!showDemo} onClick={recenterDemo}
           >
             {!mobile && 'Recenter Map'}
           </Button>
@@ -199,7 +227,7 @@ export default function MapPage({
                 }
               }}
             >
-              Demo Controls
+              Route Controls
             </Button>
           </div>
         )}
@@ -215,6 +243,7 @@ export default function MapPage({
               onClose={closePlanner}
               onFindRoute={findRoute}
               onFinish={finishRoute}
+              onRetryProfiles={onRetryProfiles}
             />
           )}
           {!mobile && alerts}
@@ -230,16 +259,22 @@ export default function MapPage({
           {showDemo && (
             <span className="demo-legend__label">
               <span className="demo-legend__dot" aria-hidden="true" />
-              Your demo location
+              Your location
+            </span>
+          )}
+          {demoRouteStatus !== 'ready' && (
+            <span className="demo-route-status" role={demoRouteStatus === 'error' ? 'alert' : 'status'}>
+              {demoRouteStatus === 'loading' ? 'Loading walkable IUS to Stup route…' : demoRouteMessage}
+              {demoRouteStatus === 'error' && <Button onClick={onRetryDemoRoute}>Retry</Button>}
             </span>
           )}
           <span className="demo-legend__label">
             <span className="demo-legend__dot demo-legend__dot--profile" aria-hidden="true" />
-            Fictional demo profiles
+            Profiles
           </span>
           {showDemo && (
             <span className="demo-legend__status" data-within-radius={hasProfileWithinRadius} role="status">
-              {hasProfileWithinRadius ? 'Demo profile within radius' : 'No demo profiles within radius'}
+              {hasProfileWithinRadius ? 'Profile within radius' : 'No profiles within radius'}
             </span>
           )}
           {mobile && alerts}
@@ -248,8 +283,8 @@ export default function MapPage({
         <div className="demo-toolbar" id="demo-controls" hidden={mobile && !demoOpen}>
           {mobile && (
             <div className="demo-toolbar__header">
-              <strong>Demo Controls</strong>
-              <Button onClick={closeDemo} aria-label="Close demo controls">Close</Button>
+              <strong>Route Controls</strong>
+              <Button onClick={closeDemo} aria-label="Close route controls">Close</Button>
             </div>
           )}
           <label className="demo-toolbar__radius">
@@ -263,13 +298,13 @@ export default function MapPage({
 
           {mobile && !showDemo && (
             <p role="status">
-              {planner.loading ? 'Calculating a walking route…' : 'Finish or clear your walking route to start the demo.'}
+              {planner.loading ? 'Calculating a walking route…' : 'Finish or clear your walking route to resume playback.'}
             </p>
           )}
           <div className="demo-toolbar__actions">
             {showDemo && (
               <>
-                <Button className="demo-toolbar__start" disabled={isDemoFinished} onClick={onToggleDemo}>
+                <Button className="demo-toolbar__start" disabled={isDemoFinished || demoRouteStatus !== 'ready'} onClick={onToggleDemo}>
                   {demoButtonLabel}
                 </Button>
                 <Button onClick={onResetDemo}>Reset</Button>
