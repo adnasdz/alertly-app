@@ -42,6 +42,7 @@ const THEME_STORAGE_KEY = 'alertly.theme'
 const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
 const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
 const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
+const contactKey = (id) => `${CONTACT_STORAGE_KEY}:${id}`
 const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
 const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
 
@@ -65,7 +66,7 @@ export default function App() {
     return () => mobileLayout.removeEventListener('change', updateLayout)
   }, [])
 
-  const [currentUser, setCurrentUser] = useState(null)
+  const [currentUser, setAuthenticatedUser] = useState(null)
   const [authMode, setAuthMode] = useState('login')
   const [authLoading, setAuthLoading] = useState(true)
   const [authError, setAuthError] = useState('')
@@ -112,13 +113,29 @@ export default function App() {
     }
   })
 
-  const [emergencyContact, setEmergencyContact] = useState(() => {
+  const [emergencyContact, setEmergencyContact] = useState(null)
+
+  useEffect(() => {
     try {
-      return JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY))
+      // The old shared entry has no verifiable owner.
+      localStorage.removeItem(CONTACT_STORAGE_KEY)
     } catch {
-      return null
+      // Storage may be disabled.
     }
-  })
+  }, [])
+
+  function setCurrentUser(user) {
+    let contact = null
+    if (user?.id != null) {
+      try {
+        contact = JSON.parse(localStorage.getItem(contactKey(user.id)))
+      } catch {
+        // Missing or unreadable contacts start empty.
+      }
+    }
+    setEmergencyContact(contact)
+    setAuthenticatedUser(user)
+  }
 
   const loadProfiles = useCallback(async () => {
     setProfilesLoading(true)
@@ -327,13 +344,15 @@ export default function App() {
   )?.profile
 
   function saveEmergencyContact(contact) {
+    if (currentUser?.id == null) return
+    const key = contactKey(currentUser.id)
     setEmergencyContact(contact)
 
     try {
       if (contact) {
-        localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contact))
+        localStorage.setItem(key, JSON.stringify(contact))
       } else {
-        localStorage.removeItem(CONTACT_STORAGE_KEY)
+        localStorage.removeItem(key)
       }
     } catch {
       // The contact still applies for this session.
@@ -533,6 +552,7 @@ export default function App() {
             emergencyContact={emergencyContact}
             onOpenSettings={() => navigate('Settings')}
             onOpenSosLines={openSosLines}
+            onOpenSupport={() => navigate('Silent Support')}
           />
           {mobile && (
             <>
@@ -637,6 +657,7 @@ export default function App() {
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
+          key={currentUser.id}
           contact={emergencyContact}
           onContactChange={saveEmergencyContact}
           alertRadius={alertRadius}

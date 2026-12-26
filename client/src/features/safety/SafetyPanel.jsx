@@ -24,7 +24,7 @@ function SafetyOption({ icon, label, detail, urgent = false, ...props }) {
   )
 }
 
-export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSosLines }) {
+export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSosLines, onOpenSupport }) {
   const [open, setOpen] = useState(false)
   const panelRef = useRef(null)
 
@@ -104,6 +104,15 @@ export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSo
               label="Call SOS Line"
               detail="Open SOS helplines in Resources"
               onClick={() => closeAnd(onOpenSosLines)}
+            />
+          </li>
+
+          <li>
+            <SafetyOption
+              icon="message"
+              label="Text for Support"
+              detail="Silent Support is not connected to emergency services."
+              onClick={() => closeAnd(onOpenSupport)}
             />
           </li>
         </ul>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { focusPoint } from './mapPadding.js'
 import {
+  AttributionControl,
   Circle,
   CircleMarker,
   MapContainer,
@@ -97,8 +98,12 @@ export default function MapView({
       center={INITIAL_CENTER}
       zoom={INITIAL_ZOOM}
       zoomControl={false}
+      attributionControl={false}
       style={{ width: '100%' }}
     >
+      <AttributionControl
+        prefix='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      />
       <SyncMapView isVisible={isVisible} resetViewRequest={resetViewRequest} />
 
 <svg

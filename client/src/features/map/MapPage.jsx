@@ -262,7 +262,7 @@ export default function MapPage({
               Your location
             </span>
           )}
-          {demoRouteStatus !== 'ready' && (
+          {(demoRouteStatus !== 'ready' || (showDemo && demoRouteMessage)) && (
             <span className="demo-route-status" role={demoRouteStatus === 'error' ? 'alert' : 'status'}>
               {demoRouteStatus === 'loading' ? 'Loading walkable IUS to Stup route…' : demoRouteMessage}
               {demoRouteStatus === 'error' && <Button onClick={onRetryDemoRoute}>Retry</Button>}

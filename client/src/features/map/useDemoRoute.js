@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DEMO_DESTINATION, DEMO_START } from './data/demoRoute.js'
 import { distanceInMeters } from './distance.js'
-import { loadDemoRoute } from './walking-route/valhalla.js'
+// Valhalla pedestrian route, IUS to Stup, 3.621 km (OpenStreetMap contributors).
+import savedShape from './data/ius-stup.json'
+import { decodePolyline6, loadDemoRoute } from './walking-route/valhalla.js'
 
 const STEP_MS = 30
 const PLAYBACK_POINTS = 121
@@ -50,21 +52,17 @@ export function useDemoRoute(enabled = true) {
     setIsPlaying(false)
     setDemoStep(0)
 
-    const timeout = window.setTimeout(() => controller.abort(), 20000)
+    const timeout = window.setTimeout(() => controller.abort(), 8000)
     loadDemoRoute(DEMO_START, DEMO_DESTINATION, controller.signal)
+      .catch(() => {
+        if (request.current !== controller) return
+        setRouteMessage('Using saved demo route.')
+        return decodePolyline6(savedShape)
+      })
       .then((route) => {
-        if (controller.signal.aborted) throw new Error('The walkable demo route request timed out.')
+        if (request.current !== controller) return
         setDemoRoute(resampleRoute(route))
         setRouteStatus('ready')
-      })
-      .catch((error) => {
-        if (request.current !== controller) return
-        if (controller.signal.aborted) {
-          setRouteMessage('The walkable demo route request timed out. Check your connection and retry.')
-        } else {
-          setRouteMessage(error.message || 'Could not load the walkable demo route. Check your connection and retry.')
-        }
-        setRouteStatus('error')
       })
       .finally(() => {
         window.clearTimeout(timeout)

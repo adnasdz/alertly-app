@@ -1,4 +1,5 @@
 
+import { distanceInMeters } from '../distance.js'
 import { evaluateRoute, exclusionPolygon, pointsContaining } from './avoidance.js'
 
 const DEMO_ENDPOINT = 'https://valhalla1.openstreetmap.de'
@@ -98,7 +99,13 @@ async function requestRoutes(start, destination, signal, polygons = []) {
 export async function loadDemoRoute(start, destination, signal) {
   const routes = await requestRoutes(start, destination, signal)
   const route = routes.sort((first, second) => first.seconds - second.seconds)[0]
-  if (!route?.coordinates?.length) throw new Error('No walkable demo route was found between IUS and Stup.')
+  const points = route?.coordinates
+  if (!points || points.length < 3 || route.seconds <= 0 || route.kilometers <= 0 ||
+      distanceInMeters(start, points[0]) > 50 ||
+      distanceInMeters(destination, points.at(-1)) > 50 ||
+      points.some((point, i) => i && distanceInMeters(points[i - 1], point) > 500)) {
+    throw new Error('Invalid IUS to Stup walking route.')
+  }
   return route.coordinates
 }
 
