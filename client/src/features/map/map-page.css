@@ -104,6 +104,27 @@
   isolation: isolate;
 }
 
+.map-tile-status {
+  position: absolute;
+  z-index: 1200;
+  top: 50%;
+  left: 50%;
+  width: min(26rem, calc(100% - 2rem));
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 88%);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.map-tile-status--error {
+  border-color: var(--accent);
+}
+
 .map-layout .leaflet-tile-pane {
   filter: brightness(1.1) contrast(1.25) url("#alertly-map-tint");
 }

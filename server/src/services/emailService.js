@@ -1,8 +1,6 @@
 
 const { Resend } = require('resend')
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => {
     const entities = {
@@ -18,9 +16,12 @@ function escapeHtml(value = '') {
 }
 
 async function sendWelcomeEmail(user) {
-  if (!process.env.RESEND_API_KEY) {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
     throw new Error('RESEND_API_KEY is missing from .env')
   }
+
+  const resend = new Resend(apiKey)
 
   const firstName = user.first_name || user.firstName || 'there'
 

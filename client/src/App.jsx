@@ -18,7 +18,6 @@ import {
   prepareAlertSound,
   stopAlertSound,
 } from './features/alerts/alertSound.js'
-import { findProfilesEnteringRadius } from './features/map/proximity.js'
 import SilentSupportPage from './features/silent-support/SilentSupportPage.jsx'
 import { DiscreetPage } from './features/silent-support/discreet/DiscreetPage.jsx'
 import {
@@ -88,7 +87,7 @@ export default function App() {
   })
 
   const [selectedProfileId, setSelectedProfileId] = useState(null)
-  const [proximityAlerts, setProximityAlerts] = useState([])
+  const proximityTracker = useRef(null)
   const [alertHistory, setAlertHistory] = useState([])
   const [sosFocusRequest, setSosFocusRequest] = useState(0)
   const [supportView, setSupportView] = useState('menu')
@@ -233,7 +232,6 @@ export default function App() {
       setCurrentUser(null)
       setProfiles([])
       setSelectedProfileId(null)
-      setProximityAlerts([])
       setAlertHistory([])
       setAuthMode('login')
       setActivePage('About')
@@ -246,35 +244,6 @@ export default function App() {
     }
   }
 
-  const handleDemoStep = useCallback((previousPosition, nextPosition) => {
-    if (!alertsEnabled) return
-
-    const profilesWithCoordinates = profiles.filter(hasValidCoordinates)
-
-    const nextAlerts = findProfilesEnteringRadius(
-      profilesWithCoordinates,
-      previousPosition,
-      nextPosition,
-      alertRadius,
-    )
-
-    if (nextAlerts.length === 0) return
-    if (!discreet) playAlertSound()
-
-    const createdAt = new Date().toISOString()
-
-    setProximityAlerts(nextAlerts)
-    setAlertHistory((previous) => [
-      ...nextAlerts.map((alert, index) => ({
-        ...alert,
-        eventId: previous.length + index + 1,
-        createdAt,
-        radius: alertRadius,
-      })),
-      ...previous,
-    ])
-  }, [alertsEnabled, alertRadius, discreet, profiles])
-
   const {
     demoStep,
     demoPosition,
@@ -282,13 +251,20 @@ export default function App() {
     isPlaying,
     demoButtonLabel,
     toggleDemo,
+    pauseDemo,
     resetRoute,
-  } = useDemoRoute(handleDemoStep)
+  } = useDemoRoute()
+
+  useEffect(() => {
+    if ((activePage !== 'Map' || discreet) && isPlaying) {
+      pauseDemo()
+      stopAlertSound()
+    }
+  }, [activePage, discreet, isPlaying, pauseDemo])
 
   function resetDemo() {
     stopAlertSound()
     resetRoute()
-    setProximityAlerts([])
   }
 
   const profilesWithCoordinates = profiles.filter(hasValidCoordinates)
@@ -296,6 +272,44 @@ export default function App() {
   const hasProfileWithinRadius = profilesWithCoordinates.some(
     (profile) => distanceInMeters(demoPosition, profile.coordinates) <= alertRadius,
   )
+
+  const currentProximity = profilesWithCoordinates
+    .map((profile) => ({
+      id: profile.id,
+      distance: Math.round(distanceInMeters(demoPosition, profile.coordinates)),
+    }))
+    .filter(({ distance }) => distance <= alertRadius)
+
+  useEffect(() => {
+    const nearbyIds = new Set(currentProximity.map(({ id }) => id))
+    const previous = proximityTracker.current
+    const demoActive = isPlaying || demoStep > 0
+    const justStarted = isPlaying && demoStep === 0 && !previous?.isPlaying
+    const justEnabled = alertsEnabled && previous && !previous.alertsEnabled
+
+    if (demoActive && alertsEnabled) {
+      const entered = currentProximity.filter(({ id }) =>
+        justStarted || justEnabled || !previous?.nearbyIds.has(id),
+      )
+
+      if (entered.length > 0) {
+        if (!discreet && activePage === 'Map') playAlertSound()
+
+        const createdAt = new Date().toISOString()
+        setAlertHistory((history) => [
+          ...entered.map((alert, index) => ({
+            ...alert,
+            eventId: history.length + index + 1,
+            createdAt,
+            radius: alertRadius,
+          })),
+          ...history,
+        ])
+      }
+    }
+
+    proximityTracker.current = { nearbyIds, alertsEnabled, isPlaying }
+  }, [activePage, alertRadius, alertsEnabled, currentProximity, demoStep, discreet, isPlaying])
 
   const visibleProfiles = profilesWithCoordinates
     .map((profile) => ({
@@ -329,6 +343,10 @@ export default function App() {
 
   function navigate(page) {
     if (page === 'Map') setHasOpenedMap(true)
+    if (page !== 'Map' && isPlaying) {
+      pauseDemo()
+      stopAlertSound()
+    }
     if (page === 'Silent Support') setSupportView('menu')
     setActivePage(page)
   }
@@ -349,7 +367,6 @@ export default function App() {
   function changeAlertRadius(event) {
     const nextRadius = Number(event.target.value)
     setAlertRadius(nextRadius)
-    setProximityAlerts([])
 
     try {
       localStorage.setItem(RADIUS_STORAGE_KEY, String(nextRadius))
@@ -363,7 +380,6 @@ export default function App() {
 
     if (!enabled) {
       stopAlertSound()
-      setProximityAlerts([])
     }
 
     try {
@@ -572,8 +588,8 @@ export default function App() {
             demoButtonLabel={demoButtonLabel}
             onResetDemo={resetDemo}
             hasProfileWithinRadius={hasProfileWithinRadius}
-            proximityAlerts={proximityAlerts}
-            onDismissAlerts={() => setProximityAlerts([])}
+            currentProximity={currentProximity}
+            alertsEnabled={alertsEnabled}
             visibleProfiles={visibleProfiles}
             profiles={profiles}
             selectedProfile={selectedProfile}

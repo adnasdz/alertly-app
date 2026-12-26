@@ -62,7 +62,7 @@ export default function SettingsPage({
           <div className="settings-card__header">
             <h3 id="alert-preferences-title">Alert Preferences</h3>
             <p id="proximity-alerts-hint">
-              Show an alert when your demo location enters the selected radius.
+              Show an alert when your demo location enters the selected radius. The map keeps its visual proximity feedback when alerts are off.
             </p>
           </div>
 

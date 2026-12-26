@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { focusPoint } from './mapPadding.js'
 import {
   Circle,
@@ -70,8 +70,31 @@ export default function MapView({
   resetViewRequest,
 }) {
   const markerRefs = useRef(new Map())
+  const tileErrorSeen = useRef(false)
   const tileTheme = theme === 'light' ? 'light' : 'dark'
   const radiusColor = hasProfileWithinRadius ? '#A4264C' : '#82AFFF'
+  const hasCartoKey = typeof CARTO_KEY === 'string' && CARTO_KEY.trim().length > 0
+  const [tileStatus, setTileStatus] = useState(hasCartoKey ? 'loading' : 'error')
+
+  useEffect(() => {
+    tileErrorSeen.current = false
+    setTileStatus(hasCartoKey ? 'loading' : 'error')
+  }, [hasCartoKey, tileTheme])
+
+  function handleTileLoad() {
+    if (!tileErrorSeen.current) setTileStatus('loaded')
+  }
+
+  function handleTileError() {
+    tileErrorSeen.current = true
+    setTileStatus('error')
+  }
+
+  const tileLayerEvents = {
+    loading: () => setTileStatus((status) => status === 'error' ? status : 'loading'),
+    load: handleTileLoad,
+    tileerror: handleTileError,
+  }
 
   return (
     <MapContainer
@@ -100,22 +123,35 @@ export default function MapView({
   </defs>
 </svg>
 
-      <TileLayer
-       url={`${CARTO_URL}/${tileTheme}_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
-        subdomains="abcd"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-      />
-
-      <Pane
-        name="place-labels"
-        className="alertly-map-labels"
-        style={{ zIndex: 350, pointerEvents: 'none' }}
-      >
+      {hasCartoKey && <>
         <TileLayer
-          url={`${CARTO_URL}/${tileTheme}_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
+          url={`${CARTO_URL}/${tileTheme}_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
           subdomains="abcd"
+          eventHandlers={tileLayerEvents}
         />
-      </Pane>
+
+        <Pane
+          name="place-labels"
+          className="alertly-map-labels"
+          style={{ zIndex: 350, pointerEvents: 'none' }}
+        >
+          <TileLayer
+            url={`${CARTO_URL}/${tileTheme}_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`}
+            subdomains="abcd"
+            eventHandlers={tileLayerEvents}
+          />
+        </Pane>
+      </>}
+
+      {tileStatus !== 'loaded' && (
+        <div className={`map-tile-status map-tile-status--${tileStatus}`} role={tileStatus === 'error' ? 'alert' : 'status'}>
+          {tileStatus === 'loading'
+            ? 'Loading map tiles…'
+            : hasCartoKey
+              ? 'Map tiles could not load. Check your connection and CARTO API key.'
+              : 'Map tiles need a CARTO API key. Add VITE_CARTO_BASEMAP_KEY to client/.env.local, then restart Vite.'}
+        </div>
+      )}
 
 
       {showDemo && (
