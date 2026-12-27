@@ -4,6 +4,13 @@ import styles from "./MessageList.module.css";
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 const LINK_PATTERN = /(https:\/\/\S+)/g;
 
+const DELIVERY_LABELS = {
+  sending: "Sending…",
+  sent: "Sent",
+  delivered: "Delivered",
+  failed: "Not sent",
+};
+
 function renderText(text) {
   return text.split(LINK_PATTERN).map((part, index) =>
     index % 2 === 1 ? (
@@ -16,7 +23,7 @@ function renderText(text) {
   );
 }
 
-export function MessageList({ messages, typing, operatorName, visible }) {
+export function MessageList({ messages, typing, operatorName, visible, onRetry }) {
   const scrollRef = useRef(null);
 
   const lastMessageId = messages.at(-1)?.id;
@@ -44,7 +51,17 @@ export function MessageList({ messages, typing, operatorName, visible }) {
                 <time dateTime={message.sentAt.toISOString()}>
                   {timeFormatter.format(message.sentAt)}
                 </time>
-                {message.failed && <strong> · Not delivered</strong>}
+                {message.delivery && (
+                  <span className={styles.delivery} data-delivery={message.delivery}>
+                    {" · "}
+                    {DELIVERY_LABELS[message.delivery]}
+                  </span>
+                )}
+                {message.delivery === "failed" && onRetry && (
+                  <button type="button" className={styles.retry} onClick={() => onRetry(message)}>
+                    Try again
+                  </button>
+                )}
               </span>
             </li>
           ),

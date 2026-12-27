@@ -13,6 +13,8 @@ const REPLACEMENTS = {
   u: "you", r: "are", ur: "your", pls: "please", plz: "please", halp: "help", hlp: "help",
   hes: "he is", shes: "she is", theyre: "they are", theres: "there is", thats: "that is",
   skared: "scared", nife: "knife", harrasing: "harassing", harrased: "harassed",
+  bein: "being", folowed: "followed", knif: "knife", knive: "knife", gn: "gun", attcked: "attacked",
+  threatned: "threatened", threatend: "threatened", sucide: "suicide", bleading: "bleeding",
 };
 
 /* Real words that are one letter away from a safety word and must never be "corrected". */
@@ -53,7 +55,10 @@ function correctTypo(word) {
 export function toClauses(text) {
   return text
     .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/['’]/g, "")
+    .replace(/\bhe+l+p+\b/g, "help")
     .replace(/\b(can not|cannot)\b/g, "cant")
     .split(/[.!?;,\n]+|\bbut\b/)
     .map((clause) =>

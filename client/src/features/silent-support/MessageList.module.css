@@ -76,6 +76,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+.delivery[data-delivery="failed"] {
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+
+.retry {
+  min-height: 32px;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .typing {
   display: flex;
   align-items: center;

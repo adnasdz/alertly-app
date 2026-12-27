@@ -1,15 +1,21 @@
-/* Everything the Safety Assistant says. The logic that chooses between these is in replyEngine.js. */
-import { POLICE_NUMBER } from "../../safety/constants.js";
+/* Everything the Safety Chatbot says. The logic that chooses between these is in replyEngine.js. */
+import { AMBULANCE_NUMBER, POLICE_NUMBER } from "../../safety/constants.js";
 
 export const GREETING =
-  "Hi, I’m an automated safety assistant, not a person. Tell me in a few words what is happening.";
+  "Hi, I’m an automated safety chatbot, not a person. I understand short English messages. Tell me in a few words what is happening.";
 
 const ASK_PEOPLE = "Are there other people near you? You can answer yes or no.";
 
 export const LEVEL_OPENINGS = {
-  critical: `⚠️ You may be in immediate danger. Call ${POLICE_NUMBER} now if you can. Get away and toward other people if it is safe to move.`,
-  high: `This sounds serious, and you’re right to act on it. If the danger feels close, call ${POLICE_NUMBER}.`,
-  low: "It’s okay to feel this way, and you did well to say it.",
+  critical: `⚠️ You may be in immediate danger. Call ${POLICE_NUMBER} immediately.`,
+  high: `This sounds serious. Call ${POLICE_NUMBER} immediately.`,
+  low: `It’s okay to feel this way, and you did well to say it. If you are in danger, call ${POLICE_NUMBER} immediately.`,
+};
+
+/* What to do without a phone call. Human Support needs an account, so guests get another way. */
+export const UNABLE_TO_CALL = {
+  member: "If you can’t call right now, open Human Support below and type. It is a student demonstration and can’t send help.",
+  guest: `If you can’t call right now, text your location to someone you trust and ask them to call ${POLICE_NUMBER}. You can also sign in to type with Human Support.`,
 };
 
 /* One entry per category: the first step, then further steps for follow-up messages. */
@@ -38,12 +44,38 @@ export const TOPICS = {
       "Afterwards, if you can, don’t wash or change yet and see a doctor. You can report it whenever you are ready.",
     ],
   },
+  selfHarm: {
+    label: "wanting to hurt yourself",
+    opening: `I’m really glad you told me. You matter, and you don’t have to handle this alone. If you might act on it now or are already hurt, call an ambulance on ${AMBULANCE_NUMBER}.`,
+    steps: [
+      "Please call or go to someone you trust right now and tell them plainly how you feel. Stay with other people.",
+      "Move away from anything you could use to hurt yourself, and let someone stay with you tonight.",
+      "I’m only an automated tool, so please talk to a person. A doctor or the nearest hospital can help today.",
+    ],
+  },
+  medical: {
+    label: "the medical emergency",
+    opening: `⚠️ This may be a medical emergency. Call an ambulance on ${AMBULANCE_NUMBER} now. If someone is threatening you, call ${POLICE_NUMBER}.`,
+    steps: [
+      "Tell the person who answers where you are first. Ask anyone nearby to stay with you.",
+      "If there is heavy bleeding, press firmly on it with a clean cloth and don’t let go.",
+      "If you may have been drugged, stay with someone you trust or with staff, and don’t leave with a stranger.",
+    ],
+  },
   trapped: {
     label: "being trapped",
     steps: [
       "Stay as calm as you can, keep your phone hidden and on silent, and watch for a way out.",
       "Note where you are: sounds, windows, street names. Send those details to someone you trust.",
       "Don’t take a risk to escape while you are being watched. Wait for a safer moment.",
+    ],
+  },
+  childTaken: {
+    label: "your child",
+    steps: [
+      "Say your child’s name and age, what they are wearing, and where and when you last saw them.",
+      "Describe the person or car and the direction they went. Don’t chase them alone.",
+      "Stay where you last saw your child if it is safe, and ask people nearby and staff to help you look.",
     ],
   },
   breakIn: {
@@ -108,7 +140,7 @@ export const TOPICS = {
     steps: [
       `I’m with you. If you are in danger now, call ${POLICE_NUMBER}. Tell me in a few words what is happening.`,
       "First get some distance or lock a door. Then tell me who or what is frightening you.",
-      "Press Human Support to type with a person, or send your location to someone you trust.",
+      "Call one of the SOS lines to reach a trained person, or send your location to someone you trust.",
     ],
   },
   feeling: {
@@ -117,7 +149,7 @@ export const TOPICS = {
       "Stay near other people, keep your phone in reach and tell someone you trust where you are. What is making you feel this way?",
       "Trust that feeling. Choose lit, busy streets, keep headphones out and have your keys ready.",
       "You could ask someone to stay on the phone with you until you arrive, or to meet you on the way.",
-      "If it helps to talk to a person, Human Support is one tap away.",
+      "If it helps to talk to a trained person, the SOS lines are one tap away.",
     ],
   },
 };
@@ -156,7 +188,7 @@ export const INTENT_REPLIES = {
     "Keep your phone charged and next to you. If you hear someone trying to get in, lock yourself in a room and call.",
   ],
   cannotTalk: [
-    "You don’t need to speak. Silence your phone, keep typing here or in Human Support, and text your location to someone you trust so they can call for you.",
+    "You don’t need to speak. Silence your phone, lower the brightness and move toward other people if it is safe.",
     `Agree with a trusted person that a short word means “call ${POLICE_NUMBER} for me”, and send it with your location.`,
   ],
   battery: [
@@ -190,7 +222,7 @@ export const INTENT_REPLIES = {
     "Press your feet into the ground and name three things you can see. You only need to do the next small step.",
   ],
   whoAreYou: [
-    "I’m an automated assistant that follows simple rules, so I can miss things. For a person, use Human Support.",
+    "I’m an automated assistant that follows simple rules, so I can miss things. To reach a person, call one of the SOS lines.",
   ],
   better: ["I’m glad. Keep someone informed until you are somewhere you feel fully safe."],
   thanks: ["You’re welcome. I’m here if anything changes."],
@@ -200,9 +232,9 @@ export const INTENT_REPLIES = {
 export const NEGATED_REPLY = `Okay, I’m glad that isn’t happening. If something else is worrying you, tell me, and call ${POLICE_NUMBER} in an emergency.`;
 
 export const UNCLEAR_REPLIES = [
-  "I didn’t quite catch that. Is someone near you, following you, threatening you, or do you just feel uneasy?",
+  `I didn’t quite catch that. Is someone near you, following you, or threatening you? If you are in danger, call ${POLICE_NUMBER} now.`,
   `You can say it simply, for example “a man is waiting outside”. In danger, call ${POLICE_NUMBER}.`,
-  "I may not be able to understand this. A person can help in Human Support.",
+  `I may not be able to understand this. In danger, call ${POLICE_NUMBER}. For someone to talk to, use the SOS lines below.`,
 ];
 
 export const AGAIN_WITHOUT_TOPIC = [

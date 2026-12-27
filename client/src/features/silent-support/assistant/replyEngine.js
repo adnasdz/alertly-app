@@ -8,6 +8,7 @@ import {
   LEVEL_OPENINGS,
   NEGATED_REPLY,
   TOPICS,
+  UNABLE_TO_CALL,
   UNCLEAR_REPLIES,
   checkIn,
 } from "./responses.js";
@@ -30,6 +31,7 @@ const SELF_CONTAINED = new Set(["closer", "online"]);
 
 /** What the assistant remembers during one conversation. */
 export const INITIAL_CONTEXT = {
+  humanSupport: true,
   level: "none",
   topic: null,
   seen: [],
@@ -93,7 +95,14 @@ export function getReply(text, previous) {
   context.seen = [...new Set([...context.seen, ...categories])];
   if (topic) context.topic = topic;
 
-  if (rose) parts.push(LEVEL_OPENINGS[level]);
+  const unableToCall = UNABLE_TO_CALL[context.humanSupport ? "member" : "guest"];
+  const ownOpening = TOPICS[topic]?.opening;
+  const policeFirst = !ownOpening && rank(level) >= rank("high");
+
+  if (policeFirst || (rose && !ownOpening)) parts.push(`${LEVEL_OPENINGS[level]} ${unableToCall}`);
+  else if (rose || (newTopic && TOPICS[newTopic].opening)) parts.push(ownOpening);
+  else if (intent === "cannotTalk") parts.push(unableToCall);
+
   if (intent && INTENT_REPLIES[intent]) parts.push(pick(context, intent, INTENT_REPLIES[intent]));
   if (topic && (newTopic || rose || parts.length === 0)) {
     if (!SELF_CONTAINED.has(intent)) parts.push(nextStep(context, topic));

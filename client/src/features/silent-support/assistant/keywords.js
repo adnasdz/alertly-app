@@ -1,5 +1,5 @@
 /*
-  Phrase categories for the Safety Assistant. Patterns run against normalised text:
+  Phrase categories for the Safety Chatbot. Patterns run against normalised text:
   lowercase, no punctuation or apostrophes ("can't" is "cant").
 */
 export const LEVELS = ["none", "low", "high", "critical"];
@@ -9,7 +9,12 @@ const WHO =
 const IS = "(?: is| are| was| keeps| keep| has been| just| started)?";
 const PARTNER = "(?:ex|boyfriend|girlfriend|husband|wife|partner|dad|father|stepdad|mom|mother|brother)";
 const WEAPON = "(?:knife|gun|weapon|pistol|blade|machete|firearm)";
+const VICTIM =
+  "(?:me|us|my (?:friend|sister|brother|mom|mum|mother|dad|father|son|daughter|child|children|kid|kids|baby|girlfriend|boyfriend|wife|husband))";
 const INTENT = "(?:going to|gonna|trying to|tries to|wants to|about to|will)";
+const CHILD = "(?:child|children|kid|kids|baby|son|daughter)";
+const BODY = "(?:arm|arms|hand|hands|wrist|hair|neck|throat|leg|shoulder|jacket|coat|bag)";
+const NOT_ROUTINE = "(?! to (?:school|the|work|practice|a|his|her|their|see)| home| out| for)";
 const PLACE = "(?:house|home|flat|apartment|room|door|window|building)";
 
 function phrases(...sources) {
@@ -32,22 +37,46 @@ export const CATEGORIES = [
     id: "violence",
     level: "critical",
     patterns: phrases(
-      "(?:attacking|attacks|attacked|assaulting|assaulted|stabbing|stabbed|strangling|strangled|choking|shooting at) (?:me|us)",
-      "(?:being|getting) (?:attacked|assaulted|beaten|choked|strangled|stabbed|hit)",
-      `${WHO}${IS} (?:hitting|hits|hit|beating|beats|punching|punched|kicking|kicked|hurting|hurts|hurt|forcing|forces|forced|dragging|dragged|grabbing|grabbed) (?:me|us)`,
-      `${INTENT} (?:kill|hurt|stab|shoot|attack|beat|hit) (?:me|us)`,
-      "(?:hitting|beating|punching|kicking|forcing|dragging) me",
+      `(?:attacking|attacks|attacked|assaulting|assaulted|stabbing|stabbed|strangling|strangled|choking|shooting at) ${VICTIM}`,
+      "(?:was|were|been|being|getting|got|just) (?:attacked|assaulted|beaten|choked|strangled|stabbed|hit)",
+      `${WHO}${IS} (?:hitting|hits|hit|beating|beats|punching|punched|kicking|kicked|hurting|hurts|hurt|forcing|forces|forced|dragging|dragged|grabbing|grabbed) ${VICTIM}`,
+      `${INTENT} (?:kill|hurt|stab|shoot|attack|beat|hit) ${VICTIM}`,
+      `${WHO}${IS} (?:pushing|pushes|pushed|shoving|shoves|shoved|slapping|slaps|slapped|choked|chokes) ${VICTIM}`,
+      `${WHO}${IS} (?:grabbing|grabs|grabbed|pulling|pulls|pulled|twisting|twists|twisted) (?:me by )?(?:my|the) ${BODY}`,
+      `${WHO}${IS} grabs ${VICTIM}`,
+      "(?:hitting|beating|punching|kicking|forcing|dragging|slapping|pushing) me|^attacked$",
     ),
   },
   {
     id: "sexualAssault",
     level: "critical",
     patterns: phrases(
-      "(?:rape|raped|raping|rapes) (?:me|us)",
-      "(?:being|been|getting) (?:raped|sexually assaulted)",
+      `(?:rape|raped|raping|rapes) ${VICTIM}`,
+      "(?:was|were|being|been|getting|got) (?:raped|sexually assaulted)",
       "(?:trying|going|wants) to rape",
       "(?:sexually assaulting|sexually assaulted) me",
       "forcing (?:himself|herself|themselves) on me",
+    ),
+  },
+  {
+    id: "selfHarm",
+    level: "critical",
+    patterns: phrases(
+      "(?:kill|killing|hurt|hurting|harm|harming|cut|cutting) myself",
+      "feel(?:ing)? like (?:dying|killing myself|ending it)",
+      "(?:want|wanna|going|gonna|ready) (?:to )?die|end my life|suicide|suicidal",
+      "(?:dont|do not) want to (?:live|be alive)",
+    ),
+  },
+  {
+    id: "medical",
+    level: "critical",
+    patterns: phrases(
+      "(?:i am|im|he is|she is|they are) (?:bleeding|unconscious|overdosing)|bleeding (?:badly|a lot|heavily)",
+      "(?:drugged|poisoned) (?:me|us)|(?:was|were|been|being|got) (?:drugged|poisoned)|spiked my drink|overdosed?",
+      `(?:put|puts|slipped|dropped) (?:something|drugs|a drug|a pill|pills|powder) (?:in|into|inside) (?:my|our) (?:drink|glass|cup|water|coffee|food|beer|wine)`,
+      "(?:i am|im) dying(?! (?:to|of laughter|laughing|from laughter|inside))",
+      "(?:need|call) an ambulance|not breathing|passed out",
     ),
   },
   {
@@ -63,11 +92,21 @@ export const CATEGORIES = [
     ),
   },
   {
+    id: "childTaken",
+    level: "critical",
+    patterns: phrases(
+      `(?:kidnapped|kidnapping|abducted|abducting|stole) (?:my|our) ${CHILD}`,
+      `(?:someone|somebody|stranger|man|guy|woman|person|he|she|they)(?: has| have| just)? (?:took|taken|taking) (?:my|our) ${CHILD}\\b${NOT_ROUTINE}`,
+      `(?:my|our) ${CHILD} (?:is|are|was|were|has been|have been|got) (?:kidnapped|abducted|taken|missing)`,
+    ),
+  },
+  {
     id: "breakIn",
     level: "critical",
     patterns: phrases(
       `(?:breaking|braking) (?:into|in to) (?:my|the|our) ${PLACE}`,
       `${WHO}(?: is| are)? (?:breaking in|broke in|broke into)`,
+      "(?:trying|tries|tried) to (?:break in|get into (?:my|the|our) (?:house|home|flat|apartment|room))",
       `(?:breaking|kicking|forcing) (?:down |open )?(?:my|the|our) (?:door|window)`,
       `${WHO} (?:is|are) (?:in|inside) my (?:house|home|flat|apartment)`,
     ),
@@ -88,13 +127,16 @@ export const CATEGORIES = [
       "follow(?:ing|s|ed)? (?:me|us)(?! on (?:instagram|twitter|tiktok|facebook|social))",
       "(?:being|am|im|getting) (?:followed|stalked|chased)",
       "(?:stalking|stalks|stalked|chasing|chases|chased) (?:me|us)",
-      "(?:have|got) a stalker|my stalker",
+      "(?:have|got) a stalker|my stalker|stalker (?:is )?(?:here|outside|behind)",
+      `${WHO}(?: is| are)? (?:right |still |walking )?behind (?:me|us)`,
     ),
   },
   {
     id: "suspicious",
     level: "high",
     patterns: phrases(
+      "staring at (?:me|us)",
+      `${WHO}(?: is| are)? (?:right )?outside`,
       "watching (?:me|us|my (?:house|home|flat|apartment|window))",
       `(?:waiting|standing|parked|lurking|hiding) (?:outside|near|by|behind) (?:of )?(?:my|the|our) ${PLACE}`,
       `${WHO}(?: is| are)? (?:waiting|standing|lurking|hiding) (?:for me|outside)`,
@@ -134,7 +176,7 @@ export const CATEGORIES = [
   {
     id: "distress",
     level: "high",
-    patterns: phrases("^(?:please )?help(?: me)?(?: please)?|i need help now|im terrified|i am terrified"),
+    patterns: phrases("^(?:please )?help(?: me)?(?: please)?|i need help|(?:can|could) (?:you|someone|anyone) help(?: me)?|help me(?! (?:understand|find|with|choose|learn))|im terrified|i am terrified"),
   },
   {
     id: "feeling",

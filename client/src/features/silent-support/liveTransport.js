@@ -1,19 +1,15 @@
-
 /*
   Human Support connection to the existing Alertly Express backend.
   All requests use the current login session.
 */
 
-export const LIVE_SUPPORT_URL = "";
-
-export const isLiveSupportConfigured = true;
-
 const LOCATION_REQUEST_TEXT = "The operator asked the user to share their location.";
 const POLL_INTERVAL = 2000;
 const MAX_FAILURES = 3;
+const LOST_ACCESS = [401, 403, 404];
 
 async function request(path, { body, ...options } = {}) {
-  const response = await fetch(`${LIVE_SUPPORT_URL}${path}`, {
+  const response = await fetch(path, {
     ...options,
     credentials: "include",
     headers: body
@@ -32,8 +28,18 @@ async function request(path, { body, ...options } = {}) {
   return response.json();
 }
 
+/** Returns { operatorsAvailable, retentionDays }, or null when the service can't be reached. */
 export async function getOperatorAvailability() {
-  return undefined;
+  try {
+    return await request("/api/support/availability");
+  } catch {
+    return null;
+  }
+}
+
+/** The user's open conversation, or null. Throws when the service can't be reached. */
+export async function getActiveConversation() {
+  return (await request("/api/conversations/active")).conversation;
 }
 
 export function createLiveTransport(onEvent) {
@@ -54,6 +60,22 @@ export function createLiveTransport(onEvent) {
     }).catch(() => {});
   }
 
+  function readStatus(conversation) {
+    onEvent({ type: "delivered", upTo: conversation.deliveredUpTo });
+
+    if (typeof conversation.operatorsAvailable === "boolean") {
+      onEvent({ type: "availability", operatorsAvailable: conversation.operatorsAvailable });
+    }
+
+    if (conversation.status === "connected") {
+      onEvent({
+        type: "status",
+        status: "connected",
+        operator: conversation.operator,
+      });
+    }
+  }
+
   async function poll() {
     try {
       const conversation = await request(
@@ -63,14 +85,7 @@ export function createLiveTransport(onEvent) {
       if (stopped) return;
 
       failures = 0;
-
-      if (conversation.status === "connected") {
-        onEvent({
-          type: "status",
-          status: "connected",
-          operator: conversation.operator,
-        });
-      }
+      readStatus(conversation);
 
       for (const message of conversation.messages) {
         lastSeenId = Math.max(lastSeenId, message.id);
@@ -92,7 +107,7 @@ export function createLiveTransport(onEvent) {
     } catch (error) {
       failures += 1;
 
-      if (!stopped && (error.status === 404 || error.status === 403 || failures >= MAX_FAILURES)) {
+      if (!stopped && (LOST_ACCESS.includes(error.status) || failures >= MAX_FAILURES)) {
         onEvent({ type: "status", status: "error" });
         return;
       }
@@ -104,15 +119,12 @@ export function createLiveTransport(onEvent) {
   }
 
   return {
-    async connect() {
-      try {
-        const conversation = await request(
-          "/api/conversations",
-          { method: "POST" }
-        );
+    /** Opens a new conversation, or continues the one that is passed in. */
+    async connect(existing) {
+      let conversation = existing;
 
-        conversationId = conversation.id;
-        lastSeenId = 0;
+      try {
+        conversation ??= await request("/api/conversations", { method: "POST" });
       } catch {
         if (!stopped) {
           onEvent({ type: "status", status: "error" });
@@ -120,26 +132,32 @@ export function createLiveTransport(onEvent) {
         return;
       }
 
+      conversationId = conversation.id;
+      lastSeenId = conversation.messages.at(-1)?.id ?? 0;
+
       if (ended) {
         endOnServer();
       }
 
       if (stopped) return;
 
-      onEvent({ type: "status", status: "waiting" });
+      onEvent({ type: "history", messages: conversation.messages });
+      if (conversation.status === "waiting") onEvent({ type: "status", status: "waiting" });
+      readStatus(conversation);
       poll();
     },
 
-    async send(text) {
+    /** Resolves to the stored message id, or null when the message was not stored. */
+    async send(text, clientId) {
       try {
-        await request(`${conversationPath()}/messages`, {
+        const message = await request(`${conversationPath()}/messages`, {
           method: "POST",
-          body: { text },
+          body: { text, clientId },
         });
 
-        return true;
+        return message.id;
       } catch {
-        return false;
+        return null;
       }
     },
 

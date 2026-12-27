@@ -24,7 +24,15 @@ function SafetyOption({ icon, label, detail, urgent = false, ...props }) {
   )
 }
 
-export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSosLines, onOpenSupport, triggerRef }) {
+export default function SafetyPanel({
+  emergencyContact,
+  onOpenSettings,
+  onOpenSosLines,
+  onOpenSupport,
+  supportLabel = 'Open Silent Support',
+  supportDetail = 'Can’t speak? Type instead. Demo only, not an emergency service.',
+  triggerRef,
+}) {
   const [open, setOpen] = useState(false)
   const panelRef = useRef(null)
 
@@ -75,7 +83,7 @@ export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSo
         <h2>Get help now</h2>
 
         <ul className="safety-options">
-          <li>
+          {(emergencyContact || onOpenSettings) && <li>
             {emergencyContact ? (
               <SafetyOption
                 icon="user"
@@ -92,7 +100,7 @@ export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSo
                 onClick={() => closeAnd(onOpenSettings)}
               />
             )}
-          </li>
+          </li>}
 
           <li>
             <SafetyOption
@@ -117,8 +125,8 @@ export default function SafetyPanel({ emergencyContact, onOpenSettings, onOpenSo
           <li>
             <SafetyOption
               icon="message"
-              label="Text for Support"
-              detail="Silent Support is not connected to emergency services."
+              label={supportLabel}
+              detail={supportDetail}
               onClick={() => closeAnd(onOpenSupport)}
             />
           </li>

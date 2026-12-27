@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { Button } from "../../../components/ui/Button";
+import { POLICE_NUMBER } from "../../safety/constants.js";
 import { ChatPanel } from "../ChatPanel";
 import { ConversationStart } from "../ConversationStart";
-import { getOperatorAvailability, isLiveSupportConfigured } from "../liveTransport.js";
+import { getOperatorAvailability } from "../liveTransport.js";
 import { MessageComposer } from "../MessageComposer";
 import { MessageList } from "../MessageList";
 import { SupportStatus } from "../SupportStatus";
 import { isActiveStatus } from "../useSupportChat.js";
+import { LocationNotice } from "./LocationNotice";
 import styles from "./HumanSupport.module.css";
+
+const DEFAULT_RETENTION_DAYS = 30;
 
 const QUICK_REPLIES = [
   "I can’t talk right now",
@@ -16,21 +20,16 @@ const QUICK_REPLIES = [
   "I’m safe for now",
 ];
 
-function formatLocation({ latitude, longitude, accuracy }) {
-  const lat = latitude.toFixed(5);
-  const lng = longitude.toFixed(5);
-  return `My location: ${lat}, ${lng} (accuracy about ${Math.round(accuracy)} m) https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
-}
-
 export function HumanSupport({ chat, visible, onHide }) {
+  /* undefined while checking, null when the service can't be reached */
   const [availability, setAvailability] = useState();
-  const [locationError, setLocationError] = useState("");
+  const [sharingLocation, setSharingLocation] = useState(false);
   const active = isActiveStatus(chat.status);
   const idle = chat.status === "idle";
   const canWrite = chat.status === "waiting" || chat.status === "connected";
 
   useEffect(() => {
-    if (!visible || !idle || !isLiveSupportConfigured) return undefined;
+    if (!visible || !idle) return undefined;
 
     let cancelled = false;
     async function check() {
@@ -46,22 +45,9 @@ export function HumanSupport({ chat, visible, onHide }) {
     };
   }, [visible, idle]);
 
-  function shareLocation() {
-    setLocationError("");
-
-    if (!navigator.geolocation) {
-      setLocationError("Your device cannot share its location.");
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        chat.send(formatLocation(coords));
-        chat.dismissLocationRequest();
-      },
-      () => setLocationError("Location could not be read. Check your browser's location permission."),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+  function closeLocationNotice() {
+    setSharingLocation(false);
+    chat.dismissLocationRequest();
   }
 
   let actions = null;
@@ -71,6 +57,8 @@ export function HumanSupport({ chat, visible, onHide }) {
         End chat
       </Button>
     );
+  } else if (chat.status === "error") {
+    actions = <Button variant="primary" onClick={chat.reconnect}>Reconnect</Button>;
   } else if (!idle) {
     actions = <Button onClick={chat.reset}>New conversation</Button>;
   }
@@ -80,25 +68,19 @@ export function HumanSupport({ chat, visible, onHide }) {
       expanded={!idle}
       onHide={onHide}
       actions={actions}
-      status={
-        <SupportStatus
-          mode={chat.mode}
-          status={chat.status}
-          operator={chat.operator}
-          liveConfigured={isLiveSupportConfigured}
-        />
-      }
+      status={<SupportStatus status={chat.status} operator={chat.operator} />}
     >
-      {chat.mode === "demo" && (
+      {!idle && (
         <p className={styles.banner}>
-          Sample chat only. No person reads these messages, and nothing is sent.
+          {chat.mode === "demo"
+            ? "Sample chat only. No person reads these messages, and nothing is sent."
+            : `Demonstration with a project team member, not a professional. In danger, call ${POLICE_NUMBER}.`}
         </p>
       )}
 
       {idle ? (
         <ConversationStart
-          liveConfigured={isLiveSupportConfigured}
-          availability={availability}
+          availability={availability && availability.operatorsAvailable}
           onStartLive={() => chat.start("live")}
           onStartDemo={() => chat.start("demo")}
         />
@@ -106,32 +88,34 @@ export function HumanSupport({ chat, visible, onHide }) {
         <>
           {chat.status === "waiting" && chat.operatorsAvailable === false && (
             <p className={styles.banner} role="status">
-              No operator is available right now. Please wait, and call the police if you are in
-              danger.
+              No team member is online right now, so a reply may not come. You can wait, end the
+              chat, or use the Safety Chatbot.
             </p>
           )}
-          {chat.locationRequested && (
-            <div className={styles.locationRequest} role="alert">
-              <span>The operator asked for your location.</span>
-              <Button variant="primary" onClick={shareLocation}>Share my location</Button>
-              <Button onClick={chat.dismissLocationRequest}>Not now</Button>
-            </div>
-          )}
-          {locationError && (
-            <p className={styles.banner} role="alert">{locationError}</p>
+          {canWrite && (chat.locationRequested || sharingLocation) && (
+            <LocationNotice
+              requested={chat.locationRequested}
+              retentionDays={availability?.retentionDays ?? DEFAULT_RETENTION_DAYS}
+              onShare={(text) => {
+                chat.send(text);
+                closeLocationNotice();
+              }}
+              onClose={closeLocationNotice}
+            />
           )}
           <MessageList
             messages={chat.messages}
             typing={chat.typing}
             operatorName={chat.operator?.name ?? "Operator"}
             visible={visible}
+            onRetry={active ? chat.retry : undefined}
           />
           {active && (
             <MessageComposer
               quickReplies={QUICK_REPLIES}
               disabled={!canWrite}
               onSend={chat.send}
-              onShareLocation={shareLocation}
+              onShareLocation={() => setSharingLocation(true)}
             />
           )}
         </>

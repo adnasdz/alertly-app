@@ -39,7 +39,7 @@ export function MessageComposer({
         ))}
         {onShareLocation && (
           <button type="button" className={styles.chip} disabled={disabled} onClick={onShareLocation}>
-            Share my location
+            Share a location
           </button>
         )}
       </div>
@@ -52,6 +52,7 @@ export function MessageComposer({
           id={inputId}
           className={styles.input}
           rows={1}
+          maxLength={2000}
           placeholder={disabled ? "Waiting for the conversation to start…" : placeholder}
           value={text}
           disabled={disabled}

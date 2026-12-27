@@ -1,6 +1,6 @@
 import styles from "./SupportStatus.module.css";
 
-function describe(status, operator, liveConfigured) {
+function describe(status, operator) {
   switch (status) {
     case "connecting":
       return { tone: "pending", text: "Connecting…" };
@@ -13,15 +13,13 @@ function describe(status, operator, liveConfigured) {
     case "error":
       return { tone: "offline", text: "Connection lost" };
     default:
-      return liveConfigured
-        ? { tone: "offline", text: "Not connected" }
-        : { tone: "offline", text: "Live operators not connected" };
+      return { tone: "offline", text: "Not connected" };
   }
 }
 
 /** Honest connection state: only shows "connected" when the service says an operator joined. */
-export function SupportStatus({ mode, status, operator, liveConfigured }) {
-  const { tone, text } = describe(status, operator, liveConfigured);
+export function SupportStatus({ status, operator }) {
+  const { tone, text } = describe(status, operator);
 
   return (
     <p className={styles.status} role="status">

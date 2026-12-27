@@ -1,31 +1,33 @@
 import { Button } from "../../../components/ui/Button";
 import { ButtonRow } from "../../../components/ui/ButtonRow";
-import { POLICE_NUMBER } from "../../safety/constants.js";
+import { AMBULANCE_NUMBER, POLICE_NUMBER } from "../../safety/constants.js";
 import styles from "./SafetyActions.module.css";
 
-/** Actions for the most serious level reached in the chat. Nothing happens until a button is pressed. */
-export function SafetyActions({ level, onHumanSupport }) {
-  if (level === "none") return null;
-
+/**
+ * Real contacts, always visible, so help never depends on the assistant understanding a message.
+ * The most serious level reached in the chat only changes the emphasis.
+ */
+export function SafetyActions({ level, onHumanSupport, onOpenSosLines }) {
   const urgent = level === "high" || level === "critical";
 
   return (
     <div className={styles.actions} data-level={level}>
       {level === "critical" && (
         <p className={styles.warning} role="alert">
-          Emergency: call {POLICE_NUMBER} now. Alertly has not contacted anyone.
+          Emergency: call police {POLICE_NUMBER} or ambulance {AMBULANCE_NUMBER} now. Alertly has not contacted anyone.
         </p>
       )}
 
       <ButtonRow>
-        {urgent && (
-          <Button variant="primary" href={`tel:${POLICE_NUMBER}`}>
-            Call police {POLICE_NUMBER}
+        <Button variant={urgent ? "primary" : "secondary"} href={`tel:${POLICE_NUMBER}`}>
+          Call police {POLICE_NUMBER}
+        </Button>
+        <Button onClick={onOpenSosLines}>SOS lines</Button>
+        {onHumanSupport && (
+          <Button onClick={onHumanSupport}>
+            Human Support (Silent Support)
           </Button>
         )}
-        <Button onClick={onHumanSupport}>
-          Human Support
-        </Button>
       </ButtonRow>
     </div>
   );
