@@ -38,7 +38,7 @@ const getMessagesQuery = db.prepare(`
     client_id AS clientId,
     sent_at AS sentAt
   FROM support_messages
-  WHERE conversation_id = ?
+  WHERE conversation_id = ? AND id > ?
   ORDER BY id ASC
 `);
 
@@ -115,7 +115,8 @@ function getActiveConversation(userId) {
   return row ? getConversation(row.id) : null;
 }
 
-function getConversation(id) {
+// Polling passes the last message it has, so only newer ones are read
+function getConversation(id, after = 0) {
   const conversation = getConversationQuery.get(id);
 
   if (!conversation) return null;
@@ -125,7 +126,7 @@ function getConversation(id) {
     operator: conversation.operatorName
       ? { name: conversation.operatorName }
       : null,
-    messages: getMessagesQuery.all(id),
+    messages: getMessagesQuery.all(id, after),
   };
 }
 

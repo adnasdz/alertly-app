@@ -5,7 +5,7 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Convert database profile into Adna's frontend format
+// Convert a database row into the format the website uses
 function formatProfile(profile) {
   return {
     id: profile.profile_code,
@@ -21,7 +21,7 @@ function formatProfile(profile) {
     location: profile.location,
     modusOperandi: profile.modus_operandi,
     lastRecordedIncidentDate: profile.last_recorded_incident_date,
-    avatar: profile.avatar || profile.image_url
+    avatar: profile.avatar
   };
 }
 

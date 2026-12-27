@@ -1,84 +1,54 @@
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const db = require('./connection');
 
-// Folder containing seed data
-const seedDataDir = path.join(__dirname, 'seed-data');
-
-// Read JSON files. Demo profiles are created by the migrations.
-const zones = JSON.parse(
-  fs.readFileSync(path.join(seedDataDir, 'zones.json'), 'utf8')
-);
-
-const identities = JSON.parse(
-  fs.readFileSync(path.join(seedDataDir, 'identity-records.json'), 'utf8')
-);
-
-// Hash identity number exactly as in auth.js
-function hashIdentityNumber(identityNumber) {
-  return crypto
-    .createHash('sha256')
-    .update(identityNumber.trim().toUpperCase())
-    .digest('hex');
+// Demo profiles are created by the migrations
+function readSeedData(file) {
+  return JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data', file), 'utf8'));
 }
 
-// Insert zones only if the table is empty
-const insertZones = db.prepare(`
-  INSERT INTO demo_zones
-  (name, description, polygon, risk_level)
-  VALUES (?, ?, ?, ?)
-`);
+const zones = readSeedData('zones.json');
+const identities = readSeedData('identity-records.json');
 
-// Insert identities only if they do not already exist
-const insertIdentity = db.prepare(`
-  INSERT OR IGNORE INTO demo_identity_records
-  (first_name, last_name, identity_number_hash)
-  VALUES (?, ?, ?)
-`);
+// The file holds only hashes. The numbers themselves are shared privately in the team.
+const seedIdentities = db.transaction(() => {
+  const insertIdentity = db.prepare(`
+    INSERT OR IGNORE INTO demo_identity_records (first_name, last_name, identity_number_hash)
+    VALUES (@first_name, @last_name, @identity_number_hash)
+  `);
 
-const seedDatabase = db.transaction(() => {
-  const zoneCount = db.prepare(
-    'SELECT COUNT(*) AS count FROM demo_zones'
-  ).get().count;
+  const added = identities.filter((identity) => insertIdentity.run(identity).changes > 0);
+  console.log(`${added.length} demo identities inserted.`);
+});
 
-  if (zoneCount === 0) {
-    for (const zone of zones) {
-      insertZones.run(
-        zone.name,
-        zone.description ?? null,
-        JSON.stringify(zone.polygon),
-        zone.risk_level ?? 'low'
-      );
-    }
+const seedZones = db.transaction(() => {
+  const { count } = db.prepare('SELECT COUNT(*) AS count FROM demo_zones').get();
 
-    console.log(`${zones.length} zones inserted.`);
-  } else {
+  if (count > 0) {
     console.log('Zones already exist. Skipping.');
+    return;
   }
 
-  let identitiesInserted = 0;
+  const insertZone = db.prepare(`
+    INSERT INTO demo_zones (name, description, polygon, risk_level)
+    VALUES (?, ?, ?, ?)
+  `);
 
-  for (const identity of identities) {
-    const result = insertIdentity.run(
-      identity.first_name.trim(),
-      identity.last_name.trim(),
-      hashIdentityNumber(identity.identity_number)
+  for (const zone of zones) {
+    insertZone.run(
+      zone.name,
+      zone.description ?? null,
+      JSON.stringify(zone.polygon),
+      zone.risk_level ?? 'low'
     );
-
-    identitiesInserted += result.changes;
   }
 
-  const identityCount = db.prepare(
-    'SELECT COUNT(*) AS count FROM demo_identity_records'
-  ).get().count;
-
-  console.log(`${identitiesInserted} new demo identities inserted.`);
-  console.log(`${identityCount} demo identities currently in database.`);
+  console.log(`${zones.length} zones inserted.`);
 });
 
 try {
-  seedDatabase();
+  seedIdentities();
+  seedZones();
   console.log('Database seeding completed successfully!');
 } catch (error) {
   console.error('Error while seeding database. Did you run the migrations first?', error);

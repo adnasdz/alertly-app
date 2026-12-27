@@ -1,12 +1,12 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const db = require('../db/connection');
 const { isProduction } = require('../config/env');
 const rateLimit = require('../middleware/rateLimit');
 const { requireAuth } = require('../middleware/auth');
 const { deleteUserSessions } = require('../middleware/sessionStore');
 const { isEmailConfigured, sendWelcomeEmail, sendPasswordResetEmail } = require('../services/emailService');
+const { hashIdentityNumber, encryptIdentityNumber } = require('../services/identityService');
 const { createReset, resetPassword } = require('../services/passwordResetService');
 const support = require('../services/supportService');
 
@@ -98,14 +98,6 @@ function recordAnalyticsEvent(userId, eventType) {
     // Analytics failure should not interrupt authentication
     console.error('Could not record analytics event:', error);
   }
-}
-
-// HASH IDENTITY NUMBER
-function hashIdentityNumber(identityNumber) {
-  return crypto
-    .createHash('sha256')
-    .update(identityNumber.trim().toUpperCase())
-    .digest('hex');
 }
 
 // USER REGISTRATION WITH IDENTITY VERIFICATION
@@ -204,10 +196,15 @@ router.post('/register', registerLimit, async (req, res) => {
       const updateIdentity = db.prepare(`
         UPDATE demo_identity_records
         SET used_by_user_id = ?,
-            used_at = CURRENT_TIMESTAMP
+            used_at = CURRENT_TIMESTAMP,
+            identity_number_encrypted = ?
         WHERE id = ?
           AND used_by_user_id IS NULL
-      `).run(result.lastInsertRowid, identityRecord.id);
+      `).run(
+        result.lastInsertRowid,
+        encryptIdentityNumber(identity_number),
+        identityRecord.id
+      );
 
       if (updateIdentity.changes !== 1) {
         throw new Error('Identity record could not be reserved.');
@@ -240,7 +237,7 @@ router.post('/register', registerLimit, async (req, res) => {
   } catch (error) {
     if (error.status === 403) {
       return res.status(403).json({
-        error: 'Identity verification failed. Check your details or use an unused demo identity.'
+        error: 'Identity verification failed. Check your name and identity number. Each number works once.'
       });
     }
 
@@ -424,7 +421,11 @@ router.delete('/account', requireAuth, deleteLimit, (req, res) => {
     db.transaction(() => {
       db.prepare('DELETE FROM support_conversations WHERE user_id = ?').run(id);
       db.prepare('DELETE FROM analytics_events WHERE user_id = ?').run(id);
-      db.prepare('UPDATE demo_identity_records SET used_at = NULL WHERE used_by_user_id = ?').run(id);
+      db.prepare(`
+        UPDATE demo_identity_records
+        SET used_at = NULL, identity_number_encrypted = NULL
+        WHERE used_by_user_id = ?
+      `).run(id);
       db.prepare('DELETE FROM users WHERE id = ?').run(id);
       deleteUserSessions(id);
     })();

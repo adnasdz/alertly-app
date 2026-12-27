@@ -35,9 +35,19 @@ function createClient() {
   };
 }
 
+const identities = new Map();
+
+function getIdentity(number) {
+  if (!identities.has(number)) {
+    const { addIdentity } = require('../src/services/identityService');
+    const last_name = `Person${number}`;
+    identities.set(number, { first_name: 'Test', last_name, identity_number: addIdentity('Test', last_name) });
+  }
+  return identities.get(number);
+}
+
 async function register(number, role = 'user') {
-  const identities = require('../src/db/seed-data/identity-records.json');
-  const { first_name, last_name, identity_number } = identities[number];
+  const { first_name, last_name, identity_number } = getIdentity(number);
   const email = `person${number}@example.com`;
   const client = createClient();
 
@@ -96,6 +106,37 @@ test('registration checks the email and password', async () => {
   assert.equal((await guest('POST', '/api/auth/register', { ...base, email: 'wrong' })).status, 400);
   assert.equal((await guest('POST', '/api/auth/register', { ...base, password: 'short' })).status, 400);
   assert.equal((await guest('POST', '/api/auth/register', { ...base, password: 'x'.repeat(100) })).status, 400);
+});
+
+test('an identity number is private and works once', async () => {
+  const guest = createClient();
+  const { identity_number, ...name } = getIdentity(0);
+  const account = { ...name, email: 'second@example.com', password: PASSWORD };
+  assert.equal((await guest('POST', '/api/auth/register', { ...account, identity_number })).status, 403);
+  const stored = db.prepare('SELECT * FROM demo_identity_records').all();
+  assert.ok(!JSON.stringify(stored).includes(identity_number));
+});
+
+test('only an administrator can see an identity number', async () => {
+  const { identity_number } = getIdentity(1);
+  const { id } = db.prepare("SELECT id FROM users WHERE email = 'person1@example.com'").get();
+  const route = `/api/admin/users/${id}/identity`;
+
+  assert.equal((await operator('GET', route)).body.identity_number, identity_number);
+  assert.equal((await otherUser('GET', route)).status, 403);
+  assert.equal((await createClient()('GET', route)).status, 401);
+  assert.equal((await operator('GET', '/api/admin/users/9999/identity')).body.identity_number, null);
+  assert.ok(!JSON.stringify((await operator('GET', '/api/admin/users')).body).includes(identity_number));
+});
+
+test('sample identities are seeded as hashes only', () => {
+  const samples = require('../src/db/seed-data/identity-records.json');
+  const find = db.prepare('SELECT id FROM demo_identity_records WHERE identity_number_hash = ?');
+  for (const sample of samples) {
+    assert.deepEqual(Object.keys(sample), ['first_name', 'last_name', 'identity_number_hash']);
+    assert.match(sample.identity_number_hash, /^[0-9a-f]{64}$/);
+    assert.ok(find.get(sample.identity_number_hash));
+  }
 });
 
 test('repeated failed sign-ins are blocked', async () => {
@@ -296,6 +337,9 @@ test('deleting an account removes its data and sessions', async () => {
   assert.equal((await user('DELETE', '/api/auth/account', { password: PASSWORD })).status, 200);
   assert.equal((await user('GET', '/api/auth/me')).status, 401);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM users WHERE email = 'person0@example.com'").get().count, 0);
+  const { last_name } = getIdentity(0);
+  const record = db.prepare('SELECT * FROM demo_identity_records WHERE last_name = ?').get(last_name);
+  assert.equal(record.identity_number_encrypted, null);
   user = await register(0);
   assert.equal((await user('GET', '/api/auth/me')).status, 200);
 });

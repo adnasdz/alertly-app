@@ -9,20 +9,21 @@ dotenv.config({
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-function getSessionSecret() {
-  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+function getSecret(name) {
+  if (process.env[name]) return process.env[name];
 
   if (isProduction) {
-    throw new Error('SESSION_SECRET must be set in production.');
+    throw new Error(`${name} must be set in production.`);
   }
 
-  console.warn('SESSION_SECRET is not set. Using a development-only value.');
+  console.warn(`${name} is not set. Using a development-only value.`);
   return 'development-only-secret';
 }
 
 module.exports = {
   isProduction,
-  getSessionSecret,
+  getSessionSecret: () => getSecret('SESSION_SECRET'),
+  getIdentitySecret: () => getSecret('IDENTITY_SECRET'),
   port: process.env.PORT || 3000,
   chatRetentionDays: Number(process.env.CHAT_RETENTION_DAYS) || 30
 };

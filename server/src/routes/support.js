@@ -24,18 +24,13 @@ function getClientId(req) {
     : null;
 }
 
-function withNewMessages(conversation, req) {
-  const after = Number(req.query.after) || 0;
-
-  return {
-    ...conversation,
-    messages: conversation.messages.filter((message) => message.id > after),
-  };
+function getAfter(req) {
+  return Number(req.query.after) || 0;
 }
 
 // Loads a conversation that belongs to the signed-in user
 function requireOwnConversation(req, res, next) {
-  const conversation = support.getConversation(req.params.id);
+  const conversation = support.getConversation(req.params.id, getAfter(req));
 
   if (!conversation) {
     return res.status(404).json({ error: 'Conversation not found.' });
@@ -59,7 +54,7 @@ function requireActive(req, res, next) {
 
 // Loads a conversation that this operator may read
 function requireReadableConversation(req, res, next) {
-  const conversation = support.getConversation(req.params.id);
+  const conversation = support.getConversation(req.params.id, getAfter(req));
 
   if (!conversation) {
     return res.status(404).json({ error: 'Conversation not found.' });
@@ -126,7 +121,7 @@ router.get('/conversations/:id', requireAuth, requireOwnConversation, (req, res)
   support.markUserSeen(req.params.id);
 
   res.json({
-    ...withNewMessages(req.conversation, req),
+    ...req.conversation,
     operatorsAvailable: support.hasOperatorOnline(),
   });
 });
@@ -171,7 +166,7 @@ router.get('/admin/conversations/:id', requireAdmin, requireReadableConversation
     support.markDelivered(req.params.id, messages.at(-1).id);
   }
 
-  res.json(withNewMessages(req.conversation, req));
+  res.json(req.conversation);
 });
 
 // ADMIN: Accept a waiting conversation, or take over from an operator who went offline

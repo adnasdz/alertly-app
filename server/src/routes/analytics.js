@@ -150,21 +150,19 @@ router.get('/summary', (req, res) => {
 // GET RECENT ANALYTICS EVENTS
 router.get('/events', (req, res) => {
   try {
-    
-const events = db.prepare(`
-  SELECT
-    analytics_events.id,
-    analytics_events.event_type,
-    analytics_events.event_data,
-    analytics_events.created_at,
-    users.name AS user_name,
-    users.email AS user_email
-  FROM analytics_events
-  LEFT JOIN users ON analytics_events.user_id = users.id
-  ORDER BY analytics_events.id DESC
-  LIMIT 100
-`).all();
-
+    const events = db.prepare(`
+      SELECT
+        analytics_events.id,
+        analytics_events.event_type,
+        analytics_events.event_data,
+        analytics_events.created_at,
+        users.name AS user_name,
+        users.email AS user_email
+      FROM analytics_events
+      LEFT JOIN users ON analytics_events.user_id = users.id
+      ORDER BY analytics_events.id DESC
+      LIMIT 100
+    `).all();
 
     res.json({
       count: events.length,

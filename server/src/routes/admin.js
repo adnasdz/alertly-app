@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../db/connection');
 const { requireAdmin } = require('../middleware/auth');
+const { getIdentityNumber } = require('../services/identityService');
 const multer = require('multer');
 const path = require('path');
 
@@ -42,7 +43,7 @@ router.use(requireAdmin);
 
 // Columns an admin can write. The names match the object from normalizeProfile.
 const PROFILE_COLUMNS = [
-  'name', 'age', 'bio', 'image_url', 'latitude', 'longitude',
+  'name', 'age', 'latitude', 'longitude',
   'first_name', 'last_name', 'height_cm', 'weight_kg', 'location',
   'modus_operandi', 'last_recorded_incident_date', 'avatar',
   'warning_category', 'risk_level', 'alert_status'
@@ -137,10 +138,8 @@ function normalizeProfile(body) {
     age: toNumber(body.age, 'age'),
     height_cm: toNumber(getValue(body, 'heightCm', 'height_cm'), 'heightCm'),
     weight_kg: toNumber(getValue(body, 'weightKg', 'weight_kg'), 'weightKg'),
-    bio: getValue(body, 'bio', 'modusOperandi', 'modus_operandi') ?? null,
-    modus_operandi: getValue(body, 'modusOperandi', 'modus_operandi', 'bio') ?? null,
-    image_url: getValue(body, 'image_url', 'avatar') ?? null,
-    avatar: getValue(body, 'avatar', 'image_url') ?? null,
+    modus_operandi: getValue(body, 'modusOperandi', 'modus_operandi') ?? null,
+    avatar: body.avatar ?? null,
     latitude: toNumber(latitudeValue, 'latitude'),
     longitude: toNumber(longitudeValue, 'longitude'),
     location: String(body.location ?? '').trim() || null,
@@ -221,6 +220,11 @@ router.get('/users', (req, res) => {
     console.error('Error fetching users:', error);
     res.status(500).json({ error: 'Could not fetch users.' });
   }
+});
+
+router.get('/users/:id/identity', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ identity_number: getIdentityNumber(req.params.id) });
 });
 
 // GET ALL PROFILES (INCLUDING UNPUBLISHED)
