@@ -5,7 +5,7 @@ import { distanceInMeters } from './distance.js'
 import savedShape from './data/ius-stup.json'
 import { decodePolyline6, loadDemoRoute } from './walking-route/valhalla.js'
 
-const STEP_MS = 30
+const STEP_MS = 45
 const PLAYBACK_POINTS = 121
 
 function resampleRoute(route) {
