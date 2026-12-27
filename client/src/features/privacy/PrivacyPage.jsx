@@ -15,7 +15,7 @@ const SECTIONS = [
     title: 'What the server records',
     accent: 'respond',
     items: [
-      'Account: your name, email, a protected (hashed) password, and which sample identity you used.',
+      'Account: your name, email, a protected (hashed) password, and your identity card number, which is stored encrypted.',
       'Password reset codes: only a hashed copy. A code works for 15 minutes.',
       'Human Support chats: messages, times, whether you hid the screen, and the team member who answered.',
       'Locations: only if you press send in a chat. The location is then one of the chat messages. The demo sends a fictional point.',
@@ -36,6 +36,7 @@ const SECTIONS = [
     title: 'Who can see it, and for how long',
     accent: 'prevent',
     items: [
+      'Your identity card number can be seen only by administrators. It is erased when you delete your account.',
       'A chat can be read by the team member assigned to it. Waiting chats are visible to all team members on duty.',
       'Finished chats are deleted automatically, by default after 30 days.',
       'In Settings you can delete your finished chats at any time, or your whole account with its chats and activity.',

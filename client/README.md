@@ -1,6 +1,6 @@
 # Alertly client (React + Vite)
 
-Styling and routing notes. Setup is in the [main README](../readme.md). No UI library, no CSS framework: plain CSS, mostly **CSS Modules**.
+Styling and routing notes. Setup is in the [main README](../readme.md). No UI library. Mostly **CSS Modules**, with **Tailwind CSS** for guest mode only (`src/styles/tailwind.css`).
 
 ## Styling: three layers
 

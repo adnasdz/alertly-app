@@ -101,7 +101,7 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin, onContinu
             name="identity_number"
             value={form.identity_number}
             onChange={updateField}
-            placeholder="Enter the provided identity number"
+            placeholder="Number you got from the Alertly team"
             autoComplete="off"
             required
           />
@@ -154,8 +154,8 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin, onContinu
         </p>
 
         <p className="auth-note">
-          This project uses sample identity records.
-          Do not enter real identity card information. You can read what is stored
+          Each number is private and works once. This is a demo, so do not enter
+          real identity card information. You can read what is stored
           on the Privacy page{' '}
           <button type="button" onClick={onContinueAsGuest}>without an account</button>.
         </p>

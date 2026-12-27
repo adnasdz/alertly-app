@@ -30,14 +30,13 @@ The app runs without any configuration file. Only the map images need a key, see
 
 ### Create an account
 
-There are no ready-made accounts. Register in the app with one of the sample identities, for example:
+There are no ready-made accounts. `npm run setup` adds sample identities such as Lejla Demo. Their numbers are private, as they would be in a real register, so the repository holds only hashes. Ask the team for a number, or create your own identity:
 
-| First name | Last name | Identity card number |
-| --- | --- | --- |
-| Lejla | Demo | DEMO-2026-001 |
-| Adnan | Test | DEMO-2026-002 |
+```bash
+npm run add-identity -- Your Name
+```
 
-Each identity works once. The full list is in `server/src/db/seed-data/identity-records.json`. Deleting an account frees its identity.
+The terminal shows the number once. Register in the app with that name and number. Each number works once, and deleting an account frees it.
 
 ### Create an admin
 
@@ -67,6 +66,7 @@ Run these in the project root.
 | `npm run dev` | Starts the backend and the website |
 | `npm run setup` | Installs the backend, migrates and seeds the database |
 | `npm run migrate` / `npm run seed` | Runs one of those steps |
+| `npm run add-identity -- First Last` | Creates a private identity number for registration |
 | `npm run make-admin -- email` | Makes a registered account an admin |
 | `npm test` | Runs the backend and Safety Chatbot tests |
 | `npm run lint` | Checks the website code |
@@ -81,6 +81,7 @@ Copy `.env.example` to `.env` in the project root to change backend settings. Th
 | --- | --- | --- |
 | `PORT` | No | Backend port, 3000 by default. The website follows it. |
 | `SESSION_SECRET` | In production | Signs the sign-in cookies |
+| `IDENTITY_SECRET` | In production | Encrypts identity card numbers. Do not change it later, or saved numbers cannot be read. |
 | `DATABASE_PATH` | No | Database file, `server/src/db/alertly.sqlite` by default |
 | `NODE_ENV` | In production | Set to `production` |
 | `CHAT_RETENTION_DAYS` | No | Days before finished chats are deleted, 30 by default |
@@ -104,7 +105,7 @@ Never commit `.env` or `.env.local`.
 
 Without an account, people can open Resources, Education, the Safety Chatbot and the Privacy page.
 
-**Verified registration.** Nobody can register with an invented name. The name and identity card number must match an unused record in the database, so every account and support chat belongs to a verified person. The demo uses fictional identity cards. Their numbers are stored only as hashes.
+**Verified registration.** Nobody can register with an invented name. The name and identity card number must match an unused record in the database, so every account and support chat belongs to a verified person. The demo uses fictional identities, and the repository holds only hashes of their numbers. After registration the number is also saved encrypted, and only an administrator can open it in the Users tab. A real version would check an official register instead.
 
 **Password reset.** "Forgot your password?" on the sign-in page sends a 6-digit code by email. It works once, for 15 minutes and at most 5 tries. Changing the password signs the account out on all devices. In development without a Resend key, the code is printed in the server terminal. Resend's test sender only delivers to your own Resend address, so other addresses need a verified domain.
 
@@ -125,8 +126,9 @@ client/                 Website (React and Vite)
 server/                 Backend (Express and SQLite)
   src/routes/           API routes
   src/services/         Support chat, email and password reset
+  src/templates/        Email templates (Handlebars)
   src/db/migrations/    Database structure and demo profiles
-  src/db/seed-data/     Demo zones and identities
+  src/db/seed-data/     Demo zones and hashed identities
   public/uploads/       Profile photos
 scripts/dev.js          Starts both parts
 ```
@@ -140,7 +142,7 @@ More about styling and routing is in [client/README.md](client/README.md).
 The backend serves the website, `/api` and `/uploads` from one address.
 
 1. Use a host that runs Node.js and keeps files between restarts. The database and `server/public/uploads` must survive a redeploy.
-2. Set `NODE_ENV=production`, a long random `SESSION_SECRET` and `DATABASE_PATH`.
+2. Set `NODE_ENV=production`, long random values for `SESSION_SECRET` and `IDENTITY_SECRET`, and `DATABASE_PATH`.
 3. Set `VITE_CARTO_BASEMAP_KEY` before building.
 4. Run `npm install`, `npm run setup`, `npm run build` and `npm start`.
 5. Put it behind HTTPS with one reverse proxy. Sign-in does not work over plain HTTP in production.
@@ -156,7 +158,7 @@ Keep the fictional data and demo labels. A real service would also need professi
 | "The server is not responding" | The backend is not running. Start both parts with `npm run dev`. |
 | The map is empty | Check the CARTO key in `client/.env.local` and restart. |
 | Port 3000 is already in use | Close the other backend, or set another `PORT` in `.env`. |
-| "Identity verification failed" | Use an unused sample identity, spelled exactly as in the list. |
+| "Identity verification failed" | Spell the name exactly as you did in the list from the team or in `npm run add-identity`, or create a new number. |
 
 ## Team
 

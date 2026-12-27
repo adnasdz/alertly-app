@@ -32,18 +32,18 @@ function toFormData(profile) {
     location: profile?.location || '',
     latitude: profile?.latitude ?? '',
     longitude: profile?.longitude ?? '',
-    modusOperandi: profile?.modus_operandi || profile?.bio || '',
+    modusOperandi: profile?.modus_operandi || '',
     lastRecordedIncidentDate: profile?.last_recorded_incident_date || '',
     warningCategory: profile?.warning_category || 'Simulated example',
     riskLevel: profile?.risk_level || 'medium',
     alertStatus: profile?.alert_status || 'demo',
-    photo: profile?.image_url || profile?.avatar || '',
+    photo: profile?.avatar || '',
   }
 }
 
 function toPayload({ photo, ...fields }) {
   const numbers = NUMBER_FIELDS.map((name) => [name, fields[name] === '' ? null : Number(fields[name])])
-  return { ...fields, ...Object.fromEntries(numbers), image_url: photo, avatar: photo }
+  return { ...fields, ...Object.fromEntries(numbers), avatar: photo }
 }
 
 function Field({ field, value, isPublished, onChange }) {

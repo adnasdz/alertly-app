@@ -1,9 +1,9 @@
-
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { MessageList } from '../silent-support/MessageList'
+import { adminRequest } from './adminApi.js'
 
-const API = '/api/admin/conversations'
+const API = '/admin/conversations'
 
 export default function HumanSupportAdmin({ user }) {
   const [conversations, setConversations] = useState([])
@@ -16,28 +16,9 @@ export default function HumanSupportAdmin({ user }) {
   const lastMessageId = useRef(0)
   const selectedId = useRef(null)
 
-  async function request(url, options = {}) {
-    const response = await fetch(url, {
-      credentials: 'include',
-      ...options,
-      headers: {
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...options.headers,
-      },
-    })
-
-    const data = await response.json().catch(() => ({}))
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Request failed.')
-    }
-
-    return data
-  }
-
   async function loadConversations() {
     try {
-      const data = await request(API)
+      const data = await adminRequest(API)
       setConversations(data.conversations || [])
       setError('')
     } catch (err) {
@@ -65,7 +46,7 @@ export default function HumanSupportAdmin({ user }) {
 
   async function loadMessages(id) {
     try {
-      const data = await request(
+      const data = await adminRequest(
         `${API}/${id}?after=${lastMessageId.current}`
       )
 
@@ -110,7 +91,7 @@ export default function HumanSupportAdmin({ user }) {
     setError('')
 
     try {
-      const data = await request(`${API}/${conversation.id}`)
+      const data = await adminRequest(`${API}/${conversation.id}`)
 
       if (selectedId.current !== conversation.id) return
 
@@ -133,7 +114,7 @@ export default function HumanSupportAdmin({ user }) {
     setError('')
 
     try {
-      const data = await request(`${API}/${selected.id}/accept`, {
+      const data = await adminRequest(`${API}/${selected.id}/accept`, {
         method: 'POST',
       })
 
@@ -163,9 +144,9 @@ export default function HumanSupportAdmin({ user }) {
     setError('')
 
     try {
-      await request(`${API}/${selected.id}/messages`, {
+      await adminRequest(`${API}/${selected.id}/messages`, {
         method: 'POST',
-        body: JSON.stringify({ text: cleanMessage }),
+        body: { text: cleanMessage },
       })
 
       setMessage('')
@@ -184,7 +165,7 @@ export default function HumanSupportAdmin({ user }) {
     setError('')
 
     try {
-      await request(`${API}/${selected.id}/location-request`, { method: 'POST' })
+      await adminRequest(`${API}/${selected.id}/location-request`, { method: 'POST' })
       await loadMessages(selected.id)
     } catch (err) {
       setError(err.message)
@@ -200,7 +181,7 @@ export default function HumanSupportAdmin({ user }) {
     setError('')
 
     try {
-      await request(`${API}/${selected.id}/end`, {
+      await adminRequest(`${API}/${selected.id}/end`, {
         method: 'POST',
       })
 

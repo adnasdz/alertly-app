@@ -116,22 +116,22 @@ export default function MapView({
       />
       <SyncMapView isVisible={isVisible} resetViewRequest={resetViewRequest} />
 
-<svg
-  width="0"
-  height="0"
-  aria-hidden="true"
-  style={{ position: 'absolute', pointerEvents: 'none' }}
->
-  <defs>
-    <filter id="alertly-map-tint" colorInterpolationFilters="sRGB">
-      <feComponentTransfer>
-        <feFuncR type="table" tableValues="0.051 1" />
-        <feFuncG type="table" tableValues="0.078 0.8" />
-        <feFuncB type="table" tableValues="0.141 0.65" />
-      </feComponentTransfer>
-    </filter>
-  </defs>
-</svg>
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        style={{ position: 'absolute', pointerEvents: 'none' }}
+      >
+        <defs>
+          <filter id="alertly-map-tint" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0.051 1" />
+              <feFuncG type="table" tableValues="0.078 0.8" />
+              <feFuncB type="table" tableValues="0.141 0.65" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
 
       {hasCartoKey && <>
         <TileLayer

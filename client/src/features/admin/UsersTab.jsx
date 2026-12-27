@@ -1,4 +1,5 @@
 import { formatDate } from './formatDate.js'
+import IdentityNumber from './IdentityNumber.jsx'
 
 export default function UsersTab({ users }) {
   return (
@@ -12,6 +13,7 @@ export default function UsersTab({ users }) {
               <th>Name</th>
               <th>Email</th>
               <th>Role</th>
+              <th>ID card number</th>
               <th>Created</th>
             </tr>
           </thead>
@@ -19,7 +21,7 @@ export default function UsersTab({ users }) {
           <tbody>
             {users.length === 0 && (
               <tr>
-                <td colSpan="4">No users yet.</td>
+                <td colSpan="5">No users yet.</td>
               </tr>
             )}
 
@@ -28,6 +30,7 @@ export default function UsersTab({ users }) {
                 <td>{item.name}</td>
                 <td>{item.email}</td>
                 <td>{item.role}</td>
+                <td><IdentityNumber user={item} /></td>
                 <td>{formatDate(item.created_at)}</td>
               </tr>
             ))}

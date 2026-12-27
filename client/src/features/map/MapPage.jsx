@@ -19,15 +19,9 @@ export default function MapPage({
   alertRadius,
   radiusOptions,
   onRadiusChange,
-  isDemoFinished,
+  demo,
   onToggleDemo,
-  demoButtonLabel,
-  demoRoute,
-  demoRouteStatus,
-  demoRouteMessage,
-  onRetryDemoRoute,
   onResetDemo,
-  hasProfileWithinRadius,
   currentProximity,
   alertsEnabled,
   profilesStatus,
@@ -36,9 +30,12 @@ export default function MapPage({
   profiles,
   selectedProfile,
   setSelectedProfileId,
-  demoPosition,
-  demoStep,
 }) {
+  const {
+    demoRoute, routeStatus: demoRouteStatus, routeMessage: demoRouteMessage, reloadDemoRoute,
+    demoStep, demoPosition, isDemoFinished, demoButtonLabel,
+  } = demo
+  const hasProfileWithinRadius = currentProximity.length > 0
   const planner = useWalkingRoute(isVisible, alertRadius, profiles, profilesStatus)
   const [demoOpen, setDemoOpen] = useState(false)
   const demoTrigger = useRef(null)
@@ -327,7 +324,7 @@ export default function MapPage({
           {(demoRouteStatus !== 'ready' || (showDemo && demoRouteMessage)) && (
             <span className="demo-route-status" role={demoRouteStatus === 'error' ? 'alert' : 'status'}>
               {demoRouteStatus === 'loading' ? 'Loading walkable IUS to Stup route…' : demoRouteMessage}
-              {demoRouteStatus === 'error' && <Button onClick={onRetryDemoRoute}>Retry</Button>}
+              {demoRouteStatus === 'error' && <Button onClick={reloadDemoRoute}>Retry</Button>}
             </span>
           )}
           <span className="demo-legend__label">

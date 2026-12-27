@@ -1,0 +1,16 @@
+/*
+  Tailwind is used for guest mode only. The rest of the app uses CSS Modules.
+  Its reset is left out on purpose, so existing pages keep their styles.
+  The colours come from tokens.css and follow the light and dark theme.
+*/
+@import "tailwindcss/theme.css" theme(reference inline);
+@import "tailwindcss/utilities.css" source(none);
+@source "../features/guest";
+
+@theme reference inline {
+  --color-line: var(--border);
+  --color-mint: var(--mint);
+  --color-muted: var(--text-2);
+  --color-nav: var(--nav-capsule);
+  --color-nav-active: var(--nav-active);
+}

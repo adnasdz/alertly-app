@@ -1,17 +1,14 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import AppHeader from './components/AppHeader.jsx'
 import ConfirmDialog from './components/ConfirmDialog.jsx'
 import PrototypeDialog from './components/PrototypeDialog.jsx'
 import { Button } from './components/ui/Button.jsx'
 import AboutPage from './features/about/AboutPage.jsx'
-import AdminDashboard from './features/admin/AdminDashboard.jsx'
 import AlertsHistory from './features/alerts/AlertsHistory.jsx'
 import { prepareAlertSound, stopAlertSound } from './features/alerts/alertSound.js'
 import { useProximityAlerts } from './features/alerts/useProximityAlerts.js'
-import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx'
-import LoginPage from './features/auth/LoginPage.jsx'
-import RegisterPage from './features/auth/RegisterPage.jsx'
+import AuthScreens from './features/auth/AuthScreens.jsx'
 import { useSession } from './features/auth/useSession.js'
 import EducationPage from './features/education/EducationPage.jsx'
 import GuestApp from './features/guest/GuestApp.jsx'
@@ -36,6 +33,9 @@ import { removeAccountEntries } from './storageKeys.js'
 import { rememberPage, usePageHistory } from './usePageHistory.js'
 import './styles/map.css'
 import './styles/motion.css'
+
+// Only admins download the admin code
+const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard.jsx'))
 
 const PROTOTYPE_STORAGE_KEY = 'alertly.prototypeAcknowledged.v1'
 
@@ -76,7 +76,6 @@ export default function App() {
   const [emergencyContact, saveEmergencyContact] = useEmergencyContact(userId)
   const { guideStep, completeGuideStep, closeGuide, replayGuide } = useGuide(userId)
 
-  const [authMode, setAuthMode] = useState('login')
   const [guest, setGuest] = useState(false)
   const [confirmingLogout, setConfirmingLogout] = useState(false)
   const [chatActive, setChatActive] = useState(false)
@@ -91,20 +90,8 @@ export default function App() {
   const [showPrototype, setShowPrototype] = useState(needsAcknowledgement)
   const [appStarted, setAppStarted] = useState(() => !wasDiscreet())
 
-  const {
-    demoRoute,
-    routeStatus: demoRouteStatus,
-    routeMessage: demoRouteMessage,
-    reloadDemoRoute,
-    demoStep,
-    demoPosition,
-    isDemoFinished,
-    isPlaying,
-    demoButtonLabel,
-    toggleDemo,
-    pauseDemo,
-    resetRoute,
-  } = useDemoRoute(hasOpenedMap)
+  const demo = useDemoRoute(hasOpenedMap)
+  const { isPlaying, pauseDemo } = demo
 
   useEffect(() => {
     if ((activePage !== 'Map' || discreet) && isPlaying) {
@@ -115,13 +102,13 @@ export default function App() {
 
   function resetDemo() {
     stopAlertSound()
-    resetRoute()
+    demo.resetRoute()
   }
 
   const { visibleProfiles, currentProximity, alertHistory, clearAlerts } = useProximityAlerts({
     profiles,
-    position: demoPosition,
-    demoStep,
+    position: demo.demoPosition,
+    demoStep: demo.demoStep,
     isPlaying,
     alertRadius,
     alertsEnabled,
@@ -134,7 +121,6 @@ export default function App() {
 
   async function handleAuthSuccess(user) {
     setGuest(false)
-    setAuthMode('login')
     setActivePage(HOME_PAGE)
     await startSession(user)
   }
@@ -144,7 +130,6 @@ export default function App() {
     setSelectedProfileId(null)
     clearAlerts()
     setChatActive(false)
-    setAuthMode('login')
     setActivePage(HOME_PAGE)
     setHasOpenedMap(false)
     resetDemo()
@@ -290,46 +275,12 @@ export default function App() {
 
   if (!currentUser) {
     return renderScreen(
-      <>
-        {authError && (
-          <p className="auth-error" role="alert">
-            {authError}
-          </p>
-        )}
-
-        {authMode === 'login' && (
-          <LoginPage
-            onLoginSuccess={handleAuthSuccess}
-            onShowRegister={() => {
-              setAuthError('')
-              setAuthMode('register')
-            }}
-            onShowReset={() => {
-              setAuthError('')
-              setAuthMode('reset')
-            }}
-            onContinueAsGuest={() => setGuest(true)}
-          />
-        )}
-
-        {authMode === 'reset' && (
-          <ForgotPasswordPage
-            onResetSuccess={handleAuthSuccess}
-            onShowLogin={() => setAuthMode('login')}
-          />
-        )}
-
-        {authMode === 'register' && (
-          <RegisterPage
-            onRegisterSuccess={handleAuthSuccess}
-            onShowLogin={() => {
-              setAuthError('')
-              setAuthMode('login')
-            }}
-            onContinueAsGuest={() => setGuest(true)}
-          />
-        )}
-      </>,
+      <AuthScreens
+        error={authError}
+        onClearError={() => setAuthError('')}
+        onSuccess={handleAuthSuccess}
+        onContinueAsGuest={() => setGuest(true)}
+      />,
     )
   }
 
@@ -337,7 +288,9 @@ export default function App() {
     return renderScreen(
       <>
         {logoutDialog}
-        <AdminDashboard user={currentUser} onLogout={() => setConfirmingLogout(true)} />
+        <Suspense fallback={<main className="admin-dashboard">Loading admin dashboard...</main>}>
+          <AdminDashboard user={currentUser} onLogout={() => setConfirmingLogout(true)} />
+        </Suspense>
       </>,
     )
   }
@@ -365,7 +318,7 @@ export default function App() {
           mobile={mobile}
           alertRadius={alertRadius}
           hasAlerts={alertHistory.length > 0}
-          routeFinished={isDemoFinished}
+          routeFinished={demo.isDemoFinished}
           onNavigate={navigate}
           onKeepRadius={() => completeGuideStep('radius')}
           onClose={closeGuide}
@@ -423,22 +376,16 @@ export default function App() {
             alertRadius={alertRadius}
             radiusOptions={ALERT_RADIUS_OPTIONS}
             onRadiusChange={selectAlertRadius}
-            isDemoFinished={isDemoFinished}
+            demo={demo}
             onToggleDemo={() => {
               if (isPlaying) stopAlertSound()
               else {
                 if (soundEnabled) prepareAlertSound()
                 completeGuideStep('start')
               }
-              toggleDemo()
+              demo.toggleDemo()
             }}
-            demoButtonLabel={demoButtonLabel}
-            demoRoute={demoRoute}
-            demoRouteStatus={demoRouteStatus}
-            demoRouteMessage={demoRouteMessage}
-            onRetryDemoRoute={reloadDemoRoute}
             onResetDemo={resetDemo}
-            hasProfileWithinRadius={currentProximity.length > 0}
             currentProximity={currentProximity}
             alertsEnabled={alertsEnabled}
             profilesStatus={profilesLoading ? 'loading' : profileError ? 'error' : 'ready'}
@@ -447,8 +394,6 @@ export default function App() {
             profiles={profiles}
             selectedProfile={selectedProfile}
             setSelectedProfileId={selectProfile}
-            demoPosition={demoPosition}
-            demoStep={demoStep}
           />
         </div>
       )}

@@ -21,7 +21,7 @@ function getDetails(profile) {
 
 export default function ProfileCard({ profile, onEdit, onClose }) {
   const name = `${profile.first_name} ${profile.last_name}`
-  const photo = profile.image_url || profile.avatar
+  const photo = profile.avatar
   const close = useEffectEvent(onClose)
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export default function ProfileCard({ profile, onEdit, onClose }) {
 
           <div className="admin-profile-description">
             <h3>Scenario description</h3>
-            <p>{profile.modus_operandi || profile.bio || 'No description provided.'}</p>
+            <p>{profile.modus_operandi || 'No description provided.'}</p>
           </div>
 
           <ProfileHistory profileId={profile.id} published={profile.published} />
