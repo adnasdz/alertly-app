@@ -4,8 +4,8 @@ import LoginPage from './LoginPage.jsx'
 import RegisterPage from './RegisterPage.jsx'
 
 /** Everything a signed-out visitor sees: sign in, register or reset the password. */
-export default function AuthScreens({ error, onClearError, onSuccess, onContinueAsGuest }) {
-  const [mode, setMode] = useState('login')
+export default function AuthScreens({ initialMode = 'login', error, onClearError, onSuccess, onContinueAsGuest }) {
+  const [mode, setMode] = useState(initialMode)
 
   function open(nextMode) {
     onClearError()

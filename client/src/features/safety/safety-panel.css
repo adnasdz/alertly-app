@@ -1,3 +1,8 @@
+/* Without this the page jumps when the open panel closes, and the click misses its button */
+.safety-panel {
+  overflow-anchor: none;
+}
+
 .alertly-header .safety-panel .safety-panel__content {
   width: min(330px, calc(100vw - 2rem));
 }

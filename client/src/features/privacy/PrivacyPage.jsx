@@ -1,5 +1,8 @@
 import styles from '../../styles/InformationPage.module.css'
 
+// Guests do not see this, so the feature stays unknown to people without an account
+const DISCREET_NOTE = 'Discreet Mode only hides the screen. It does not remove browser history, saved chats or anything listed here.'
+
 const SECTIONS = [
   {
     title: 'What stays on this device',
@@ -17,7 +20,7 @@ const SECTIONS = [
     items: [
       'Account: your name, email, a protected (hashed) password, and your identity card number, which is stored encrypted.',
       'Password reset codes: only a hashed copy. A code works for 15 minutes.',
-      'Human Support chats: messages, times, whether you hid the screen, and the team member who answered.',
+      'Human Support chats: messages, times, whether the chat was on screen, and the team member who answered.',
       'Locations: only if you press send in a chat. The location is then one of the chat messages. The demo sends a fictional point.',
       'Activity: signing in and out, opening the map or Silent Support, and alerts and profiles you open. Administrators see this with your name.',
       'A sign-in cookie that lasts up to 24 hours. It cannot be read by scripts on the page.',
@@ -40,12 +43,12 @@ const SECTIONS = [
       'A chat can be read by the team member assigned to it. Waiting chats are visible to all team members on duty.',
       'Finished chats are deleted automatically, by default after 30 days.',
       'In Settings you can delete your finished chats at any time, or your whole account with its chats and activity.',
-      'Discreet Mode only hides the screen. It does not remove browser history, saved chats or anything listed here.',
+      DISCREET_NOTE,
     ],
   },
 ]
 
-export default function PrivacyPage() {
+export default function PrivacyPage({ guest = false }) {
   return (
     <main className={`${styles.page} ${styles.education}`}>
       <header className={styles.intro}>
@@ -58,7 +61,7 @@ export default function PrivacyPage() {
           <section key={title} className={styles.lesson} data-section={accent}>
             <h2>{title}</h2>
             <ul className={styles.facts}>
-              {items.map((item) => <li key={item}>{item}</li>)}
+              {items.filter((item) => !guest || item !== DISCREET_NOTE).map((item) => <li key={item}>{item}</li>)}
             </ul>
           </section>
         ))}

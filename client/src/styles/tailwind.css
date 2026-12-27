@@ -7,10 +7,16 @@
 @import "tailwindcss/utilities.css" source(none);
 @source "../features/guest";
 
+@custom-variant light (&:is([data-theme="light"] *));
+
 @theme reference inline {
+  --color-accent: var(--accent);
+  --color-card: var(--surface);
+  --color-ink: var(--text);
   --color-line: var(--border);
   --color-mint: var(--mint);
   --color-muted: var(--text-2);
   --color-nav: var(--nav-capsule);
   --color-nav-active: var(--nav-active);
+  --color-page: var(--bg);
 }

@@ -77,6 +77,7 @@ export default function App() {
   const { guideStep, completeGuideStep, closeGuide, replayGuide } = useGuide(userId)
 
   const [guest, setGuest] = useState(false)
+  const [authMode, setAuthMode] = useState('login')
   const [confirmingLogout, setConfirmingLogout] = useState(false)
   const [chatActive, setChatActive] = useState(false)
 
@@ -119,8 +120,15 @@ export default function App() {
     ({ profile }) => profile.id === selectedProfileId,
   )?.profile
 
+  function leaveGuestMode(mode) {
+    setAuthMode(mode)
+    setGuest(false)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
   async function handleAuthSuccess(user) {
     setGuest(false)
+    setAuthMode('login')
     setActivePage(HOME_PAGE)
     await startSession(user)
   }
@@ -266,9 +274,8 @@ export default function App() {
       <GuestApp
         theme={theme}
         textSize={textSize}
-        discreet={discreet}
-        onHide={openDiscreetMode}
-        onSignIn={() => setGuest(false)}
+        onSignIn={() => leaveGuestMode('login')}
+        onRegister={() => leaveGuestMode('register')}
       />,
     )
   }
@@ -276,6 +283,7 @@ export default function App() {
   if (!currentUser) {
     return renderScreen(
       <AuthScreens
+        initialMode={authMode}
         error={authError}
         onClearError={() => setAuthError('')}
         onSuccess={handleAuthSuccess}
