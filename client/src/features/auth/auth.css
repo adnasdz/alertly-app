@@ -88,6 +88,26 @@
   box-shadow: 0 0 0 3px #82afff22;
 }
 
+.auth-password {
+  position: relative;
+}
+
+.auth-card .auth-password input {
+  padding-right: 45px;
+}
+
+.auth-password button {
+  position: absolute;
+  top: calc((100% - 1.1rem) / 2);
+  right: 12px;
+  padding: 4px;
+  color: inherit;
+  background: transparent;
+  border: none;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
 .auth-card form > button {
   min-height: 48px;
   margin-top: 0.5rem;
@@ -117,7 +137,17 @@
   text-align: center;
 }
 
-.auth-switch button {
+.auth-guest {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+:is(.auth-switch, .auth-note) button {
   padding: 0;
   color: var(--mint);
   background: none;
@@ -127,7 +157,7 @@
   cursor: pointer;
 }
 
-.auth-switch button:hover {
+:is(.auth-switch, .auth-note) button:hover {
   text-decoration: underline;
 }
 

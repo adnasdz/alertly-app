@@ -1,15 +1,24 @@
-
 const express = require('express');
 const db = require('../db/connection');
 const { requireAdmin } = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
+
+// The extension comes from this list, never from the uploaded file name
+const PHOTO_EXTENSIONS = {
+  'image/jpeg': '.jpg',
+  'image/pjpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif'
+};
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, path.join(__dirname, '../../public/uploads'));
   },
   filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname).toLowerCase()}`;
+    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${PHOTO_EXTENSIONS[file.mimetype]}`;
     cb(null, uniqueName);
   },
 });
@@ -20,8 +29,8 @@ const upload = multer({
     fileSize: 5 * 1024 * 1024,
   },
   fileFilter: (req, file, cb) => {
-    if (!file.mimetype.startsWith('image/')) {
-      return cb(new Error('Only image files are allowed.'));
+    if (!PHOTO_EXTENSIONS[file.mimetype]) {
+      return cb(Object.assign(new Error('Use a JPG, PNG, WebP or GIF image.'), { status: 400 }));
     }
     cb(null, true);
   },
@@ -30,6 +39,59 @@ const upload = multer({
 const router = express.Router();
 
 router.use(requireAdmin);
+
+// Columns an admin can write. The names match the object from normalizeProfile.
+const PROFILE_COLUMNS = [
+  'name', 'age', 'bio', 'image_url', 'latitude', 'longitude',
+  'first_name', 'last_name', 'height_cm', 'weight_kg', 'location',
+  'modus_operandi', 'last_recorded_incident_date', 'avatar',
+  'warning_category', 'risk_level', 'alert_status'
+];
+
+// Fields shown in the change history
+const TRACKED_FIELDS = [
+  'first_name', 'last_name', 'age', 'height_cm', 'weight_kg', 'location',
+  'latitude', 'longitude', 'modus_operandi', 'last_recorded_incident_date',
+  'avatar', 'warning_category', 'risk_level', 'alert_status'
+];
+
+function recordProfileChange(req, profile, action, changes = []) {
+  db.prepare(`
+    INSERT INTO profile_changes
+    (profile_id, profile_code, admin_id, admin_name, action, changes)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(
+    profile.id,
+    profile.profile_code,
+    req.session.user.id,
+    req.session.user.name,
+    action,
+    JSON.stringify(changes)
+  );
+}
+
+function findChanges(before, after) {
+  return TRACKED_FIELDS
+    .filter((field) => (before[field] ?? '') !== (after[field] ?? ''))
+    .map((field) => ({ field, from: before[field], to: after[field] }));
+}
+
+// Everything a profile needs before users can see it
+function getMissingPublicationFields(profile) {
+  const isBlank = (value) => value === null || value === undefined || !String(value).trim();
+
+  return [
+    ['first name', profile.first_name],
+    ['last name', profile.last_name],
+    ['location', profile.location],
+    ['latitude', profile.latitude],
+    ['longitude', profile.longitude]
+  ].filter(([, value]) => isBlank(value)).map(([label]) => label);
+}
+
+function validationError(message) {
+  return Object.assign(new Error(message), { status: 400 });
+}
 
 // Helpers for accepting both camelCase and snake_case fields
 function getValue(body, ...keys) {
@@ -47,7 +109,7 @@ function toNumber(value, field) {
   const number = Number(value);
 
   if (!Number.isFinite(number)) {
-    throw new Error(`${field} must be a valid number.`);
+    throw validationError(`${field} must be a valid number.`);
   }
 
   return number;
@@ -81,7 +143,7 @@ function normalizeProfile(body) {
     avatar: getValue(body, 'avatar', 'image_url') ?? null,
     latitude: toNumber(latitudeValue, 'latitude'),
     longitude: toNumber(longitudeValue, 'longitude'),
-    location: body.location ?? null,
+    location: String(body.location ?? '').trim() || null,
     last_recorded_incident_date: getValue(
       body,
       'lastRecordedIncidentDate',
@@ -93,45 +155,46 @@ function normalizeProfile(body) {
   };
 
   if (!profile.name) {
-    throw new Error('Profile name is required.');
+    throw validationError('Profile name is required.');
   }
 
   if (profile.age !== null && profile.age < 0) {
-    throw new Error('Age cannot be negative.');
+    throw validationError('Age cannot be negative.');
   }
 
   if (profile.height_cm !== null && profile.height_cm <= 0) {
-    throw new Error('Height must be greater than zero.');
+    throw validationError('Height must be greater than zero.');
   }
 
   if (profile.weight_kg !== null && profile.weight_kg <= 0) {
-    throw new Error('Weight must be greater than zero.');
+    throw validationError('Weight must be greater than zero.');
   }
 
   if (profile.latitude !== null &&
       (profile.latitude < -90 || profile.latitude > 90)) {
-    throw new Error('Latitude must be between -90 and 90.');
+    throw validationError('Latitude must be between -90 and 90.');
   }
 
   if (profile.longitude !== null &&
       (profile.longitude < -180 || profile.longitude > 180)) {
-    throw new Error('Longitude must be between -180 and 180.');
+    throw validationError('Longitude must be between -180 and 180.');
   }
 
   if (profile.risk_level &&
       !['low', 'medium', 'high'].includes(profile.risk_level)) {
-    throw new Error('Risk level must be low, medium, or high.');
+    throw validationError('Risk level must be low, medium, or high.');
   }
 
   if (
     profile.last_recorded_incident_date &&
     !/^\d{4}-\d{2}-\d{2}$/.test(profile.last_recorded_incident_date)
   ) {
-    throw new Error('Incident date must use YYYY-MM-DD format.');
+    throw validationError('Incident date must use YYYY-MM-DD format.');
   }
 
   return profile;
 }
+
 // UPLOAD PROFILE PHOTO
 router.post('/upload-photo', upload.single('photo'), (req, res) => {
   if (!req.file) {
@@ -181,32 +244,9 @@ router.post('/profiles', (req, res) => {
     const profile = normalizeProfile(req.body);
 
     const result = db.prepare(`
-      INSERT INTO demo_profiles (
-        name, age, bio, image_url, latitude, longitude,
-        first_name, last_name, height_cm, weight_kg, location,
-        modus_operandi, last_recorded_incident_date, avatar,
-        warning_category, risk_level, alert_status
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      profile.name,
-      profile.age,
-      profile.bio,
-      profile.image_url,
-      profile.latitude,
-      profile.longitude,
-      profile.first_name,
-      profile.last_name,
-      profile.height_cm,
-      profile.weight_kg,
-      profile.location,
-      profile.modus_operandi,
-      profile.last_recorded_incident_date,
-      profile.avatar,
-      profile.warning_category,
-      profile.risk_level,
-      profile.alert_status
-    );
+      INSERT INTO demo_profiles (${PROFILE_COLUMNS.join(', ')})
+      VALUES (${PROFILE_COLUMNS.map((column) => `@${column}`).join(', ')})
+    `).run(profile);
 
     const profileId = Number(result.lastInsertRowid);
     const profileCode = `ALT-${String(profileId).padStart(3, '0')}`;
@@ -221,22 +261,17 @@ router.post('/profiles', (req, res) => {
       'SELECT * FROM demo_profiles WHERE id = ?'
     ).get(profileId);
 
+    recordProfileChange(req, createdProfile, 'created');
+
     res.status(201).json({
       message: 'Fictional demo profile created successfully.',
       profile: createdProfile
     });
   } catch (error) {
+    if (error.status === 400) return res.status(400).json({ error: error.message });
+
     console.error('Error creating profile:', error);
-
-    const isValidationError =
-      error.message.includes('required') ||
-      error.message.includes('must') ||
-      error.message.includes('cannot') ||
-      error.message.includes('greater');
-
-    res.status(isValidationError ? 400 : 500).json({
-      error: isValidationError ? error.message : 'Could not create profile.'
-    });
+    res.status(500).json({ error: 'Could not create profile.' });
   }
 });
 
@@ -258,68 +293,36 @@ router.put('/profiles/:id', (req, res) => {
     }
 
     const profile = normalizeProfile(req.body);
+    const missing = existing.published ? getMissingPublicationFields(profile) : [];
+
+    if (missing.length > 0) {
+      return res.status(400).json({
+        error: `A published profile needs: ${missing.join(', ')}. Fill them in or unpublish the profile first.`
+      });
+    }
 
     db.prepare(`
       UPDATE demo_profiles
-      SET name = ?,
-          age = ?,
-          bio = ?,
-          image_url = ?,
-          latitude = ?,
-          longitude = ?,
-          first_name = ?,
-          last_name = ?,
-          height_cm = ?,
-          weight_kg = ?,
-          location = ?,
-          modus_operandi = ?,
-          last_recorded_incident_date = ?,
-          avatar = ?,
-          warning_category = ?,
-          risk_level = ?,
-          alert_status = ?
-      WHERE id = ?
-    `).run(
-      profile.name,
-      profile.age,
-      profile.bio,
-      profile.image_url,
-      profile.latitude,
-      profile.longitude,
-      profile.first_name,
-      profile.last_name,
-      profile.height_cm,
-      profile.weight_kg,
-      profile.location,
-      profile.modus_operandi,
-      profile.last_recorded_incident_date,
-      profile.avatar,
-      profile.warning_category,
-      profile.risk_level,
-      profile.alert_status,
-      profileId
-    );
+      SET ${PROFILE_COLUMNS.map((column) => `${column} = @${column}`).join(', ')}
+      WHERE id = @id
+    `).run({ ...profile, id: profileId });
 
     const updatedProfile = db.prepare(
       'SELECT * FROM demo_profiles WHERE id = ?'
     ).get(profileId);
+
+    const changes = findChanges(existing, updatedProfile);
+    if (changes.length > 0) recordProfileChange(req, updatedProfile, 'updated', changes);
 
     res.json({
       message: 'Demo profile updated successfully.',
       profile: updatedProfile
     });
   } catch (error) {
+    if (error.status === 400) return res.status(400).json({ error: error.message });
+
     console.error('Error updating profile:', error);
-
-    const isValidationError =
-      error.message.includes('required') ||
-      error.message.includes('must') ||
-      error.message.includes('cannot') ||
-      error.message.includes('greater');
-
-    res.status(isValidationError ? 400 : 500).json({
-      error: isValidationError ? error.message : 'Could not update profile.'
-    });
+    res.status(500).json({ error: 'Could not update profile.' });
   }
 });
 
@@ -348,21 +351,11 @@ router.patch('/profiles/:id/publish', (req, res) => {
     }
 
     if (published) {
-      const hasCoordinates =
-        profile.latitude !== null &&
-        profile.latitude !== undefined &&
-        profile.longitude !== null &&
-        profile.longitude !== undefined;
+      const missing = getMissingPublicationFields(profile);
 
-      if (
-        !profile.profile_code ||
-        !profile.first_name ||
-        !profile.last_name ||
-        !hasCoordinates ||
-        !profile.location
-      ) {
+      if (missing.length > 0) {
         return res.status(400).json({
-          error: 'Profile needs a public ID, first name, last name, coordinates, and location before publishing.'
+          error: `Before publishing, this profile needs: ${missing.join(', ')}.`
         });
       }
     }
@@ -376,6 +369,10 @@ router.patch('/profiles/:id/publish', (req, res) => {
     const updatedProfile = db.prepare(
       'SELECT * FROM demo_profiles WHERE id = ?'
     ).get(profileId);
+
+    if (Boolean(profile.published) !== published) {
+      recordProfileChange(req, updatedProfile, published ? 'published' : 'unpublished');
+    }
 
     res.json({
       message: published
@@ -391,6 +388,21 @@ router.patch('/profiles/:id/publish', (req, res) => {
   }
 });
 
+// GET PROFILE CHANGE HISTORY
+router.get('/profiles/:id/history', (req, res) => {
+  const history = db.prepare(`
+    SELECT id, admin_name, action, changes, created_at
+    FROM profile_changes
+    WHERE profile_id = ?
+    ORDER BY id DESC
+    LIMIT 50
+  `).all(req.params.id);
+
+  res.json({
+    history: history.map((entry) => ({ ...entry, changes: JSON.parse(entry.changes) }))
+  });
+});
+
 // DELETE PROFILE
 router.delete('/profiles/:id', (req, res) => {
   try {
@@ -400,13 +412,16 @@ router.delete('/profiles/:id', (req, res) => {
       return res.status(400).json({ error: 'Invalid profile ID.' });
     }
 
-    const result = db.prepare(
-      'DELETE FROM demo_profiles WHERE id = ?'
-    ).run(profileId);
+    const profile = db.prepare(
+      'SELECT * FROM demo_profiles WHERE id = ?'
+    ).get(profileId);
 
-    if (result.changes === 0) {
+    if (!profile) {
       return res.status(404).json({ error: 'Profile not found.' });
     }
+
+    db.prepare('DELETE FROM demo_profiles WHERE id = ?').run(profileId);
+    recordProfileChange(req, profile, 'deleted');
 
     res.json({ message: 'Demo profile deleted successfully.' });
   } catch (error) {

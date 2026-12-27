@@ -7,7 +7,9 @@
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
     "migrate": "node src/db/migrate.js",
-    "seed": "node src/db/seed.js"
+    "seed": "node src/db/seed.js",
+    "make-admin": "node src/db/make-admin.js",
+    "test": "node --test"
   },
   "license": "ISC",
   "type": "commonjs",
@@ -16,8 +18,8 @@
     "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "express-handlebars": "^10.0.1",
     "express-session": "^1.19.0",
+    "multer": "^2.5.0",
     "resend": "^6.51.2"
   },
   "devDependencies": {

@@ -1,4 +1,3 @@
-
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -7,11 +6,7 @@ const db = require('./connection');
 // Folder containing seed data
 const seedDataDir = path.join(__dirname, 'seed-data');
 
-// Read JSON files
-const profiles = JSON.parse(
-  fs.readFileSync(path.join(seedDataDir, 'profiles.json'), 'utf8')
-);
-
+// Read JSON files. Demo profiles are created by the migrations.
 const zones = JSON.parse(
   fs.readFileSync(path.join(seedDataDir, 'zones.json'), 'utf8')
 );
@@ -28,13 +23,6 @@ function hashIdentityNumber(identityNumber) {
     .digest('hex');
 }
 
-// Insert profiles only if the table is empty
-const insertProfiles = db.prepare(`
-  INSERT INTO demo_profiles
-  (name, age, bio, image_url, latitude, longitude)
-  VALUES (?, ?, ?, ?, ?, ?)
-`);
-
 // Insert zones only if the table is empty
 const insertZones = db.prepare(`
   INSERT INTO demo_zones
@@ -50,27 +38,6 @@ const insertIdentity = db.prepare(`
 `);
 
 const seedDatabase = db.transaction(() => {
-  const profileCount = db.prepare(
-    'SELECT COUNT(*) AS count FROM demo_profiles'
-  ).get().count;
-
-  if (profileCount === 0) {
-    for (const profile of profiles) {
-      insertProfiles.run(
-        profile.name,
-        profile.age ?? null,
-        profile.bio ?? null,
-        profile.image_url ?? null,
-        profile.latitude ?? null,
-        profile.longitude ?? null
-      );
-    }
-
-    console.log(`${profiles.length} profiles inserted.`);
-  } else {
-    console.log('Profiles already exist. Skipping.');
-  }
-
   const zoneCount = db.prepare(
     'SELECT COUNT(*) AS count FROM demo_zones'
   ).get().count;
@@ -114,7 +81,7 @@ try {
   seedDatabase();
   console.log('Database seeding completed successfully!');
 } catch (error) {
-  console.error('Error while seeding database:', error);
+  console.error('Error while seeding database. Did you run the migrations first?', error);
   process.exitCode = 1;
 } finally {
   db.close();

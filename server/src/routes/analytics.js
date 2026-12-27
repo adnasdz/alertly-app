@@ -1,20 +1,20 @@
-
 const express = require('express');
 const db = require('../db/connection');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ALLOWED ANALYTICS EVENT TYPES
+// EVENT TYPES THE FRONTEND CAN SEND
+// Sign-in, sign-out and registration are recorded by the server itself.
+//   alert_generated  a profile entered the user's alert radius
+//   alert_view       the user opened that alert from the Alerts page
+//   profile_view     the user opened profile details on the map
 const allowedEventTypes = [
-  'profile_view',
-  'zone_view',
   'map_opened',
   'support_opened',
+  'alert_generated',
   'alert_view',
-  'user_login',
-  'user_logout',
-  'user_register'
+  'profile_view'
 ];
 
 // CREATE ANALYTICS EVENT (AUTHENTICATED USERS)
@@ -108,13 +108,35 @@ router.get('/summary', (req, res) => {
       'SELECT COUNT(*) AS count FROM analytics_events'
     ).get().count;
 
+    const eventCounts = Object.fromEntries(db.prepare(`
+      SELECT event_type, COUNT(*) AS count
+      FROM analytics_events
+      GROUP BY event_type
+    `).all().map((row) => [row.event_type, row.count]));
+
+    const profileActivity = db.prepare(`
+      SELECT
+        json_extract(event_data, '$.profile_id') AS profile_id,
+        SUM(event_type = 'alert_generated') AS alerts_generated,
+        SUM(event_type = 'alert_view') AS alerts_viewed,
+        SUM(event_type = 'profile_view') AS profile_views
+      FROM analytics_events
+      WHERE event_type IN ('alert_generated', 'alert_view', 'profile_view')
+        AND json_extract(event_data, '$.profile_id') IS NOT NULL
+      GROUP BY profile_id
+      ORDER BY alerts_generated DESC, profile_views DESC
+      LIMIT 10
+    `).all();
+
     res.json({
       statistics: {
         totalUsers,
         totalProfiles,
         totalZones,
         totalEvents
-      }
+      },
+      eventCounts,
+      profileActivity
     });
   } catch (error) {
     console.error('Analytics error:', error);
@@ -139,7 +161,7 @@ const events = db.prepare(`
     users.email AS user_email
   FROM analytics_events
   LEFT JOIN users ON analytics_events.user_id = users.id
-  ORDER BY analytics_events.created_at DESC
+  ORDER BY analytics_events.id DESC
   LIMIT 100
 `).all();
 
