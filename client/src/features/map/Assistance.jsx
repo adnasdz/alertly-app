@@ -59,7 +59,7 @@ export function AssistanceLegend({ filters }) {
   ))
 }
 
-export function AssistanceDialog({ dialog, filters, setFilters, mapRef }) {
+export function AssistanceDialog({ dialog, filters, setFilters, mapRef, zones, children }) {
   const enabled = filters.length > 0
   return (
     <dialog ref={dialog} className="map-dialog" aria-labelledby="assistance-title">
@@ -78,11 +78,13 @@ export function AssistanceDialog({ dialog, filters, setFilters, mapRef }) {
           <SymbolIcon category={category} /> {label}
         </label>
       ))}
+      {children}
       <div className="map-options">
-        <Button disabled={!enabled} onClick={() => {
+        <Button disabled={!enabled && zones.length === 0} onClick={() => {
           dialog.current.close()
-          const points = places.filter(place => filters.includes(place.category))
-          mapRef.current.fitBounds(points.map(place => place.coordinates), mapPadding(mapRef.current))
+          const shownPlaces = places.filter(place => filters.includes(place.category))
+          const points = [...shownPlaces.map(place => place.coordinates), ...zones.flatMap(zone => zone.points)]
+          mapRef.current.fitBounds(points, mapPadding(mapRef.current))
         }}>View locations</Button>
         <Button onClick={() => dialog.current.close()}>Close</Button>
       </div>

@@ -5,6 +5,8 @@ import { AssistanceDialog, AssistanceLegend } from './Assistance.jsx'
 import ProfileDetails from './ProfileDetails.jsx'
 import RoutePlanner, { MapPointPicker } from './walking-route/RoutePlanner.jsx'
 import { useWalkingRoute } from './walking-route/useWalkingRoute.js'
+import { useZones } from './useZones.js'
+import { ZonesOption } from './Zones.jsx'
 import './map-page.css'
 
 export default function MapPage({
@@ -43,6 +45,8 @@ export default function MapPage({
   const mapRef = useRef(null)
   const assistanceDialog = useRef(null)
   const [assistance, setAssistance] = useState([])
+  const [zonesShown, setZonesShown] = useState(false)
+  const { zones, error: zonesError } = useZones(zonesShown)
   const pageRef = useRef(null)
   const plannerTrigger = useRef(null)
   const [resetViewRequest, setResetViewRequest] = useState(0)
@@ -104,6 +108,7 @@ export default function MapPage({
     restoreDefaultView()
     planner.close()
     setAssistance([])
+    setZonesShown(false)
     if (demoOpen) closeDemo()
   }
 
@@ -201,6 +206,7 @@ export default function MapPage({
       <section className="map-layout" aria-label="Sarajevo map">
         <MapView
           assistance={assistance}
+          zones={zones}
           onRouteToPlace={place => {
             setDemoOpen(false)
             setSelectedProfileId(null)
@@ -250,7 +256,9 @@ export default function MapPage({
               aria-pressed={assistance.length > 0} onClick={() => assistanceDialog.current.showModal()} />
           </div>
         </div>
-        <AssistanceDialog dialog={assistanceDialog} filters={assistance} setFilters={setAssistance} mapRef={mapRef} />
+        <AssistanceDialog dialog={assistanceDialog} filters={assistance} setFilters={setAssistance} mapRef={mapRef} zones={zones}>
+          <ZonesOption shown={zonesShown} onChange={setZonesShown} error={zonesError} />
+        </AssistanceDialog>
 
         {mobile && (
           <div className="map-thumb-actions">
@@ -327,6 +335,12 @@ export default function MapPage({
             Fictional profiles
           </span>
           <AssistanceLegend filters={assistance} />
+          {zones.length > 0 && (
+            <span className="demo-legend__label">
+              <span className="route-swatch" aria-hidden="true" />
+              Fictional zones
+            </span>
+          )}
           {showDemo && (
             <span className="demo-legend__status" data-within-radius={hasProfileWithinRadius} role="status">
               {hasProfileWithinRadius ? 'Profile within radius' : 'No profiles within radius'}

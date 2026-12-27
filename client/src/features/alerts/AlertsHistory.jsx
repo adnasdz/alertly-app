@@ -10,30 +10,11 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
 
 export default function AlertsHistory({
   alerts,
-  onViewProfile,
+  onViewAlert,
   onClearHistory,
+  alertsEnabled,
+  onNavigate,
 }) {
-    const handleViewAlert = (alert) => {
-    fetch('/api/analytics/events', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-      body: JSON.stringify({
-        event_type: 'alert_view',
-        event_data: {
-          alert_id: alert.eventId,
-          profile_id: alert.id,
-          action: 'view_on_map',
-        },
-      }),
-    }).catch((error) => {
-      console.error('Could not record alert activity:', error)
-    })
-
-    onViewProfile(alert.id)
-  }
   return (
     <main className="alerts-page" aria-labelledby="alerts-title">
       <header className="alerts-page__header">
@@ -52,7 +33,14 @@ export default function AlertsHistory({
           <span className="alerts-empty__icon"><Icon name="siren" /></span>
           <div>
             <h2>No alerts yet</h2>
-            <p>Start the route on the Map to see when a profile enters your alert radius.</p>
+            <p>
+              {alertsEnabled
+                ? 'Start the route on the Map to see when a profile enters your alert radius.'
+                : 'Proximity alerts are turned off. Turn them on in Settings, then start the route on the Map.'}
+            </p>
+            <Button onClick={() => onNavigate(alertsEnabled ? 'Map' : 'Settings')}>
+              {alertsEnabled ? 'Open the Map' : 'Open Settings'}
+            </Button>
           </div>
         </div>
       ) : (
@@ -60,7 +48,7 @@ export default function AlertsHistory({
           {alerts.map((alert) => (
             <li key={alert.eventId} className="alert-card">
               <div className="alert-card__heading">
-                <h2>{alert.id} · Proximity alert</h2>
+                <h2>{alert.name || 'Fictional profile'} · Proximity alert</h2>
 
                 <time dateTime={alert.createdAt}>
                   {timeFormatter.format(new Date(alert.createdAt))}
@@ -74,8 +62,8 @@ export default function AlertsHistory({
 
               <Button
                 icon="pin"
-                aria-label={`View ${alert.id} on map`}
-               onClick={() => handleViewAlert(alert)}
+                aria-label={`View on Map: ${alert.name || 'fictional profile'}`}
+                onClick={() => onViewAlert(alert)}
               >
                 View on Map
               </Button>

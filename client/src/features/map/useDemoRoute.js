@@ -35,7 +35,7 @@ function resampleRoute(route) {
 
 export function useDemoRoute(enabled = true) {
   const [demoRoute, setDemoRoute] = useState([DEMO_START])
-  const [routeStatus, setRouteStatus] = useState(enabled ? 'loading' : 'idle')
+  const [routeStatus, setRouteStatus] = useState('loading')
   const [routeMessage, setRouteMessage] = useState('')
   const [demoStep, setDemoStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -43,15 +43,10 @@ export function useDemoRoute(enabled = true) {
   const demoPosition = demoRoute[Math.min(demoStep, demoRoute.length - 1)]
   const isDemoFinished = routeStatus === 'ready' && demoStep >= demoRoute.length - 1
 
-  const reloadDemoRoute = useCallback(() => {
+  const requestDemoRoute = useCallback(() => {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
-    setRouteStatus('loading')
-    setRouteMessage('')
-    setIsPlaying(false)
-    setDemoStep(0)
-
     const timeout = window.setTimeout(() => controller.abort(), 8000)
     loadDemoRoute(DEMO_START, DEMO_DESTINATION, controller.signal)
       .catch(() => {
@@ -72,14 +67,21 @@ export function useDemoRoute(enabled = true) {
     return controller
   }, [])
 
+  function reloadDemoRoute() {
+    setRouteStatus('loading')
+    setRouteMessage('')
+    resetRoute()
+    requestDemoRoute()
+  }
+
   useEffect(() => {
     if (!enabled) return
-    const controller = reloadDemoRoute()
+    const controller = requestDemoRoute()
     return () => {
       controller?.abort()
       if (request.current === controller) request.current = null
     }
-  }, [enabled, reloadDemoRoute])
+  }, [enabled, requestDemoRoute])
 
   useEffect(() => {
     if (!isPlaying || routeStatus !== 'ready' || isDemoFinished) return

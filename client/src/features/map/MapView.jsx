@@ -10,13 +10,13 @@ import {
   TileLayer,
   useMap,
 } from 'react-leaflet'
+import { CARTO_KEY, CARTO_URL, MAP_ATTRIBUTION } from './basemap.js'
 import { DEMO_START } from './data/demoRoute.js'
 import WalkingRouteLayers from './walking-route/WalkingRouteLayers.jsx'
 import { AssistanceLayer } from './Assistance.jsx'
+import { ZonesLayer } from './Zones.jsx'
 import 'leaflet/dist/leaflet.css'
 
-const CARTO_KEY = import.meta.env.VITE_CARTO_BASEMAP_KEY
-const CARTO_URL = 'https://{s}.basemaps.cartocdn.com'
 const INITIAL_CENTER = DEMO_START
 const INITIAL_ZOOM = 15
 
@@ -67,6 +67,7 @@ export default function MapView({
   theme,
   planner,
   assistance,
+  zones,
   onRouteToPlace,
   showDemo,
   resetViewRequest,
@@ -75,7 +76,7 @@ export default function MapView({
   const hasLoadedTiles = useRef(false)
   const tileTheme = theme === 'light' ? 'light' : 'dark'
   const radiusColor = hasProfileWithinRadius ? '#A4264C' : '#82AFFF'
-  const hasCartoKey = typeof CARTO_KEY === 'string' && CARTO_KEY.trim().length > 0
+  const hasCartoKey = CARTO_KEY.length > 0
   const [tileStatus, setTileStatus] = useState(hasCartoKey ? 'loading' : 'error')
 
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function MapView({
       style={{ width: '100%' }}
     >
       <AttributionControl
-        prefix='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        prefix={MAP_ATTRIBUTION}
       />
       <SyncMapView isVisible={isVisible} resetViewRequest={resetViewRequest} />
 
@@ -196,6 +197,8 @@ export default function MapView({
           />
         </>
       )}
+
+      <ZonesLayer zones={zones} />
 
       {profiles.map((profile) => (
         <CircleMarker
