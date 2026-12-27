@@ -1,3 +1,4 @@
+import { authRequest } from './authApi.js'
 
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
@@ -16,21 +17,7 @@ export default function LoginPage({ onLoginSuccess, onShowRegister, onShowReset,
     setLoading(true)
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ email, password }),
-      })
-
-      const data = await response.json().catch(() => ({ error: 'The server is not responding. Try again in a moment.' }))
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Login failed.')
-      }
-
+      const data = await authRequest('/login', { email, password })
       onLoginSuccess(data.user)
     } catch (err) {
       setError(err.message || 'Unable to connect to the server.')

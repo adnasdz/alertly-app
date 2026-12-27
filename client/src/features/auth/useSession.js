@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import { authRequest } from './authApi.js'
 
 /** The signed-in user and the published profiles that only signed-in users can load. */
 export function useSession() {
@@ -10,62 +12,79 @@ export function useSession() {
   const [profilesLoading, setProfilesLoading] = useState(false)
   const [profileError, setProfileError] = useState('')
 
+  const sessionRequest = useRef(null)
+  const profileRequest = useRef(null)
+
   const loadProfiles = useCallback(async () => {
+    profileRequest.current?.abort()
+    const controller = new AbortController()
+    profileRequest.current = controller
     setProfilesLoading(true)
     setProfileError('')
 
     try {
-      const response = await fetch('/api/profiles', { credentials: 'include' })
+      const response = await fetch('/api/profiles', { credentials: 'include', signal: controller.signal })
       const data = await response.json()
+      if (profileRequest.current !== controller) return
 
       if (!response.ok) throw new Error(data.error || 'Could not load profiles.')
 
       setProfiles(Array.isArray(data.profiles) ? data.profiles : [])
     } catch (error) {
+      if (profileRequest.current !== controller) return
       setProfiles([])
       setProfileError(error.message || 'Unable to load profiles.')
     } finally {
-      setProfilesLoading(false)
+      if (profileRequest.current === controller) {
+        profileRequest.current = null
+        setProfilesLoading(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
+    sessionRequest.current = controller
 
     async function checkSession() {
       try {
-        const response = await fetch('/api/auth/me', { credentials: 'include' })
-
-        if (response.status >= 500) throw new Error('The server is not responding. Try again in a moment.')
-        if (response.status === 401 || cancelled) return
-
-        const data = await response.json()
-        if (!response.ok) throw new Error(data.error || 'Could not verify your session.')
-        if (cancelled) return
-
+        const data = await authRequest('/me', undefined, controller.signal)
+        if (!data || controller.signal.aborted) return
         setCurrentUser(data.user)
         await loadProfiles()
       } catch (error) {
-        if (!cancelled) setAuthError(error.message || 'Unable to connect to the server.')
+        if (!controller.signal.aborted) setAuthError(error.message || 'Unable to connect to the server.')
       } finally {
-        if (!cancelled) setAuthLoading(false)
+        if (!controller.signal.aborted) setAuthLoading(false)
       }
     }
 
     checkSession()
 
     return () => {
-      cancelled = true
+      controller.abort()
+      profileRequest.current?.abort()
+      profileRequest.current = null
     }
   }, [loadProfiles])
 
   async function startSession(user) {
+    sessionRequest.current?.abort()
+    setAuthLoading(false)
+    setProfiles([])
     setCurrentUser(user)
     setAuthError('')
     await loadProfiles()
   }
 
   function clearSession() {
+    sessionRequest.current?.abort()
+    profileRequest.current?.abort()
+    profileRequest.current = null
+    setAuthLoading(false)
+    setAuthError('')
+    setProfilesLoading(false)
+    setProfileError('')
     setCurrentUser(null)
     setProfiles([])
   }
@@ -78,8 +97,7 @@ export function useSession() {
     setAuthError('')
 
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
-      if (!response.ok) throw new Error('Could not sign out. Please try again.')
+      await authRequest('/logout')
       return true
     } catch (error) {
       setAuthError(error.message || 'Unable to log out.')

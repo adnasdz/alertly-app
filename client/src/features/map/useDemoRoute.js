@@ -1,37 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DEMO_DESTINATION, DEMO_START } from './data/demoRoute.js'
-import { distanceInMeters } from './distance.js'
+import { decodePolyline6, resampleRoute, validateDemoRoute } from './routeGeometry.js'
 // Valhalla pedestrian route, IUS to Stup, 3.621 km (OpenStreetMap contributors).
 import savedShape from './data/ius-stup.json'
-import { decodePolyline6, loadDemoRoute } from './walking-route/valhalla.js'
+import { loadDemoRoute } from './walking-route/valhalla.js'
 
 const STEP_MS = 45
-const PLAYBACK_POINTS = 121
-
-function resampleRoute(route) {
-  if (route.length < 2) return route
-
-  const lengths = [0]
-  for (let index = 1; index < route.length; index += 1) {
-    lengths.push(lengths[index - 1] + distanceInMeters(route[index - 1], route[index]))
-  }
-
-  const totalLength = lengths.at(-1)
-  if (totalLength <= 0) return route
-
-  let segment = 1
-  return Array.from({ length: PLAYBACK_POINTS }, (_, index) => {
-    const target = totalLength * index / (PLAYBACK_POINTS - 1)
-    while (segment < lengths.length - 1 && lengths[segment] < target) segment += 1
-
-    const segmentLength = lengths[segment] - lengths[segment - 1]
-    const fraction = segmentLength === 0 ? 0 : (target - lengths[segment - 1]) / segmentLength
-    return [
-      route[segment - 1][0] + (route[segment][0] - route[segment - 1][0]) * fraction,
-      route[segment - 1][1] + (route[segment][1] - route[segment - 1][1]) * fraction,
-    ]
-  })
-}
 
 export function useDemoRoute(enabled = true) {
   const [demoRoute, setDemoRoute] = useState([DEMO_START])
@@ -43,43 +17,56 @@ export function useDemoRoute(enabled = true) {
   const demoPosition = demoRoute[Math.min(demoStep, demoRoute.length - 1)]
   const isDemoFinished = routeStatus === 'ready' && demoStep >= demoRoute.length - 1
 
+  function clearDemoRoute() {
+    request.current?.abort()
+    request.current = null
+    resetRoute()
+    setDemoRoute([DEMO_START])
+    setRouteStatus('loading')
+    setRouteMessage('')
+  }
+
   const requestDemoRoute = useCallback(() => {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
     const timeout = window.setTimeout(() => controller.abort(), 8000)
-    loadDemoRoute(DEMO_START, DEMO_DESTINATION, controller.signal)
+    return loadDemoRoute(DEMO_START, DEMO_DESTINATION, controller.signal)
       .catch(() => {
+        // A timeout uses the recording. A superseded request must leave state alone.
         if (request.current !== controller) return
+        const route = validateDemoRoute(decodePolyline6(savedShape), DEMO_START, DEMO_DESTINATION)
         setRouteMessage('Using saved demo route.')
-        return decodePolyline6(savedShape)
+        return route
       })
-      .then((route) => {
+      .then(route => {
         if (request.current !== controller) return
         setDemoRoute(resampleRoute(route))
         setRouteStatus('ready')
+      })
+      .catch(() => {
+        if (request.current !== controller) return
+        setRouteMessage('Could not load a valid IUS to Stup route. Please try again.')
+        setRouteStatus('error')
       })
       .finally(() => {
         window.clearTimeout(timeout)
         if (request.current === controller) request.current = null
       })
-
-    return controller
   }, [])
 
   function reloadDemoRoute() {
-    setRouteStatus('loading')
-    setRouteMessage('')
-    resetRoute()
-    requestDemoRoute()
+    if (!enabled) return
+    clearDemoRoute()
+    return requestDemoRoute()
   }
 
   useEffect(() => {
     if (!enabled) return
-    const controller = requestDemoRoute()
+    requestDemoRoute()
     return () => {
-      controller?.abort()
-      if (request.current === controller) request.current = null
+      request.current?.abort()
+      request.current = null
     }
   }, [enabled, requestDemoRoute])
 
@@ -123,6 +110,7 @@ export function useDemoRoute(enabled = true) {
     routeStatus,
     routeMessage,
     reloadDemoRoute,
+    clearDemoRoute,
     demoStep,
     demoPosition,
     isDemoFinished,

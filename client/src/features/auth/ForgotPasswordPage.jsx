@@ -1,19 +1,7 @@
+import { authRequest } from './authApi.js'
 import { useState } from 'react'
 import PasswordInput from './PasswordInput.jsx'
 import './auth.css'
-
-async function postJson(path, body) {
-  const response = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(body),
-  })
-  const data = await response.json().catch(() => ({ error: 'The server is not responding. Try again in a moment.' }))
-
-  if (!response.ok) throw new Error(data.error || 'The request failed. Please try again.')
-  return data
-}
 
 /** Step one emails a code. Step two uses it to choose a new password and signs the user in. */
 export default function ForgotPasswordPage({ onResetSuccess, onShowLogin }) {
@@ -40,13 +28,13 @@ export default function ForgotPasswordPage({ onResetSuccess, onShowLogin }) {
   }
 
   async function requestCode() {
-    await postJson('/api/auth/password-reset/request', { email })
+    await authRequest('/password-reset/request', { email })
     setCodeSent(true)
   }
 
   async function savePassword() {
     if (password !== confirmPassword) throw new Error('Passwords do not match.')
-    const data = await postJson('/api/auth/password-reset/confirm', { email, code, password })
+    const data = await authRequest('/password-reset/confirm', { email, code, password })
     onResetSuccess(data.user)
   }
 

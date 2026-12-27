@@ -37,7 +37,12 @@ function ServiceCard({ service }) {
 }
 
 function MatchedServices({ numbers }) {
-  const visible = numbers.map(number => services.find(service => service.tel === number))
+  const visible = [...new Set(Array.isArray(numbers) ? numbers : [])]
+    .map(number => services.find(service => service?.tel && service.tel === number))
+    .filter(Boolean)
+
+  if (!visible.length) return <p role="status">No matching services found. Try another selection.</p>
+
   return (
     <ul className={styles.matches}>
       {visible.map(service => <ServiceCard key={service.tel} service={service} />)}

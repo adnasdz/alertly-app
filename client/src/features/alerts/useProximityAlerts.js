@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { trackEvent } from '../../analytics.js'
 import { distanceInMeters } from '../map/distance.js'
 import { playAlertSound } from './alertSound.js'
@@ -19,18 +19,18 @@ export function useProximityAlerts({ profiles, position, demoStep, isPlaying, al
   const [alertHistory, setAlertHistory] = useState([])
   const tracker = useRef(null)
 
-  const visibleProfiles = profiles
+  const visibleProfiles = useMemo(() => profiles
     .filter(hasValidCoordinates)
     .map((profile) => ({ profile, distance: distanceInMeters(position, profile.coordinates) }))
-    .sort((first, second) => first.distance - second.distance)
+    .sort((first, second) => first.distance - second.distance), [profiles, position])
 
-  const currentProximity = visibleProfiles
+  const currentProximity = useMemo(() => visibleProfiles
     .filter(({ distance }) => distance <= alertRadius)
     .map(({ profile, distance }) => ({
       id: profile.id,
       name: [profile.firstName, profile.lastName].filter(Boolean).join(' '),
       distance: Math.round(distance),
-    }))
+    })), [visibleProfiles, alertRadius])
 
   useEffect(() => {
     const nearbyIds = new Set(currentProximity.map(({ id }) => id))

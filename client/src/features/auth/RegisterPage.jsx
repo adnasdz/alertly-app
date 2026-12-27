@@ -1,3 +1,4 @@
+import { authRequest } from './authApi.js'
 
 import { useState } from 'react'
 import PasswordInput from './PasswordInput.jsx'
@@ -32,27 +33,13 @@ export default function RegisterPage({ onRegisterSuccess, onShowLogin, onContinu
     setLoading(true)
 
     try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          first_name: form.first_name,
-          last_name: form.last_name,
-          identity_number: form.identity_number,
-          email: form.email,
-          password: form.password,
-        }),
+      const data = await authRequest('/register', {
+        first_name: form.first_name,
+        last_name: form.last_name,
+        identity_number: form.identity_number,
+        email: form.email,
+        password: form.password,
       })
-
-      const data = await response.json().catch(() => ({ error: 'The server is not responding. Try again in a moment.' }))
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Registration failed.')
-      }
-
       onRegisterSuccess(data.user)
     } catch (err) {
       setError(err.message || 'Unable to connect to the server.')

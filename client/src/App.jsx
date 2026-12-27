@@ -15,7 +15,6 @@ import GuestApp from './features/guest/GuestApp.jsx'
 import GuidedDemo from './features/guide/GuidedDemo.jsx'
 import { useGuide } from './features/guide/useGuide.js'
 import JourneyCheckIn from './features/map/JourneyCheckIn.jsx'
-import MapPage from './features/map/MapPage.jsx'
 import { useDemoRoute } from './features/map/useDemoRoute.js'
 import PrivacyPage from './features/privacy/PrivacyPage.jsx'
 import ResourcesPage from './features/resources/ResourcesPage.jsx'
@@ -33,6 +32,8 @@ import { removeAccountEntries } from './storageKeys.js'
 import { rememberPage, usePageHistory } from './usePageHistory.js'
 import './styles/map.css'
 import './styles/motion.css'
+
+const MapPage = lazy(() => import('./features/map/MapPage.jsx'))
 
 // Only admins download the admin code
 const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard.jsx'))
@@ -140,7 +141,8 @@ export default function App() {
     setChatActive(false)
     setActivePage(HOME_PAGE)
     setHasOpenedMap(false)
-    resetDemo()
+    stopAlertSound()
+    demo.clearDemoRoute()
   }
 
   function handleAccountDeleted() {
@@ -374,35 +376,37 @@ export default function App() {
       />
       {hasOpenedMap && (
         <div hidden={activePage !== 'Map'}>
-          <MapPage
-            initialTool={mapTool}
-            onCheckIn={() => checkInDialog.current.showModal()}
-            legendRef={setMapLegend}
-            mobile={mobile}
-            isVisible={activePage === 'Map'}
-            theme={theme}
-            alertRadius={alertRadius}
-            radiusOptions={ALERT_RADIUS_OPTIONS}
-            onRadiusChange={selectAlertRadius}
-            demo={demo}
-            onToggleDemo={() => {
-              if (isPlaying) stopAlertSound()
-              else {
-                if (soundEnabled) prepareAlertSound()
-                completeGuideStep('start')
-              }
-              demo.toggleDemo()
-            }}
-            onResetDemo={resetDemo}
-            currentProximity={currentProximity}
-            alertsEnabled={alertsEnabled}
-            profilesStatus={profilesLoading ? 'loading' : profileError ? 'error' : 'ready'}
-            onRetryProfiles={loadProfiles}
-            visibleProfiles={visibleProfiles}
-            profiles={profiles}
-            selectedProfile={selectedProfile}
-            setSelectedProfileId={selectProfile}
-          />
+          <Suspense fallback={<p role="status">Loading map...</p>}>
+            <MapPage
+              initialTool={mapTool}
+              onCheckIn={() => checkInDialog.current.showModal()}
+              legendRef={setMapLegend}
+              mobile={mobile}
+              isVisible={activePage === 'Map'}
+              theme={theme}
+              alertRadius={alertRadius}
+              radiusOptions={ALERT_RADIUS_OPTIONS}
+              onRadiusChange={selectAlertRadius}
+              demo={demo}
+              onToggleDemo={() => {
+                if (isPlaying) stopAlertSound()
+                else {
+                  if (soundEnabled) prepareAlertSound()
+                  completeGuideStep('start')
+                }
+                demo.toggleDemo()
+              }}
+              onResetDemo={resetDemo}
+              currentProximity={currentProximity}
+              alertsEnabled={alertsEnabled}
+              profilesStatus={profilesLoading ? 'loading' : profileError ? 'error' : 'ready'}
+              onRetryProfiles={loadProfiles}
+              visibleProfiles={visibleProfiles}
+              profiles={profiles}
+              selectedProfile={selectedProfile}
+              setSelectedProfileId={selectProfile}
+            />
+          </Suspense>
         </div>
       )}
 

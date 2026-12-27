@@ -70,6 +70,8 @@ function Field({ field, value, isPublished, onChange }) {
 export default function ProfileForm({ profile, onSaved, onCancel, onError }) {
   const [formData, setFormData] = useState(() => toFormData(profile))
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
   const formRef = useRef(null)
   const isPublished = Boolean(profile?.published)
 
@@ -113,6 +115,9 @@ export default function ProfileForm({ profile, onSaved, onCancel, onError }) {
 
   async function save(event) {
     event.preventDefault()
+    if (savingRef.current || uploadingPhoto) return
+    savingRef.current = true
+    setSaving(true)
     onError('')
 
     try {
@@ -123,6 +128,9 @@ export default function ProfileForm({ profile, onSaved, onCancel, onError }) {
       onSaved(data.profile)
     } catch (error) {
       onError(error.message)
+    } finally {
+      savingRef.current = false
+      setSaving(false)
     }
   }
 
@@ -143,7 +151,7 @@ export default function ProfileForm({ profile, onSaved, onCancel, onError }) {
           type="file"
           accept={PHOTO_TYPES.join(',')}
           onChange={handlePhotoChange}
-          disabled={uploadingPhoto}
+          disabled={saving || uploadingPhoto}
         />
 
         <p className="admin-photo-help">
@@ -189,11 +197,11 @@ export default function ProfileForm({ profile, onSaved, onCancel, onError }) {
       </label>
 
       <div className="admin-form-actions">
-        <button type="submit" disabled={uploadingPhoto}>
-          {uploadingPhoto ? 'Uploading photo...' : profile ? 'Save changes' : 'Create profile'}
+        <button type="submit" disabled={saving || uploadingPhoto}>
+          {saving ? 'Saving...' : uploadingPhoto ? 'Uploading photo...' : profile ? 'Save changes' : 'Create profile'}
         </button>
 
-        <button type="button" className="admin-cancel" onClick={onCancel}>
+        <button type="button" className="admin-cancel" disabled={saving} onClick={onCancel}>
           Cancel
         </button>
       </div>

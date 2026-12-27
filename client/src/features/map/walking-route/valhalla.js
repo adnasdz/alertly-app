@@ -1,5 +1,5 @@
 
-import { distanceInMeters } from '../distance.js'
+import { decodePolyline6, validateDemoRoute } from '../routeGeometry.js'
 import { evaluateRoute, exclusionPolygon, pointsContaining } from './avoidance.js'
 
 const DEMO_ENDPOINT = 'https://valhalla1.openstreetmap.de'
@@ -18,31 +18,6 @@ function configuredEndpoint() {
 }
 
 const endpoint = configuredEndpoint()
-
-export function decodePolyline6(shape) {
-  const coordinates = []
-  let index = 0
-  let latitude = 0
-  let longitude = 0
-
-  function readDelta() {
-    let value = 0
-    for (let shift = 0; index < shape.length && shift < 35; shift += 5) {
-      const byte = shape.charCodeAt(index++) - 63
-      if (byte < 0 || byte > 63) break
-      value += (byte & 31) * 2 ** shift
-      if (byte < 32) return value % 2 ? -(value + 1) / 2 : value / 2
-    }
-    throw new Error('Invalid route geometry')
-  }
-
-  while (index < shape.length) {
-    latitude += readDelta()
-    longitude += readDelta()
-    coordinates.push([latitude / 1e6, longitude / 1e6])
-  }
-  return coordinates
-}
 
 function readTrip(trip) {
   const leg = trip?.legs?.[0]
@@ -99,14 +74,10 @@ async function requestRoutes(start, destination, signal, polygons = [], shortest
 export async function loadDemoRoute(start, destination, signal) {
   const routes = await requestRoutes(start, destination, signal)
   const route = routes.sort((first, second) => first.seconds - second.seconds)[0]
-  const points = route?.coordinates
-  if (!points || points.length < 3 || route.seconds <= 0 || route.kilometers <= 0 ||
-      distanceInMeters(start, points[0]) > 50 ||
-      distanceInMeters(destination, points.at(-1)) > 50 ||
-      points.some((point, i) => i && distanceInMeters(points[i - 1], point) > 500)) {
+  if (!route || route.seconds <= 0 || route.kilometers <= 0) {
     throw new Error('Invalid IUS to Stup walking route.')
   }
-  return route.coordinates
+  return validateDemoRoute(route.coordinates, start, destination)
 }
 
 export async function findWalkingRoute(start, destination, radius, signal, profiles = []) {
