@@ -1,39 +1,26 @@
-
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import AppHeader from './components/AppHeader.jsx'
+import { lazy, Suspense, useState } from 'react'
+import AuthenticatedApp from './AuthenticatedApp.jsx'
+import { useAppNavigation } from './useAppNavigation.js'
 import ConfirmDialog from './components/ConfirmDialog.jsx'
 import PrototypeDialog from './components/PrototypeDialog.jsx'
-import { Button } from './components/ui/Button.jsx'
-import AboutPage from './features/about/AboutPage.jsx'
-import AlertsHistory from './features/alerts/AlertsHistory.jsx'
-import { prepareAlertSound, stopAlertSound } from './features/alerts/alertSound.js'
-import { useProximityAlerts } from './features/alerts/useProximityAlerts.js'
 import AuthScreens from './features/auth/AuthScreens.jsx'
 import { useSession } from './features/auth/useSession.js'
-import EducationPage from './features/education/EducationPage.jsx'
 import GuestApp from './features/guest/GuestApp.jsx'
-import GuidedDemo from './features/guide/GuidedDemo.jsx'
 import { useGuide } from './features/guide/useGuide.js'
-import JourneyCheckIn from './features/map/JourneyCheckIn.jsx'
-import { useDemoRoute } from './features/map/useDemoRoute.js'
-import PrivacyPage from './features/privacy/PrivacyPage.jsx'
-import ResourcesPage from './features/resources/ResourcesPage.jsx'
-import SettingsPage from './features/settings/SettingsPage.jsx'
 import { useEmergencyContact } from './features/settings/useEmergencyContact.js'
-import { ALERT_RADIUS_OPTIONS, usePreferences } from './features/settings/usePreferences.js'
-import { SilentSupportPage } from './features/silent-support/SilentSupportPage.jsx'
+import { usePreferences } from './features/settings/usePreferences.js'
 import { DiscreetPage } from './features/silent-support/discreet/DiscreetPage.jsx'
 import {
   rememberDiscreet,
   wasDiscreet,
 } from './features/silent-support/discreet/discreetStorage.js'
-import { trackEvent } from './analytics.js'
 import { removeAccountEntries } from './storageKeys.js'
-import { rememberPage, usePageHistory } from './usePageHistory.js'
-import './styles/map.css'
+import { stopAlertSound } from './features/alerts/alertSound.js'
+import './styles/app-shell.css'
+import './styles/header-navigation.css'
+import './styles/theme.css'
+import './styles/mobile-navigation.css'
 import './styles/motion.css'
-
-const MapPage = lazy(() => import('./features/map/MapPage.jsx'))
 
 // Only admins download the admin code
 const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard.jsx'))
@@ -48,78 +35,28 @@ function needsAcknowledgement() {
   }
 }
 
-const HOME_PAGE = 'About'
-const PAGES = [HOME_PAGE, 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
-const mobileLayout = window.matchMedia('(width <= 768px)')
 export default function App() {
-  const checkInDialog = useRef(null)
-  const safetyTrigger = useRef(null)
-  const [mapLegend, setMapLegend] = useState(null)
-  const [mobile, setMobile] = useState(mobileLayout.matches)
-
-  useEffect(() => {
-    function updateLayout() {
-      setMobile(mobileLayout.matches)
-    }
-    mobileLayout.addEventListener('change', updateLayout)
-    return () => mobileLayout.removeEventListener('change', updateLayout)
-  }, [])
-
+  const session = useSession()
   const {
     currentUser, authLoading, authError, setAuthError, startSession, clearSession,
-    requestLogout, logoutLoading, profiles, profilesLoading, profileError, loadProfiles,
-  } = useSession()
+    requestLogout, logoutLoading,
+  } = session
+  const preferences = usePreferences()
+  const { theme, textSize } = preferences
   const userId = currentUser?.id ?? null
-  const {
-    theme, changeTheme, textSize, changeTextSize, alertRadius, changeAlertRadius,
-    alertsEnabled, changeAlertsEnabled, soundEnabled, changeSoundEnabled,
-  } = usePreferences()
-  const [emergencyContact, saveEmergencyContact] = useEmergencyContact(userId)
-  const { guideStep, completeGuideStep, closeGuide, replayGuide } = useGuide(userId)
+  const contact = useEmergencyContact(userId)
+  const guide = useGuide(userId)
 
   const [guest, setGuest] = useState(false)
   const [authMode, setAuthMode] = useState('login')
   const [confirmingLogout, setConfirmingLogout] = useState(false)
   const [chatActive, setChatActive] = useState(false)
 
-  const [activePage, setActivePage] = useState(HOME_PAGE)
-  const [mapTool, setMapTool] = useState(null)
-  const [hasOpenedMap, setHasOpenedMap] = useState(false)
-  const [selectedProfileId, setSelectedProfileId] = useState(null)
-  const [sosFocusRequest, setSosFocusRequest] = useState(0)
-  const [supportView, setSupportView] = useState('menu')
   const [discreet, setDiscreet] = useState(wasDiscreet)
   const [showPrototype, setShowPrototype] = useState(needsAcknowledgement)
   const [appStarted, setAppStarted] = useState(() => !wasDiscreet())
 
-  const demo = useDemoRoute(hasOpenedMap)
-  const { isPlaying, pauseDemo } = demo
-
-  useEffect(() => {
-    if ((activePage !== 'Map' || discreet) && isPlaying) {
-      pauseDemo()
-      stopAlertSound()
-    }
-  }, [activePage, discreet, isPlaying, pauseDemo])
-
-  function resetDemo() {
-    stopAlertSound()
-    demo.resetRoute()
-  }
-
-  const { visibleProfiles, currentProximity, alertHistory, clearAlerts } = useProximityAlerts({
-    profiles,
-    position: demo.demoPosition,
-    demoStep: demo.demoStep,
-    isPlaying,
-    alertRadius,
-    alertsEnabled,
-    audible: soundEnabled && !discreet && activePage === 'Map',
-  })
-
-  const selectedProfile = visibleProfiles.find(
-    ({ profile }) => profile.id === selectedProfileId,
-  )?.profile
+  const navigation = useAppNavigation(currentUser, discreet, guide.completeGuideStep)
 
   function leaveGuestMode(mode) {
     setAuthMode(mode)
@@ -130,19 +67,14 @@ export default function App() {
   async function handleAuthSuccess(user) {
     setGuest(false)
     setAuthMode('login')
-    setActivePage(HOME_PAGE)
+    navigation.returnHome()
     await startSession(user)
   }
 
   function showSignedOut() {
     clearSession()
-    setSelectedProfileId(null)
-    clearAlerts()
     setChatActive(false)
-    setActivePage(HOME_PAGE)
-    setHasOpenedMap(false)
-    stopAlertSound()
-    demo.clearDemoRoute()
+    navigation.resetNavigation()
   }
 
   function handleAccountDeleted() {
@@ -156,45 +88,6 @@ export default function App() {
     setConfirmingLogout(false)
   }
 
-  function openSosLines() {
-    navigate('Resources')
-    setSosFocusRequest((request) => request + 1)
-  }
-
-  function showPage(page, tool = null) {
-    setMapTool(tool)
-    if (page === 'Map') {
-      setHasOpenedMap(true)
-      if (activePage !== 'Map') trackEvent('map_opened')
-    }
-    if (page !== 'Map' && isPlaying) {
-      pauseDemo()
-      stopAlertSound()
-    }
-    if (page === 'Silent Support') {
-      setSupportView('menu')
-      completeGuideStep('support')
-    }
-    setActivePage(page)
-  }
-
-  function navigate(page, tool) {
-    if (page !== activePage) rememberPage(page)
-    showPage(page, tool)
-  }
-
-  usePageHistory(HOME_PAGE, (page) => {
-    if (!currentUser || currentUser.role === 'admin') return
-    showPage(PAGES.includes(page) || page === 'Privacy' ? page : HOME_PAGE)
-  })
-
-  function selectProfile(profileId, source = 'map') {
-    setSelectedProfileId(profileId)
-    if (!profileId) return
-    trackEvent('profile_view', { profile_id: profileId, source })
-    completeGuideStep('alert')
-  }
-
   function openDiscreetMode() {
     stopAlertSound()
     rememberDiscreet(true)
@@ -205,18 +98,7 @@ export default function App() {
     rememberDiscreet(false)
     setDiscreet(false)
     setAppStarted(true)
-    setActivePage('Silent Support')
-  }
-
-  function selectAlertRadius(event) {
-    changeAlertRadius(Number(event.target.value))
-    completeGuideStep('radius')
-  }
-
-  function viewAlert(alert) {
-    trackEvent('alert_view', { profile_id: alert.id, alert_id: alert.eventId })
-    selectProfile(alert.id, 'alert')
-    navigate('Map')
+    navigation.returnToSupport()
   }
 
   function acknowledgePrototype() {
@@ -305,174 +187,22 @@ export default function App() {
     )
   }
 
-  const app = (
-    <div className="alertly-page" data-theme={theme} data-text-size={textSize}>
-      <AppHeader
-        pages={PAGES}
-        user={currentUser}
-        mobile={mobile}
-        activePage={activePage}
-        onNavigate={navigate}
-        onSignOut={() => setConfirmingLogout(true)}
-        safetyTrigger={safetyTrigger}
-        emergencyContact={emergencyContact}
-        onOpenSosLines={openSosLines}
-      />
-
-      {logoutDialog}
-
-      {guideStep !== null && !showPrototype && (
-        <GuidedDemo
-          step={guideStep}
-          page={activePage}
-          mobile={mobile}
-          alertRadius={alertRadius}
-          hasAlerts={alertHistory.length > 0}
-          routeFinished={demo.isDemoFinished}
-          onNavigate={navigate}
-          onKeepRadius={() => completeGuideStep('radius')}
-          onClose={closeGuide}
-        />
-      )}
-
-      {chatActive && activePage !== 'Silent Support' && (
-        <Button className="chat-return" icon="message" onClick={() => {
-          navigate('Silent Support')
-          setSupportView('human')
-        }}>
-          Return to your open chat
-        </Button>
-      )}
-
-      {profileError && (
-        <p className="profile-load-error" role="alert">
-          {profileError}
-        </p>
-      )}
-
-      {activePage === 'Map' && profilesLoading && (
-        <p role="status">Loading profiles...</p>
-      )}
-
-      {activePage === 'Map' && !profilesLoading && !profileError && profiles.length === 0 && (
-        <p role="status">
-          No profiles are currently available.
-        </p>
-      )}
-
-      {activePage === 'About' && (
-        <AboutPage onNavigate={(page, tool) => {
-          navigate(page, tool)
-          window.scrollTo({ top: 0, behavior: 'instant' })
-        }} />
-      )}
-
-      <JourneyCheckIn
-        key={currentUser.id}
-        dialog={checkInDialog}
-        discreet={discreet}
-        legend={activePage === 'Map' ? mapLegend : null}
-        onHelp={() => safetyTrigger.current.open()}
-      />
-      {hasOpenedMap && (
-        <div hidden={activePage !== 'Map'}>
-          <Suspense fallback={<p role="status">Loading map...</p>}>
-            <MapPage
-              initialTool={mapTool}
-              onCheckIn={() => checkInDialog.current.showModal()}
-              legendRef={setMapLegend}
-              mobile={mobile}
-              isVisible={activePage === 'Map'}
-              theme={theme}
-              alertRadius={alertRadius}
-              radiusOptions={ALERT_RADIUS_OPTIONS}
-              onRadiusChange={selectAlertRadius}
-              demo={demo}
-              onToggleDemo={() => {
-                if (isPlaying) stopAlertSound()
-                else {
-                  if (soundEnabled) prepareAlertSound()
-                  completeGuideStep('start')
-                }
-                demo.toggleDemo()
-              }}
-              onResetDemo={resetDemo}
-              currentProximity={currentProximity}
-              alertsEnabled={alertsEnabled}
-              profilesStatus={profilesLoading ? 'loading' : profileError ? 'error' : 'ready'}
-              onRetryProfiles={loadProfiles}
-              visibleProfiles={visibleProfiles}
-              profiles={profiles}
-              selectedProfile={selectedProfile}
-              setSelectedProfileId={selectProfile}
-            />
-          </Suspense>
-        </div>
-      )}
-
-      {activePage === 'Alerts' && (
-        <AlertsHistory
-          alerts={alertHistory}
-          onViewAlert={viewAlert}
-          alertsEnabled={alertsEnabled}
-          onNavigate={navigate}
-          onClearHistory={clearAlerts}
-        />
-      )}
-
-      <div hidden={activePage !== 'Resources'}>
-        <ResourcesPage sosFocusRequest={sosFocusRequest} visible={activePage === 'Resources'} />
-      </div>
-
-      {activePage === 'Education' && (
-        <EducationPage userId={currentUser.id} onOpenResources={() => navigate('Resources')} />
-      )}
-
-      <div hidden={activePage !== 'Silent Support'}>
-        <SilentSupportPage
-          view={supportView}
-          onViewChange={setSupportView}
-          visible={activePage === 'Silent Support' && !discreet}
-          onHide={openDiscreetMode}
-          onOpenSosLines={openSosLines}
-          onChatActiveChange={setChatActive}
-          discreet={discreet}
-        />
-      </div>
-
-      {activePage === 'Privacy' && <PrivacyPage />}
-
-      <div hidden={activePage !== 'Settings'}>
-        <SettingsPage
-          key={currentUser.id}
-          visible={activePage === 'Settings' && !showPrototype && !discreet}
-          textSize={textSize}
-          onTextSizeChange={changeTextSize}
-          contact={emergencyContact}
-          onContactChange={saveEmergencyContact}
-          alertRadius={alertRadius}
-          radiusOptions={ALERT_RADIUS_OPTIONS}
-          onRadiusChange={selectAlertRadius}
-          alertsEnabled={alertsEnabled}
-          onAlertsEnabledChange={changeAlertsEnabled}
-          soundEnabled={soundEnabled}
-          onSoundEnabledChange={changeSoundEnabled}
-          theme={theme}
-          onThemeChange={changeTheme}
-          onOpenPrototype={() => setShowPrototype(true)}
-          onOpenPrivacy={() => {
-            navigate('Privacy')
-            window.scrollTo({ top: 0, behavior: 'instant' })
-          }}
-          onAccountDeleted={handleAccountDeleted}
-          onReplayGuide={() => {
-            replayGuide()
-            navigate('Map')
-          }}
-        />
-      </div>
-    </div>
+  return renderScreen(
+    <AuthenticatedApp
+      session={session}
+      preferences={preferences}
+      contact={contact}
+      guide={guide}
+      navigation={navigation}
+      logoutDialog={logoutDialog}
+      onSignOut={() => setConfirmingLogout(true)}
+      onAccountDeleted={handleAccountDeleted}
+      chatActive={chatActive}
+      setChatActive={setChatActive}
+      discreet={discreet}
+      onHide={openDiscreetMode}
+      showPrototype={showPrototype}
+      onOpenPrototype={() => setShowPrototype(true)}
+    />,
   )
-
-  return renderScreen(app)
 }

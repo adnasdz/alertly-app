@@ -1,3 +1,4 @@
+import ProfilePhoto from '../../components/ProfilePhoto.jsx'
 import './profile-details.css'
 
 const incidentDateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -29,13 +30,11 @@ export default function ProfileDetails({ profile, onClose }) {
   return (
     <section className="profile-details" aria-labelledby="profile-details-title">
       <div className="profile-details__header">
-        <div className="profile-details__avatar" aria-hidden="true">
-          {profile.avatar ? (
-            <img src={profile.avatar} alt="" />
-          ) : (
-            profileNumber
-          )}
-        </div>
+        {profile.avatar ? (
+          <ProfilePhoto className="profile-details__avatar" src={profile.avatar} name={fullName || profile.id} />
+        ) : (
+          <div className="profile-details__avatar" aria-hidden="true">{profileNumber}</div>
+        )}
 
         <div className="profile-details__identity">
           <h3 id="profile-details-title">{fullName || profile.id}</h3>

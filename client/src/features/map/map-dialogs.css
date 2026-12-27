@@ -1,0 +1,28 @@
+.map-dialog {
+  width: min(23rem, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+.map-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.map-dialog :is(h2, h3, p) { margin: 0; }
+.map-dialog[open], .map-dialog form, .assistance-popup {
+  display: grid;
+  gap: .75rem;
+}
+
+.map-options, .map-dialog label, .map-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.map-dialog label { min-height: 40px; }
+.map-dialog input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }

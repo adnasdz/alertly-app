@@ -1,0 +1,92 @@
+#root {
+  text-align: left;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.alertly-page {
+  display: flow-root;
+  --card: var(--surface);
+  --muted: var(--text-2);
+  --rose: var(--accent);
+  --rose-hover: var(--accent-hover);
+  --heading: "Outfit", system-ui, sans-serif;
+  --body: "Source Sans 3", system-ui, sans-serif;
+  background: var(--bg);
+  min-height: 100dvh;
+  color: var(--text);
+  color-scheme: dark;
+  font: 400 1rem / 1.5 var(--body);
+  box-sizing: border-box;
+}
+
+.alertly-page *, .alertly-page :before, .alertly-page :after {
+  box-sizing: border-box;
+}
+
+.alertly-page :is(h1, h2, h3) {
+  color: var(--text);
+  font-family: var(--heading);
+  line-height: 1.2;
+}
+
+:where(.alertly-page) :is(button, input, select) {
+  color: inherit;
+  font: inherit;
+}
+
+.alertly-page :is(button, summary) {
+  cursor: pointer;
+}
+
+.alertly-page :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+:where(.alertly-page) :is(input, select) {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 7px;
+  max-width: 100%;
+  padding: .5rem .65rem;
+}
+
+.alertly-page input::placeholder {
+  color: var(--muted);
+}
+
+.alertly-page > .chat-return {
+  display: flex;
+  flex: none;
+  position: relative;
+  z-index: 1100;
+  margin: .5rem auto;
+  border-color: var(--mint);
+  background: linear-gradient(var(--surface), var(--surface)), var(--bg);
+}
+
+@media (width > 1000px) {
+  .alertly-page:has(> div:not([hidden]) > .map-page) > .chat-return {
+    position: absolute;
+    top: 5.75rem;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+}
+
+@media (width <= 768px) {
+  .alertly-page {
+    --mobile-header: 3.75rem;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  }
+}

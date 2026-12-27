@@ -1,0 +1,38 @@
+.assistance-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--bg);
+}
+
+.assistance-symbol.hospital { background: var(--accent-soft); }
+.assistance-symbol.pharmacy { background: var(--mint); }
+.assistance-marker .assistance-symbol {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--bg);
+  box-shadow: var(--shadow-float);
+}
+
+.map-layout .assistance-popup a { color: var(--blue); }
+.journey-clock.floating {
+  position: fixed;
+  bottom: calc(1rem + var(--safe-bottom, 0px));
+  right: calc(1rem + var(--safe-right, 0px));
+  z-index: 100;
+  background: var(--surface);
+}
+
+.alertly-page .journey-clock {
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  padding: .35rem;
+}
+
+.alertly-page .journey-clock[data-overdue="true"], .map-dialog [role="alert"] {
+  color: var(--accent-soft);
+  font-weight: bold;
+}

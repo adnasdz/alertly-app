@@ -1,0 +1,55 @@
+.prototype-dialog[data-theme="light"],
+.alertly-page[data-theme="light"] {
+  --bg: #fff;
+  --card: var(--surface);
+  --text: #172237;
+  --muted: var(--text-2);
+  --border: #c7d1df;
+  --blue: #315b9b;
+  --surface: #ffffffbc;
+  --text-2: #4d5c73;
+  --mint: #136754;
+  --nav-capsule: #ffffffeb;
+  --glass-panel: #ffffffd9;
+  --glass-border: #17223733;
+  --nav-active: #dcefe9;
+  --shadow-card: 0 4px 14px #1722371f;
+  --accent-soft: var(--accent);
+  --accent-glow: #a4264c40;
+  color-scheme: light;
+  background: var(--page-tint);
+}
+
+html:has(.alertly-page[data-theme="light"]),
+html:has(.alertly-page[data-theme="light"]) body {
+  background: var(--page-tint);
+}
+
+.alertly-page[data-theme="light"] .alertly-wordmark .alertly-wordmark__text {
+  color: var(--text);
+}
+
+.alertly-page[data-theme="light"] .alertly-nav {
+  border-color: var(--border);
+  background: var(--nav-capsule);
+}
+
+.alertly-page[data-theme="light"] .alertly-nav button[aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--nav-active);
+}
+
+.alertly-page[data-theme="light"] .settings-card--contact h3 {
+  color: var(--accent);
+}
+
+.alertly-page[data-theme="light"] .settings-card--alerts h3 {
+  color: var(--mint);
+}
+
+.alertly-page[data-theme="light"] .alertly-header--capsule {
+  color: var(--text);
+  background: var(--nav-capsule);
+  border-color: #bac8da;
+  box-shadow: 0 6px 20px #17223324;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent } from 'react'
+import ProfilePhoto from '../../components/ProfilePhoto.jsx'
 import ProfileHistory from './ProfileHistory.jsx'
 
 const withUnit = (value, unit) => (value ? `${value} ${unit}` : null)
@@ -47,7 +48,7 @@ export default function ProfileCard({ profile, onEdit, onClose }) {
 
         <div className="admin-profile-cover">
           {photo ? (
-            <img className="admin-profile-photo" src={photo} alt="Profile photo" />
+            <ProfilePhoto className="admin-profile-photo" src={photo} name={name} />
           ) : (
             <div className="admin-profile-placeholder">
               <span>
@@ -82,7 +83,7 @@ export default function ProfileCard({ profile, onEdit, onClose }) {
             <p>{profile.modus_operandi || 'No description provided.'}</p>
           </div>
 
-          <ProfileHistory profileId={profile.id} published={profile.published} />
+          <ProfileHistory key={`${profile.id}:${profile.published}`} profileId={profile.id} />
 
           <div className="admin-form-actions">
             <button type="button" onClick={onEdit}>

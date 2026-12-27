@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { adminRequest } from './adminApi.js'
 import { formatDate } from './formatDate.js'
 
 const ACTIONS = {
@@ -13,22 +14,25 @@ const FIELDS = { avatar: 'photo', modus_operandi: 'description' }
 
 const show = (value) => (value === null || value === undefined || value === '' ? 'empty' : String(value))
 
-export default function ProfileHistory({ profileId, published }) {
+export default function ProfileHistory({ profileId }) {
   const [history, setHistory] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    let current = true
+    const controller = new AbortController()
+    const { signal } = controller
 
-    fetch(`/api/admin/profiles/${profileId}/history`, { credentials: 'include' })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error())))
-      .then((data) => current && setHistory(data.history))
-      .catch(() => current && setError('Could not load the change history.'))
+    adminRequest(`/admin/profiles/${profileId}/history`, { signal })
+      .then(({ history }) => {
+        if (!Array.isArray(history)) throw new Error('Invalid change history.')
+        if (!signal.aborted) setHistory(history)
+      })
+      .catch(() => {
+        if (!signal.aborted) setError('Could not load the change history.')
+      })
 
-    return () => {
-      current = false
-    }
-  }, [profileId, published])
+    return () => controller.abort()
+  }, [profileId])
 
   return (
     <div className="admin-profile-description">

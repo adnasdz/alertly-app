@@ -28,8 +28,6 @@ Fonts: **Outfit** (logo, headings 600/700/800) and **Source Sans 3** (everything
 | `--accent` / `--accent-hover` | `#A4264C` / `#A8426E` | Feeling Unsafe? + emergency actions |
 | `--mint` | `#8DDBC4` | active navigation, selected items |
 | `--blue` | `#82AFFF` | focus, links, demo controls |
-| `--capsule-header` | `#000000E7` | capsule header |
-| `--demo-panel` | `#0000009B` | Demo Profiles panel |
 | `--nav-capsule` / `--nav-active` | `#151F33` / `#293D61` | navigation capsule / active item |
 
 ## Pages

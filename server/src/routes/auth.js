@@ -6,17 +6,13 @@ const rateLimit = require('../middleware/rateLimit');
 const { requireAuth } = require('../middleware/auth');
 const { deleteUserSessions } = require('../middleware/sessionStore');
 const { isEmailConfigured, sendWelcomeEmail, sendPasswordResetEmail } = require('../services/emailService');
-const { hashIdentityNumber, encryptIdentityNumber } = require('../services/identityService');
+const { MAX_EMAIL_LENGTH, getPasswordError, isValidEmail, getRegistrationError, getLoginError } = require('../services/authValidation');
+const { registerUser, authenticateUser, startSession, recordAnalyticsEvent } = require('../services/authService');
 const { createReset, resetPassword } = require('../services/passwordResetService');
 const support = require('../services/supportService');
 
 const router = express.Router();
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_EMAIL_LENGTH = 254;
-const MAX_NAME_LENGTH = 60;
-// bcrypt ignores everything after 72 bytes
-const MAX_PASSWORD_BYTES = 72;
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 const loginLimit = rateLimit({
@@ -61,164 +57,18 @@ const resetAddressLimit = rateLimit({
   message: 'Too many reset attempts. Please try again in 15 minutes.'
 });
 
-function getPasswordError(password) {
-  if (password.length < 8) return 'Password must contain at least 8 characters.';
-  if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) return 'Password is too long.';
-  return null;
-}
-
-function isValidEmail(email) {
-  return email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email);
-}
-
-// A new session ID on sign-in prevents session fixation
-function startSession(req, user) {
-  return new Promise((resolve, reject) => {
-    req.session.regenerate((error) => {
-      if (error) return reject(error);
-      req.session.user = user;
-      resolve();
-    });
-  });
-}
-
-// RECORD ANALYTICS EVENT
-function recordAnalyticsEvent(userId, eventType) {
-  try {
-    db.prepare(`
-      INSERT INTO analytics_events
-      (user_id, event_type, event_data)
-      VALUES (?, ?, ?)
-    `).run(
-      userId,
-      eventType,
-      JSON.stringify({})
-    );
-  } catch (error) {
-    // Analytics failure should not interrupt authentication
-    console.error('Could not record analytics event:', error);
-  }
-}
-
 // USER REGISTRATION WITH IDENTITY VERIFICATION
 router.post('/register', registerLimit, async (req, res) => {
   try {
-    const {
-      first_name,
-      last_name,
-      identity_number,
-      email,
-      password
-    } = req.body;
+    const error = getRegistrationError(req.body);
+    if (error) return res.status(400).json({ error });
 
-    if (
-      typeof first_name !== 'string' ||
-      typeof last_name !== 'string' ||
-      typeof identity_number !== 'string' ||
-      typeof email !== 'string' ||
-      typeof password !== 'string' ||
-      !first_name.trim() ||
-      !last_name.trim() ||
-      !identity_number.trim() ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        error: 'First name, last name, identity number, email and password are required.'
-      });
-    }
-
-    const passwordError = getPasswordError(password);
-    if (passwordError) return res.status(400).json({ error: passwordError });
-
-    if (first_name.trim().length > MAX_NAME_LENGTH || last_name.trim().length > MAX_NAME_LENGTH) {
-      return res.status(400).json({
-        error: `Names can contain at most ${MAX_NAME_LENGTH} characters.`
-      });
-    }
-
-    if (!isValidEmail(email.trim())) {
-      return res.status(400).json({
-        error: 'Enter a valid email address.'
-      });
-    }
-
-    const normalizedFirstName = first_name.trim();
-    const normalizedLastName = last_name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const identityHash = hashIdentityNumber(identity_number);
-
-    const existingUser = db.prepare(
-      'SELECT id FROM users WHERE email = ?'
-    ).get(normalizedEmail);
-
-    if (existingUser) {
+    const user = registerUser(req.body);
+    if (!user) {
       return res.status(409).json({
         error: 'Email is already registered.'
       });
     }
-
-    const passwordHash = bcrypt.hashSync(password, 10);
-
-    const registerUser = db.transaction(() => {
-      const identityRecord = db.prepare(`
-        SELECT id
-        FROM demo_identity_records
-        WHERE first_name = ? COLLATE NOCASE
-          AND last_name = ? COLLATE NOCASE
-          AND identity_number_hash = ?
-          AND used_by_user_id IS NULL
-      `).get(
-        normalizedFirstName,
-        normalizedLastName,
-        identityHash
-      );
-
-      if (!identityRecord) {
-        const error = new Error('Identity verification failed.');
-        error.status = 403;
-        throw error;
-      }
-
-      const fullName =
-        `${normalizedFirstName} ${normalizedLastName}`;
-
-      const result = db.prepare(`
-        INSERT INTO users (name, email, password_hash, role)
-        VALUES (?, ?, ?, 'user')
-      `).run(
-        fullName,
-        normalizedEmail,
-        passwordHash
-      );
-
-      const updateIdentity = db.prepare(`
-        UPDATE demo_identity_records
-        SET used_by_user_id = ?,
-            used_at = CURRENT_TIMESTAMP,
-            identity_number_encrypted = ?
-        WHERE id = ?
-          AND used_by_user_id IS NULL
-      `).run(
-        result.lastInsertRowid,
-        encryptIdentityNumber(identity_number),
-        identityRecord.id
-      );
-
-      if (updateIdentity.changes !== 1) {
-        throw new Error('Identity record could not be reserved.');
-      }
-
-      return {
-        id: result.lastInsertRowid,
-        name: fullName,
-        email: normalizedEmail,
-        role: 'user'
-      };
-    });
-
-    const user = registerUser();
 
     await startSession(req, user);
 
@@ -258,43 +108,17 @@ router.post('/register', registerLimit, async (req, res) => {
 // USER LOGIN
 router.post('/login', loginAddressLimit, loginLimit, async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const error = getLoginError(req.body);
+    if (error) return res.status(400).json({ error });
 
-    if (
-      typeof email !== 'string' ||
-      typeof password !== 'string' ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        error: 'Email and password are required.'
-      });
-    }
-
-    if (!isValidEmail(email.trim())) {
-      return res.status(400).json({
-        error: 'Enter a valid email address.'
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const user = db.prepare(
-      'SELECT * FROM users WHERE email = ?'
-    ).get(normalizedEmail);
-
-    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    const user = authenticateUser(req.body.email, req.body.password);
+    if (!user) {
       return res.status(401).json({
         error: 'Invalid email or password.'
       });
     }
 
-    await startSession(req, {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role
-    });
+    await startSession(req, user);
 
     // Record successful login
     recordAnalyticsEvent(user.id, 'user_login');

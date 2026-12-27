@@ -1,6 +1,76 @@
 /* Without this the page jumps when the open panel closes, and the click misses its button */
 .safety-panel {
   overflow-anchor: none;
+  justify-self: end;
+  position: relative;
+}
+
+.safety-panel summary {
+  background: var(--rose);
+  color: var(--on-accent);
+  border: 1px solid #ffffff3d;
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px rgb(164 38 76 / 25%), 0 4px 14px rgb(164 38 76 / 40%);
+  padding: .55rem .8rem;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+  list-style: none;
+  display: block;
+}
+
+.safety-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.safety-panel summary:hover,
+.safety-panel[open] summary {
+  background: var(--rose-hover);
+  box-shadow: 0 0 0 4px rgb(164 38 76 / 32%), 0 6px 18px rgb(164 38 76 / 50%);
+}
+
+.safety-panel__content {
+  width: min(290px, 88vw);
+  padding: 1rem;
+  position: absolute;
+  top: calc(100% + .65rem);
+  right: 0;
+  border: 1px solid var(--border);
+  background: linear-gradient(var(--card), var(--card)), var(--bg);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 28px #00000059;
+}
+
+.safety-panel__content h2 {
+  margin: 0 0 .75rem;
+  font-size: 1.1rem;
+}
+
+.alertly-header > .safety-panel {
+  justify-self: start;
+}
+
+.alertly-header .safety-panel__content {
+  left: 0;
+  right: auto;
+}
+
+.alertly-header .safety-panel summary {
+  padding: .65rem .9rem;
+}
+
+.alertly-header--capsule > .safety-panel {
+  justify-self: end;
+}
+
+.alertly-header--capsule .safety-panel summary {
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+}
+
+.alertly-header--capsule .safety-panel__content {
+  left: auto;
+  right: 0;
 }
 
 .alertly-header .safety-panel .safety-panel__content {

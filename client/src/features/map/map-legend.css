@@ -1,0 +1,53 @@
+.demo-legend .journey-clock { order: -1; min-height: 38px; }
+.route-swatch { width: 1.4rem; border-top: 3px dashed currentColor; }
+.route-swatch[data-selected="true"] { border-top: 5px solid currentColor; }
+
+.demo-legend {
+  max-height: 10rem;
+  overflow: auto;
+  display: grid;
+  left: var(--map-left);
+  max-width: calc(100% - var(--map-left) - var(--toolbar-right) - var(--toolbar-width) - .5rem);
+  padding: .65rem .85rem;
+  gap: .15rem;
+  color: var(--text);
+}
+
+.demo-legend__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.demo-legend__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.demo-legend__dot--profile {
+  background: var(--accent);
+}
+
+.demo-legend__status {
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.demo-legend__status[data-within-radius="true"] {
+  color: var(--accent-soft);
+}
+
+.demo-route-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  color: var(--muted);
+}
+
+.demo-route-status button {
+  min-height: 34px;
+  padding: 0.25rem 0.6rem;
+}
