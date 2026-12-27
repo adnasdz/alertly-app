@@ -89,11 +89,22 @@ export default function MapPage({
     planner.findRoute()
   }
 
-  function finishRoute() {
+  function restoreDefaultView() {
     onResetDemo()
     setSelectedProfileId(null)
     setResetViewRequest((request) => request + 1)
+  }
+
+  function finishRoute() {
+    restoreDefaultView()
     closePlanner()
+  }
+
+  function resetMap() {
+    restoreDefaultView()
+    planner.close()
+    setAssistance([])
+    if (demoOpen) closeDemo()
   }
 
   if (demoOpen && (!isVisible || !mobile)) setDemoOpen(false)
@@ -347,13 +358,11 @@ export default function MapPage({
           )}
           <div className="demo-toolbar__actions">
             {showDemo && (
-              <>
-                <Button className="demo-toolbar__start" disabled={isDemoFinished || demoRouteStatus !== 'ready'} onClick={onToggleDemo}>
-                  {demoButtonLabel}
-                </Button>
-                <Button onClick={onResetDemo}>Reset</Button>
-              </>
+              <Button className="demo-toolbar__start" disabled={isDemoFinished || demoRouteStatus !== 'ready'} onClick={onToggleDemo}>
+                {demoButtonLabel}
+              </Button>
             )}
+            <Button onClick={resetMap}>Reset</Button>
           </div>
         </div>
       </section>

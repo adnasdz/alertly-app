@@ -31,7 +31,13 @@ function SyncMapView({ isVisible, resetViewRequest }) {
   }, [isVisible, map])
 
   useEffect(() => {
-    if (resetViewRequest) map.setView(INITIAL_CENTER, INITIAL_ZOOM, { animate: false })
+    if (!resetViewRequest) return
+    const restore = () => map.setView(INITIAL_CENTER, INITIAL_ZOOM, { animate: false })
+    map.stop()
+    // Leaflet cannot cancel a zoom animation, and its end would override the restored view.
+    if (map._animatingZoom) map.once('zoomend', restore)
+    else restore()
+    return () => map.off('zoomend', restore)
   }, [map, resetViewRequest])
 
   return null
