@@ -58,7 +58,7 @@ useEffect(() => {
           humanActive={isActiveStatus(human.status)}
         />
       ) : (
-        <Button className={styles.back} onClick={() => onViewChange("menu")}>
+        <Button onClick={() => onViewChange("menu")}>
           All options
         </Button>
       )}

@@ -16,9 +16,9 @@
 .notice {
   max-width: 62ch;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--blue);
-  border-radius: var(--radius-sm);
+  border-inline-start: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--blue) 8%, var(--surface));
   color: var(--text-2);
 }
 

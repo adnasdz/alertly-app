@@ -5,11 +5,9 @@
   justify-content: space-between;
   gap: 1rem 1.5rem;
   padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-md);
-  background: linear-gradient(90deg, rgb(164 38 76 / 14%), transparent 45%), var(--surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
 }
 
 .notice > div {
@@ -17,9 +15,8 @@
 }
 
 .hint {
-  margin-top: 0.6rem;
+  margin-top: 0.4rem;
   color: var(--accent-soft);
-  font-size: 1.2rem;
   font-weight: 700;
 }
 
@@ -33,41 +30,48 @@
 }
 
 .option {
+  --tone: var(--blue);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--blue);
-  border-radius: var(--radius-md);
+  border-top: 3px solid var(--tone);
+  border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition: border-color 0.15s;
 }
 
 .option:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card), 0 0 0 1px var(--border);
-}
-
-.option[data-option="assistant"] {
-  border-top-color: var(--mint);
+  border-color: var(--tone);
 }
 
 .option[data-option="human"] {
-  border-top-color: var(--accent);
+  --tone: var(--accent-soft);
 }
 
-.option[data-option="discreet"] {
-  border-top-color: var(--blue);
+.option[data-option="assistant"] {
+  --tone: var(--mint);
 }
 
-.option h3 {
+.head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+}
+
+.option h3 {
   margin: 0;
   font-size: 1.25rem;
 }
@@ -78,12 +82,22 @@
 }
 
 .tag {
-  color: var(--mint);
-  font: 700 0.9rem var(--font-body);
+  padding: 0.15rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--tone);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 @media (max-width: 800px) {
   .options {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .option {
+    border-top-color: CanvasText;
   }
 }

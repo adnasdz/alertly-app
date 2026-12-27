@@ -1,10 +1,12 @@
 import { Button } from "../../components/ui/Button";
+import { Icon } from "../../components/ui/Icon";
 import styles from "./SupportMenu.module.css";
 
 export function SupportMenu({ onSelect, onHide, assistantStarted, humanActive }) {
   const options = [
     {
       id: "human",
+      icon: "headset",
       title: "Human Support",
       text: "Text with a real support operator when you can’t speak.",
       action: humanActive ? "Return to conversation" : "Open Human Support",
@@ -12,6 +14,7 @@ export function SupportMenu({ onSelect, onHide, assistantStarted, humanActive })
     },
     {
       id: "assistant",
+      icon: "message",
       title: "AI Safety Assistant",
       tag: "Fastest",
       text: "Immediate automated safety guidance. It is a rule-based assistant, not a person.",
@@ -20,6 +23,7 @@ export function SupportMenu({ onSelect, onHide, assistantStarted, humanActive })
     },
     {
       id: "discreet",
+      icon: "shield",
       title: "Discreet Mode",
       text: "Switch straight to a neutral puzzle game.",
       action: "Play now",
@@ -43,10 +47,13 @@ export function SupportMenu({ onSelect, onHide, assistantStarted, humanActive })
       <ul className={styles.options}>
         {options.map((option) => (
           <li key={option.id} className={styles.option} data-option={option.id}>
-            <h3>
-              {option.title}
+            <div className={styles.head}>
+              <span className={styles.icon}>
+                <Icon name={option.icon} />
+              </span>
               {option.tag && <span className={styles.tag}>{option.tag}</span>}
-            </h3>
+            </div>
+            <h3>{option.title}</h3>
             <p>{option.text}</p>
             <Button
               variant={option.id === "discreet" ? "secondary" : "primary"}
