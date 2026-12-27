@@ -1,6 +1,6 @@
 # Alertly client (React + Vite)
 
-Silent Support page. No UI library, no CSS framework: plain CSS with **CSS Modules**.
+Styling and routing notes. Setup is in the [main README](../readme.md). No UI library, no CSS framework: plain CSS, mostly **CSS Modules**.
 
 ## Styling: three layers
 
@@ -29,34 +29,19 @@ Fonts: **Outfit** (logo, headings 600/700/800) and **Source Sans 3** (everything
 | `--mint` | `#8DDBC4` | active navigation, selected items |
 | `--blue` | `#82AFFF` | focus, links, demo controls |
 | `--capsule-header` | `#000000E7` | capsule header |
-| `--demo-panel` | `#0000009B` | Demo Profiles panel (not on this page yet) |
+| `--demo-panel` | `#0000009B` | Demo Profiles panel |
 | `--nav-capsule` / `--nav-active` | `#151F33` / `#293D61` | navigation capsule / active item |
 
-## Structure
+## Pages
 
-```
-src/
-  main.jsx, App.jsx
-  styles/                 tokens.css, base.css
-  components/
-    ui/                   Button, ButtonRow, Card, Eyebrow, Icon, StatusMessage, TextField
-    layout/               SiteHeader, SkipLink
-  features/silent-support/
-    SilentSupportPage.jsx           page layout
-    SosBanner.jsx                   "Feeling Unsafe?" + Call Police
-    EmergencyContactCard.jsx        state machine: view | form | confirm
-      EmptyContact / ContactSummary / ContactForm / DeleteConfirm
-    SupportResourcesSection.jsx     filter + list
-      ResourceItem.jsx
-    CallPoliceFab.jsx               floating call button (phones)
-    resourcesData.js                the helplines and guides (edit content here)
-    constants.js                    POLICE_NUMBER
-    contact.js, useSavedContact.js  validation, formatting, localStorage
-```
+There is no router. `App.jsx` keeps the open page in state, and `usePageHistory.js` connects it to the
+browser's Back and Forward buttons. The address stays the same on purpose, so page names such as
+Silent Support do not appear in the browser history.
 
 ## Before launch
-- Confirm the numbers are current: 122 (Police), 1265 (FBiH), 1264 (Republika Srpska), 033 222 000 (Sarajevo Canton).
-- Police number lives in `constants.js`; helplines and guides live in `resourcesData.js`.
+
+- Check every helpline against its source, then update `HELPLINES_CHECKED` in `src/features/resources/resourcesData.js`.
+- Police and ambulance numbers live in `src/features/safety/constants.js`.
 
 ## Walking-route planner
 
@@ -80,7 +65,7 @@ Keep private credentials on a service you control. For end-user use of the publi
 fair-use and identification guidance](https://github.com/valhalla/valhalla#demo-server).
 
 Alertly requests [pedestrian route geometry and polygon exclusions](https://github.com/valhalla/valhalla/blob/master/docs/docs/api/route/api-reference.md)
-and checks the returned geometry against all 20 simulated circles. Circles containing
+and checks the returned geometry against all simulated circles. Circles containing
 either endpoint remain part of evaluation but are omitted from the exclusion request.
 If the constrained request yields no fully avoiding path or the provider rejects the
 polygon count or perimeter, Alertly checks the ordinary route and any alternatives

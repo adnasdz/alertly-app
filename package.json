@@ -2,12 +2,19 @@
   "name": "alertly-app",
   "version": "1.0.0",
   "description": "Web Application Development team project.",
-  "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "setup": "npm install --prefix server && npm run migrate && npm run seed",
+    "dev": "node scripts/dev.js",
+    "build": "npm run build --workspace client",
+    "start": "npm start --prefix server",
+    "migrate": "npm run migrate --prefix server",
+    "seed": "npm run seed --prefix server",
+    "make-admin": "npm run make-admin --prefix server --",
+    "test": "npm test --prefix server && npm test --workspace client",
+    "lint": "npm run lint --workspace client"
   },
   "repository": {
     "type": "git",
@@ -24,7 +31,5 @@
   "workspaces": [
     "client"
   ],
-  "dependencies": {
-    "multer": "^2.5.0"
-  }
+  "private": true
 }

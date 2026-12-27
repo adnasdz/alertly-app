@@ -7,6 +7,11 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="Alertly: safety map, proximity alerts and quick access to support." />
     <title>Alertly</title>
+    <script>
+      try {
+        if (sessionStorage.getItem("view.game") === "true") document.title = "Tile Match";
+      } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/alertly-sign.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
