@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { MessageList } from '../silent-support/MessageList'
 
@@ -45,7 +45,7 @@ export default function HumanSupportAdmin({ user }) {
     }
   }
 
-  function formatMessages(items) {
+  function formatMessages(items, conversation = selected) {
     return items.map((item) => ({
       id: item.id,
       from: item.sender === 'user'
@@ -55,8 +55,8 @@ export default function HumanSupportAdmin({ user }) {
           : 'system',
       text: item.message,
       author: item.sender === 'user'
-        ? selected?.userName || 'User'
-        : user?.name || 'You',
+        ? conversation?.userName || 'User'
+        : conversation?.operator?.name || user?.name || 'You',
       sentAt: new Date(
         item.sentAt?.endsWith('Z') ? item.sentAt : `${item.sentAt}Z`
       ),
@@ -78,6 +78,7 @@ export default function HumanSupportAdmin({ user }) {
                 ...previous,
                 status: data.status,
                 operator: data.operator,
+                operatorId: data.operatorId,
               }
             : previous
         )
@@ -114,7 +115,7 @@ export default function HumanSupportAdmin({ user }) {
       if (selectedId.current !== conversation.id) return
 
       setSelected(data)
-      setMessages(formatMessages(data.messages || []))
+      setMessages(formatMessages(data.messages || [], data))
 
       lastMessageId.current = Math.max(
         0,
@@ -137,7 +138,7 @@ export default function HumanSupportAdmin({ user }) {
       })
 
       setSelected(data)
-      setMessages(formatMessages(data.messages || []))
+      setMessages(formatMessages(data.messages || [], data))
 
       lastMessageId.current = Math.max(
         0,
@@ -216,21 +217,32 @@ export default function HumanSupportAdmin({ user }) {
     }
   }
 
-  useEffect(() => {
-    loadConversations()
+  const refreshConversations = useEffectEvent(loadConversations)
+  const refreshMessages = useEffectEvent(loadMessages)
 
-    const interval = setInterval(loadConversations, 2000)
-    return () => clearInterval(interval)
+  useEffect(() => {
+    const refresh = () => refreshConversations()
+    const first = setTimeout(refresh)
+    const interval = setInterval(refresh, 2000)
+
+    return () => {
+      clearTimeout(first)
+      clearInterval(interval)
+    }
   }, [])
 
   useEffect(() => {
     if (!selected?.id) return
 
     const id = selected.id
-    const interval = setInterval(() => loadMessages(id), 2000)
+    const interval = setInterval(() => refreshMessages(id), 2000)
 
     return () => clearInterval(interval)
   }, [selected?.id])
+
+  const listItem = conversations.find((item) => item.id === selected?.id)
+  const isMine = selected?.operatorId === user?.id
+  const canTakeOver = selected?.status === 'connected' && !isMine && listItem?.canOpen
 
   const statusLabel = (status) => {
     if (status === 'waiting') return 'Waiting'
@@ -241,31 +253,31 @@ export default function HumanSupportAdmin({ user }) {
   return (
     <section className="human-support-admin">
       <h2>Human Support</h2>
-      <p>Manage conversations with users requesting silent support.</p>
+      <p>
+        Demo chats with the project team. Users see “available” while this tab is open,
+        so close it when nobody can answer.
+      </p>
 
       {error && (
-        <p role="alert" style={{ color: '#dc2626' }}>
+        <p role="alert" className="admin-error">
           {error}
         </p>
       )}
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(220px, 1fr) 2fr',
-        gap: '20px',
-        marginTop: '20px',
-      }}>
-        <div>
+      <div className="admin-support">
+        <div className="admin-support__list">
           <h3>Conversations</h3>
 
           {conversations.length === 0 && (
-            <p>No support requests yet.</p>
+            <p>No support requests yet. New ones appear here automatically.</p>
           )}
 
           {conversations.map((conversation) => (
             <button
               key={conversation.id}
               type="button"
+              disabled={!conversation.canOpen}
+              aria-pressed={selected?.id === conversation.id}
               onClick={() => openConversation(conversation)}
               style={{
                 display: 'block',
@@ -279,7 +291,9 @@ export default function HumanSupportAdmin({ user }) {
                   : '1px solid var(--border)',
                 background: 'var(--bg)',
                 color: 'var(--text)',
-                cursor: 'pointer',
+                cursor: conversation.canOpen ? 'pointer' : 'not-allowed',
+                opacity: conversation.canOpen ? 1 : 0.7,
+                overflowWrap: 'anywhere',
               }}
             >
               <strong>{conversation.userName || 'User'}</strong>
@@ -317,6 +331,14 @@ export default function HumanSupportAdmin({ user }) {
                 />
                 {statusLabel(conversation.status)}
               </span>
+              {conversation.operator && (
+                <>
+                  <br />
+                  <small>
+                    {conversation.operatorId === user?.id ? 'Assigned to you' : `Assigned to ${conversation.operator.name}`}
+                  </small>
+                </>
+              )}
             </button>
           ))}
         </div>
@@ -325,6 +347,7 @@ export default function HumanSupportAdmin({ user }) {
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-md)',
           padding: '18px',
+          minWidth: 0,
           minHeight: '350px',
           display: 'flex',
           flexDirection: 'column',
@@ -335,7 +358,7 @@ export default function HumanSupportAdmin({ user }) {
             <p>Select a conversation to open it.</p>
           ) : (
             <>
-              <h3>{selected.userName || 'User conversation'}</h3>
+              <h3 style={{ overflowWrap: 'anywhere' }}>{selected.userName || 'User conversation'}</h3>
 
               {/* Status indicator */}
               <div
@@ -373,7 +396,7 @@ export default function HumanSupportAdmin({ user }) {
                 />
 
                 {selected.status === 'connected'
-                  ? `Connected with ${selected.userName || 'User'}`
+                  ? `Connected · ${isMine ? 'assigned to you' : `assigned to ${selected.operator?.name || 'another operator'}`}`
                   : selected.status === 'waiting'
                     ? 'Waiting'
                     : 'Ended'}
@@ -396,17 +419,21 @@ export default function HumanSupportAdmin({ user }) {
                 />
               </div>
 
-              {selected.status === 'waiting' && (
+              {canTakeOver && (
+                <p>{selected.operator?.name || 'The assigned operator'} is offline. You can take over this chat.</p>
+              )}
+
+              {(selected.status === 'waiting' || canTakeOver) && (
                 <Button
                   variant="primary"
                   disabled={loading}
                   onClick={acceptConversation}
                 >
-                  Accept conversation
+                  {canTakeOver ? 'Take over conversation' : 'Accept conversation'}
                 </Button>
               )}
 
-              {selected.status === 'connected' && (
+              {selected.status === 'connected' && isMine && (
                 <>
                   <form
                     onSubmit={sendMessage}
@@ -419,6 +446,7 @@ export default function HumanSupportAdmin({ user }) {
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       placeholder="Write a reply..."
+                      aria-label="Your reply"
                       maxLength={2000}
                       style={{
                         flex: 1,
