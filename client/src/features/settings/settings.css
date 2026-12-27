@@ -103,6 +103,12 @@ html:has(.alertly-page[data-text-size="large"]) { font-size: 112.5%; }
   gap: 1rem;
   align-items: center;
 }
+.settings-card--privacy {
+  --settings-accent: var(--accent-soft);
+  grid-column: 1 / -1;
+}
+.settings-toggle + .settings-toggle { margin-top: .75rem; }
+.settings-toggle + .settings-field__hint { margin-top: .5rem; }
 .settings-card--prototype .settings-card__header { flex: 1 1 24rem; margin: 0; }
 @media (min-width: 800px) {
   .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

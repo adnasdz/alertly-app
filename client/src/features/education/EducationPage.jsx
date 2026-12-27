@@ -132,7 +132,7 @@ function Questions({ onOpenResources }) {
       <details>
         <summary>Are the profiles on the Alertly map real?<Icon name="chevron" /></summary>
         <p>
-          A proximity alert means a map marker entered the selected radius along the route.
+          No. Every profile is an invented person with an invented conviction. A proximity alert means a map marker entered the selected radius along the route.
           It does not assess the safety of a real location.
         </p>
       </details>
@@ -189,7 +189,7 @@ export default function EducationPage({ onOpenResources, userId }) {
         <h2 id="education-heading">{title}</h2>
         <Content onOpenResources={onOpenResources} />
       </section>
-      <SafetyChecklist key={userId} userId={userId} />
+      {userId && <SafetyChecklist key={userId} userId={userId} />}
     </main>
   )
 }

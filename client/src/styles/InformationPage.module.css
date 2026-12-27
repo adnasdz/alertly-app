@@ -200,3 +200,14 @@
   .choices button[aria-pressed="true"] { border-color: Highlight; }
   .lesson { border-top-color: Highlight; }
 }
+
+.stack { display: grid; gap: 1rem; }
+
+.facts {
+  display: grid;
+  gap: .6rem;
+  max-width: 70ch;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+}

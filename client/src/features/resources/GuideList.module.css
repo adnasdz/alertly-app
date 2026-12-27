@@ -19,7 +19,7 @@
 }
 
 /* Accent colour per group: mint for urgent guides, blue for the rest */
-.group:first-child {
+.group {
   --tone: var(--mint);
 }
 
@@ -131,4 +131,9 @@
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.note {
+  margin-bottom: 1.5rem;
+  color: var(--text-2);
 }

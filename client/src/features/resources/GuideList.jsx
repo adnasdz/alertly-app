@@ -35,14 +35,21 @@ export function GuideList({ ids }) {
       </ul>
     );
   }
-  return GUIDE_GROUPS.map(({ title, guides }) => (
-    <section key={title} className={styles.group}>
-      <h3 className={styles.heading}>{title}</h3>
-      <ul className={styles.grid}>
-        {guides.map((guide) => (
-          <GuideCard key={guide.id} {...guide} />
-        ))}
-      </ul>
-    </section>
-  ));
+  return (
+    <>
+      <p className={styles.note}>
+        General guidance written by the Alertly student team. It has not been reviewed by safety professionals.
+      </p>
+      {GUIDE_GROUPS.map(({ title, guides }) => (
+        <section key={title} className={styles.group}>
+          <h3 className={styles.heading}>{title}</h3>
+          <ul className={styles.grid}>
+            {guides.map((guide) => (
+              <GuideCard key={guide.id} {...guide} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
 }

@@ -252,3 +252,8 @@
   text-align: center;
 }
 .match a[href^="tel:"]:hover { border-color: var(--mint); }
+
+.checked {
+  margin-top: 1.5rem;
+  color: var(--text-2);
+}

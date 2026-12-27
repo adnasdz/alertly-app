@@ -1,0 +1,33 @@
+.dialog {
+  width: min(26rem, calc(100% - 2rem));
+  margin: auto;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--surface), var(--surface)), var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+}
+
+.dialog[open] {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.dialog::backdrop {
+  background: #000a;
+}
+
+.dialog h2 {
+  font-size: 1.35rem;
+}
+
+.dialog p {
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.dialog .error {
+  color: var(--accent-soft);
+  font-weight: 700;
+}

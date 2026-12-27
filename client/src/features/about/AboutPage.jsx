@@ -77,7 +77,7 @@ const stages = [
 const questions = [
   ['How does Alertly work?', 'Alertly combines an interactive map, simulated proximity alerts, route comparison and support information. You can explore a fictional journey and learn how the prototype would work without tracking real threats.'],
   ['Are the profiles real?', 'No. Profile names, descriptions, markers and alerts are fictional demonstration data. They are not accusations or records about real people, locations or incidents.'],
-  ['What about privacy?', 'Use demo information only. Avoid sharing sensitive personal details or real locations in the prototype. A real deployment would require verified data, clear consent, strict access controls and a defined retention policy.'],
+  ['What about privacy?', 'Use demo information only. Avoid sharing sensitive personal details or real locations in the prototype. Settings has a full privacy page and lets you delete your chats or account. A real deployment would require verified data, clear consent, strict access controls and a defined retention policy.'],
   ['Can I rely on Alertly in an emergency?', 'No. Alertly is a student prototype, not a live monitoring or emergency-response service. It does not contact police or emergency services. If you are in immediate danger, contact local emergency services directly.'],
   ['Who is Alertly for?', 'Alertly is designed for anyone exploring personal safety information and accessible support, regardless of gender.']
 ]

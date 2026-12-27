@@ -422,6 +422,26 @@ html:has(.alertly-page[data-theme="light"]) body {
   box-shadow: 0 6px 20px #17223324;
 }
 
+.alertly-page > .chat-return {
+  display: flex;
+  flex: none;
+  position: relative;
+  z-index: 1100;
+  margin: .5rem auto;
+  border-color: var(--mint);
+  background: linear-gradient(var(--surface), var(--surface)), var(--bg);
+}
+
+@media (width > 1000px) {
+  .alertly-page:has(> div:not([hidden]) > .map-page) > .chat-return {
+    position: absolute;
+    top: 5.75rem;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+}
+
 /* Authenticated user controls in the header */
 .alertly-header__actions {
   display: flex;

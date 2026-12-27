@@ -1,12 +1,13 @@
 import { Button } from '../../components/ui/Button.jsx'
 import { Icon } from '../../components/ui/Icon.jsx'
-import { HELPLINES, PRIMARY_HELPLINE, YOUTH_LINE } from './resourcesData.js'
+import { HELPLINES, HELPLINES_CHECKED, PRIMARY_HELPLINE, YOUTH_LINE } from './resourcesData.js'
+import { POLICE_NUMBER } from '../safety/constants.js'
 import styles from './HelplineList.module.css'
 
 const services = [PRIMARY_HELPLINE, ...HELPLINES, YOUTH_LINE]
 
 function ServiceCard({ service }) {
-  const { name, region, icon, description, number, tel, hours, source, schedule, network, alternate } = service
+  const { name, region, icon, description, number, tel, hours, source, sourceLabel = 'Source', schedule, network, alternate } = service
   return (
     <li className={styles.match}>
       <div className={styles.matchHead}>
@@ -19,7 +20,7 @@ function ServiceCard({ service }) {
       <p>{description}</p>
       <p className={styles.hours}><Icon name="clock" />{hours}</p>
       <div className={styles.links}>
-        <a href={source} target="_blank" rel="noreferrer">Official source</a>
+        <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
         {schedule && <a href={schedule} target="_blank" rel="noreferrer">Hours (PDF)</a>}
       </div>
       <Button icon="phone" href={`tel:${tel}`} aria-label={`Call ${name}, ${region}, ${number}`}>
@@ -59,7 +60,7 @@ function FeaturedHelpline({ name, region, number, tel, description, hours, sourc
             <li key={tag}>{tag}</li>
           ))}
         </ul>
-        <a className={styles.featuredSource} href={source} target="_blank" rel="noreferrer">Official source</a>
+        <a className={styles.featuredSource} href={source} target="_blank" rel="noreferrer">Source</a>
       </div>
 
       <a className={styles.featuredCall} href={`tel:${tel}`} aria-label={`Call ${name}, ${number}`}>
@@ -75,7 +76,7 @@ function FeaturedHelpline({ name, region, number, tel, description, hours, sourc
   );
 }
 
-function HelplineCard({ name, region, number, tel, icon, description, hours, source, network, alternate, schedule }) {
+function HelplineCard({ name, region, number, tel, icon, description, hours, source, sourceLabel = 'Source', network, alternate, schedule }) {
   return (
     <li className={styles.card}>
       <div className={styles.cardHead}>
@@ -93,7 +94,7 @@ function HelplineCard({ name, region, number, tel, icon, description, hours, sou
 
       <p className={styles.cardRegion}>{hours}{network && ` · ${network}`}</p>
       <div className={styles.links}>
-        <a href={source} target="_blank" rel="noreferrer">Official source</a>
+        <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
         {schedule && <a href={schedule} target="_blank" rel="noreferrer">Hours (PDF)</a>}
       </div>
       {alternate && (
@@ -126,6 +127,10 @@ export function HelplineList({ numbers }) {
       <ul className={styles.grid}>
         <HelplineCard {...YOUTH_LINE} />
       </ul>
+      <p className={styles.checked}>
+        Numbers last checked against their sources on {HELPLINES_CHECKED}. We did not make test calls.
+        Numbers can change, so call {POLICE_NUMBER} if a line does not answer and you are in danger.
+      </p>
     </>
   );
 }

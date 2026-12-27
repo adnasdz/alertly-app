@@ -1,0 +1,47 @@
+.guide {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  width: min(960px, calc(100% - 1rem));
+  margin: 0.5rem auto;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--mint);
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--surface), var(--surface)), var(--bg);
+  font-size: 0.95rem;
+}
+
+.text {
+  flex: 1 1 14rem;
+}
+
+.text p {
+  color: var(--text-2);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions button {
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+}
+
+/* On wide screens the map fills the page, so the guide sits between the legend and the toolbar. */
+@media (width > 1000px) {
+  :global(.alertly-page:has(> div:not([hidden]) > .map-page)) .guide {
+    position: absolute;
+    right: 27rem;
+    bottom: 2rem;
+    left: 17rem;
+    z-index: 1100;
+    width: auto;
+    max-width: 24rem;
+    margin: 0 auto;
+    box-shadow: var(--shadow-float);
+  }
+}

@@ -1,8 +1,11 @@
 import { POLICE_NUMBER } from "../safety/constants.js";
 
+/** Change this only after opening every source below and checking its number, region and hours. */
+export const HELPLINES_CHECKED = "27 December 2026";
+
 export const PRIMARY_HELPLINE = {
   name: "SOS Sarajevo",
-  region: "Sarajevo Canton",
+  region: "Sarajevo Canton and beyond",
   number: "033 222 000",
   tel: "033222000",
   description:
@@ -19,7 +22,7 @@ export const HELPLINES = [
     number: POLICE_NUMBER,
     tel: POLICE_NUMBER,
     icon: "siren",
-    hours: "Emergency line · nationwide hours not confirmed",
+    hours: "Emergency line · hours not stated in the source",
     source: "https://www.gov.uk/foreign-travel-advice/bosnia-and-herzegovina/getting-help",
     description: "Immediate danger. Urgent on-the-spot intervention.",
   },
@@ -29,7 +32,8 @@ export const HELPLINES = [
     number: "1265",
     tel: "1265",
     hours: "24 hours",
-    source: "https://fld.ba/assets/files/h9PCvT1uoA-brosura-pdf.pdf#page=24",
+    source: "https://www.slobodnaevropa.org/a/bih-federacija-bosna-hercegovina-sos-linija-zrtve-nasilja-pomoc/33816773.html",
+    sourceLabel: "Source: Radio Free Europe, July 2026",
     icon: "headset",
     description:
       "Domestic violence support, information about protection and referrals to local services.",

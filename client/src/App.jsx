@@ -1,30 +1,39 @@
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import AdminDashboard from './features/admin/AdminDashboard.jsx'
-import AboutPage from './features/about/AboutPage.jsx'
-import { useDemoRoute } from './features/map/useDemoRoute.js'
-import AlertsHistory from './features/alerts/AlertsHistory.jsx'
-import EducationPage from './features/education/EducationPage.jsx'
-import MapPage from './features/map/MapPage.jsx'
-import JourneyCheckIn from './features/map/JourneyCheckIn.jsx'
-import { distanceInMeters } from './features/map/distance.js'
-import SafetyPanel from './features/safety/SafetyPanel.jsx'
-import SettingsPage from './features/settings/SettingsPage.jsx'
+import { useEffect, useRef, useState } from 'react'
+import AppHeader from './components/AppHeader.jsx'
+import ConfirmDialog from './components/ConfirmDialog.jsx'
 import PrototypeDialog from './components/PrototypeDialog.jsx'
-import ResourcesPage from './features/resources/ResourcesPage.jsx'
+import { Button } from './components/ui/Button.jsx'
+import AboutPage from './features/about/AboutPage.jsx'
+import AdminDashboard from './features/admin/AdminDashboard.jsx'
+import AlertsHistory from './features/alerts/AlertsHistory.jsx'
+import { prepareAlertSound, stopAlertSound } from './features/alerts/alertSound.js'
+import { useProximityAlerts } from './features/alerts/useProximityAlerts.js'
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx'
 import LoginPage from './features/auth/LoginPage.jsx'
 import RegisterPage from './features/auth/RegisterPage.jsx'
-import {
-  playAlertSound,
-  prepareAlertSound,
-  stopAlertSound,
-} from './features/alerts/alertSound.js'
-import SilentSupportPage from './features/silent-support/SilentSupportPage.jsx'
+import { useSession } from './features/auth/useSession.js'
+import EducationPage from './features/education/EducationPage.jsx'
+import GuestApp from './features/guest/GuestApp.jsx'
+import GuidedDemo from './features/guide/GuidedDemo.jsx'
+import { useGuide } from './features/guide/useGuide.js'
+import JourneyCheckIn from './features/map/JourneyCheckIn.jsx'
+import MapPage from './features/map/MapPage.jsx'
+import { useDemoRoute } from './features/map/useDemoRoute.js'
+import PrivacyPage from './features/privacy/PrivacyPage.jsx'
+import ResourcesPage from './features/resources/ResourcesPage.jsx'
+import SettingsPage from './features/settings/SettingsPage.jsx'
+import { useEmergencyContact } from './features/settings/useEmergencyContact.js'
+import { ALERT_RADIUS_OPTIONS, usePreferences } from './features/settings/usePreferences.js'
+import { SilentSupportPage } from './features/silent-support/SilentSupportPage.jsx'
 import { DiscreetPage } from './features/silent-support/discreet/DiscreetPage.jsx'
 import {
   rememberDiscreet,
   wasDiscreet,
 } from './features/silent-support/discreet/discreetStorage.js'
+import { trackEvent } from './analytics.js'
+import { removeAccountEntries } from './storageKeys.js'
+import { rememberPage, usePageHistory } from './usePageHistory.js'
 import './styles/map.css'
 import './styles/motion.css'
 
@@ -38,26 +47,10 @@ function needsAcknowledgement() {
   }
 }
 
+const HOME_PAGE = 'About'
+const PAGES = [HOME_PAGE, 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
 const mobileLayout = window.matchMedia('(width <= 768px)')
-const THEME_STORAGE_KEY = 'alertly.theme'
-const TEXT_SIZE_KEY = 'alertly.textSize'
-const PAGES = ['About', 'Map', 'Alerts', 'Resources', 'Education', 'Silent Support', 'Settings']
-const ALERT_RADIUS_OPTIONS = [100, 250, 500, 1000]
-const CONTACT_STORAGE_KEY = 'alertly.emergencyContact'
-const contactKey = (id) => `${CONTACT_STORAGE_KEY}:${id}`
-const RADIUS_STORAGE_KEY = 'alertly.alertRadius'
-const ALERTS_STORAGE_KEY = 'alertly.proximityAlertsEnabled'
-
-function hasValidCoordinates(profile) {
-  return (
-    Array.isArray(profile.coordinates) &&
-    profile.coordinates.length === 2 &&
-    profile.coordinates.every(Number.isFinite)
-  )
-}
-
 export default function App() {
-  const menuRef = useRef(null)
   const checkInDialog = useRef(null)
   const safetyTrigger = useRef(null)
   const [mapLegend, setMapLegend] = useState(null)
@@ -71,209 +64,32 @@ export default function App() {
     return () => mobileLayout.removeEventListener('change', updateLayout)
   }, [])
 
-  const [currentUser, setAuthenticatedUser] = useState(null)
+  const {
+    currentUser, authLoading, authError, setAuthError, startSession, clearSession,
+    requestLogout, logoutLoading, profiles, profilesLoading, profileError, loadProfiles,
+  } = useSession()
+  const userId = currentUser?.id ?? null
+  const {
+    theme, changeTheme, textSize, changeTextSize, alertRadius, changeAlertRadius,
+    alertsEnabled, changeAlertsEnabled, soundEnabled, changeSoundEnabled,
+  } = usePreferences()
+  const [emergencyContact, saveEmergencyContact] = useEmergencyContact(userId)
+  const { guideStep, completeGuideStep, closeGuide, replayGuide } = useGuide(userId)
+
   const [authMode, setAuthMode] = useState('login')
-  const [authLoading, setAuthLoading] = useState(true)
-  const [authError, setAuthError] = useState('')
+  const [guest, setGuest] = useState(false)
+  const [confirmingLogout, setConfirmingLogout] = useState(false)
+  const [chatActive, setChatActive] = useState(false)
 
-  const [profiles, setProfiles] = useState([])
-  const [profilesLoading, setProfilesLoading] = useState(false)
-  const [profileError, setProfileError] = useState('')
-  const [logoutLoading, setLogoutLoading] = useState(false)
-
-  const [activePage, setActivePage] = useState('About')
-  const [textSize, setTextSize] = useState(() => {
-    try {
-      const saved = localStorage.getItem(TEXT_SIZE_KEY)
-      return ['small', 'large'].includes(saved) ? saved : 'default'
-    } catch {
-      return 'default'
-    }
-  })
+  const [activePage, setActivePage] = useState(HOME_PAGE)
   const [mapTool, setMapTool] = useState(null)
   const [hasOpenedMap, setHasOpenedMap] = useState(false)
-
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
-    } catch {
-      return 'dark'
-    }
-  })
-
   const [selectedProfileId, setSelectedProfileId] = useState(null)
-  const proximityTracker = useRef(null)
-  const [alertHistory, setAlertHistory] = useState([])
   const [sosFocusRequest, setSosFocusRequest] = useState(0)
   const [supportView, setSupportView] = useState('menu')
   const [discreet, setDiscreet] = useState(wasDiscreet)
   const [showPrototype, setShowPrototype] = useState(needsAcknowledgement)
   const [appStarted, setAppStarted] = useState(() => !wasDiscreet())
-
-  const [alertRadius, setAlertRadius] = useState(() => {
-    try {
-      const savedRadius = Number(localStorage.getItem(RADIUS_STORAGE_KEY))
-      return ALERT_RADIUS_OPTIONS.includes(savedRadius) ? savedRadius : 250
-    } catch {
-      return 250
-    }
-  })
-
-  const [alertsEnabled, setAlertsEnabled] = useState(() => {
-    try {
-      return localStorage.getItem(ALERTS_STORAGE_KEY) !== 'false'
-    } catch {
-      return true
-    }
-  })
-
-  const [emergencyContact, setEmergencyContact] = useState(null)
-
-  useEffect(() => {
-    try {
-      // The old shared entry has no verifiable owner.
-      localStorage.removeItem(CONTACT_STORAGE_KEY)
-    } catch {
-      // Storage may be disabled.
-    }
-  }, [])
-
-  function setCurrentUser(user) {
-    let contact = null
-    if (user?.id != null) {
-      try {
-        contact = JSON.parse(localStorage.getItem(contactKey(user.id)))
-      } catch {
-        // Missing or unreadable contacts start empty.
-      }
-    }
-    setEmergencyContact(contact)
-    setAuthenticatedUser(user)
-  }
-
-  const loadProfiles = useCallback(async () => {
-    setProfilesLoading(true)
-    setProfileError('')
-
-    try {
-      const response = await fetch('/api/profiles', {
-        credentials: 'include',
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Could not load profiles.')
-      }
-
-      setProfiles(Array.isArray(data.profiles) ? data.profiles : [])
-    } catch (error) {
-      setProfiles([])
-      setProfileError(error.message || 'Unable to load profiles.')
-    } finally {
-      setProfilesLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function checkSession() {
-      try {
-        const response = await fetch('/api/auth/me', {
-          credentials: 'include',
-        })
-
-        if (response.status === 401) {
-          if (!cancelled) setCurrentUser(null)
-          return
-        }
-
-        const data = await response.json()
-
-        if (!response.ok) {
-          throw new Error(data.error || data.message || 'Could not verify your session.')
-        }
-
-        if (cancelled) return
-
-        setCurrentUser(data.user)
-
-        const profilesResponse = await fetch('/api/profiles', {
-          credentials: 'include',
-        })
-
-        const profilesData = await profilesResponse.json()
-
-        if (!profilesResponse.ok) {
-          throw new Error(
-            profilesData.error || profilesData.message || 'Could not load profiles.',
-          )
-        }
-
-        if (!cancelled) {
-          setProfiles(
-            Array.isArray(profilesData.profiles) ? profilesData.profiles : [],
-          )
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setAuthError(error.message || 'Unable to connect to the server.')
-          setCurrentUser(null)
-          setProfiles([])
-        }
-      } finally {
-        if (!cancelled) setAuthLoading(false)
-      }
-    }
-
-    checkSession()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  async function handleAuthSuccess(user) {
-    setCurrentUser(user)
-    setAuthError('')
-    setAuthMode('login')
-    setActivePage('About')
-    await loadProfiles()
-  }
-
-  async function handleLogout() {
-    if (logoutLoading) return
-
-    setLogoutLoading(true)
-    setAuthError('')
-
-    try {
-      const response = await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Logout failed.')
-      }
-
-      setCurrentUser(null)
-      setProfiles([])
-      setSelectedProfileId(null)
-      setAlertHistory([])
-      setAuthMode('login')
-      setActivePage('About')
-      stopAlertSound()
-      resetRoute()
-    } catch (error) {
-      setAuthError(error.message || 'Unable to log out.')
-    } finally {
-      setLogoutLoading(false)
-    }
-  }
 
   const {
     demoRoute,
@@ -302,75 +118,47 @@ export default function App() {
     resetRoute()
   }
 
-  const profilesWithCoordinates = profiles.filter(hasValidCoordinates)
-
-  const hasProfileWithinRadius = profilesWithCoordinates.some(
-    (profile) => distanceInMeters(demoPosition, profile.coordinates) <= alertRadius,
-  )
-
-  const currentProximity = profilesWithCoordinates
-    .map((profile) => ({
-      id: profile.id,
-      distance: Math.round(distanceInMeters(demoPosition, profile.coordinates)),
-    }))
-    .filter(({ distance }) => distance <= alertRadius)
-
-  useEffect(() => {
-    const nearbyIds = new Set(currentProximity.map(({ id }) => id))
-    const previous = proximityTracker.current
-    const demoActive = isPlaying || demoStep > 0
-    const justStarted = isPlaying && demoStep === 0 && !previous?.isPlaying
-    const justEnabled = alertsEnabled && previous && !previous.alertsEnabled
-
-    if (demoActive && alertsEnabled) {
-      const entered = currentProximity.filter(({ id }) =>
-        justStarted || justEnabled || !previous?.nearbyIds.has(id),
-      )
-
-      if (entered.length > 0) {
-        if (!discreet && activePage === 'Map') playAlertSound()
-
-        const createdAt = new Date().toISOString()
-        setAlertHistory((history) => [
-          ...entered.map((alert, index) => ({
-            ...alert,
-            eventId: history.length + index + 1,
-            createdAt,
-            radius: alertRadius,
-          })),
-          ...history,
-        ])
-      }
-    }
-
-    proximityTracker.current = { nearbyIds, alertsEnabled, isPlaying }
-  }, [activePage, alertRadius, alertsEnabled, currentProximity, demoStep, discreet, isPlaying])
-
-  const visibleProfiles = profilesWithCoordinates
-    .map((profile) => ({
-      profile,
-      distance: distanceInMeters(demoPosition, profile.coordinates),
-    }))
-    .sort((first, second) => first.distance - second.distance)
+  const { visibleProfiles, currentProximity, alertHistory, clearAlerts } = useProximityAlerts({
+    profiles,
+    position: demoPosition,
+    demoStep,
+    isPlaying,
+    alertRadius,
+    alertsEnabled,
+    audible: soundEnabled && !discreet && activePage === 'Map',
+  })
 
   const selectedProfile = visibleProfiles.find(
     ({ profile }) => profile.id === selectedProfileId,
   )?.profile
 
-  function saveEmergencyContact(contact) {
-    if (currentUser?.id == null) return
-    const key = contactKey(currentUser.id)
-    setEmergencyContact(contact)
+  async function handleAuthSuccess(user) {
+    setGuest(false)
+    setAuthMode('login')
+    setActivePage(HOME_PAGE)
+    await startSession(user)
+  }
 
-    try {
-      if (contact) {
-        localStorage.setItem(key, JSON.stringify(contact))
-      } else {
-        localStorage.removeItem(key)
-      }
-    } catch {
-      // The contact still applies for this session.
-    }
+  function showSignedOut() {
+    clearSession()
+    setSelectedProfileId(null)
+    clearAlerts()
+    setChatActive(false)
+    setAuthMode('login')
+    setActivePage(HOME_PAGE)
+    setHasOpenedMap(false)
+    resetDemo()
+  }
+
+  function handleAccountDeleted() {
+    removeAccountEntries(userId)
+    showSignedOut()
+  }
+
+  async function handleLogout() {
+    if (!(await requestLogout())) return
+    showSignedOut()
+    setConfirmingLogout(false)
   }
 
   function openSosLines() {
@@ -378,15 +166,38 @@ export default function App() {
     setSosFocusRequest((request) => request + 1)
   }
 
-  function navigate(page, tool = null) {
+  function showPage(page, tool = null) {
     setMapTool(tool)
-    if (page === 'Map') setHasOpenedMap(true)
+    if (page === 'Map') {
+      setHasOpenedMap(true)
+      if (activePage !== 'Map') trackEvent('map_opened')
+    }
     if (page !== 'Map' && isPlaying) {
       pauseDemo()
       stopAlertSound()
     }
-    if (page === 'Silent Support') setSupportView('menu')
+    if (page === 'Silent Support') {
+      setSupportView('menu')
+      completeGuideStep('support')
+    }
     setActivePage(page)
+  }
+
+  function navigate(page, tool) {
+    if (page !== activePage) rememberPage(page)
+    showPage(page, tool)
+  }
+
+  usePageHistory(HOME_PAGE, (page) => {
+    if (!currentUser || currentUser.role === 'admin') return
+    showPage(PAGES.includes(page) || page === 'Privacy' ? page : HOME_PAGE)
+  })
+
+  function selectProfile(profileId, source = 'map') {
+    setSelectedProfileId(profileId)
+    if (!profileId) return
+    trackEvent('profile_view', { profile_id: profileId, source })
+    completeGuideStep('alert')
   }
 
   function openDiscreetMode() {
@@ -402,53 +213,15 @@ export default function App() {
     setActivePage('Silent Support')
   }
 
-  function changeAlertRadius(event) {
-    const nextRadius = Number(event.target.value)
-    setAlertRadius(nextRadius)
-
-    try {
-      localStorage.setItem(RADIUS_STORAGE_KEY, String(nextRadius))
-    } catch {
-      // The setting still applies for this session.
-    }
+  function selectAlertRadius(event) {
+    changeAlertRadius(Number(event.target.value))
+    completeGuideStep('radius')
   }
 
-  function changeAlertsEnabled(enabled) {
-    setAlertsEnabled(enabled)
-
-    if (!enabled) {
-      stopAlertSound()
-    }
-
-    try {
-      localStorage.setItem(ALERTS_STORAGE_KEY, String(enabled))
-    } catch {
-      // The setting still applies for this session.
-    }
-  }
-
-  function viewAlertProfile(profileId) {
-    setSelectedProfileId(profileId)
+  function viewAlert(alert) {
+    trackEvent('alert_view', { profile_id: alert.id, alert_id: alert.eventId })
+    selectProfile(alert.id, 'alert')
     navigate('Map')
-  }
-
-  function changeTextSize(size) {
-    setTextSize(size)
-    try {
-      localStorage.setItem(TEXT_SIZE_KEY, size)
-    } catch {
-      // Use the selection for this session when storage is unavailable.
-    }
-  }
-
-  function changeTheme(nextTheme) {
-    setTheme(nextTheme)
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
-    } catch {
-      // The selected theme still applies for this session.
-    }
   }
 
   function acknowledgePrototype() {
@@ -460,140 +233,153 @@ export default function App() {
     setShowPrototype(false)
   }
 
-  const hidingApp = discreet && (authLoading || (currentUser && currentUser.role !== 'admin'))
-  const disclaimer = showPrototype && !hidingApp && (
+  const disclaimer = showPrototype && !discreet && (
     <PrototypeDialog theme={theme} onContinue={acknowledgePrototype} />
   )
 
-  if (authLoading) {
+  const logoutDialog = confirmingLogout && (
+    <ConfirmDialog
+      title="Do you want to sign out?"
+      text={chatActive ? 'Your open support chat will end.' : 'You will need your email and password to come back.'}
+      confirmLabel={logoutLoading ? 'Signing out...' : 'Yes, sign out'}
+      cancelLabel="No, stay"
+      busy={logoutLoading}
+      error={authError}
+      onConfirm={handleLogout}
+      onCancel={() => {
+        setAuthError('')
+        setConfirmingLogout(false)
+      }}
+    />
+  )
+
+  // Every screen goes through here, so Discreet Mode stays until the user leaves it.
+  // That includes loading, an expired session and the sign-in page.
+  function renderScreen(screen) {
     return (
       <>
         {disclaimer}
-        <main className="auth-page">
-          <section className="auth-card">
-            <div className="auth-brand">Alertly<span>.</span></div>
-            <p>Checking your session...</p>
-          </section>
-        </main>
+        {discreet && <DiscreetPage theme={theme} onExit={closeDiscreetMode} />}
+        {appStarted && <div hidden={discreet}>{screen}</div>}
       </>
     )
   }
+
+  if (authLoading) {
+    return renderScreen(
+      <main className="auth-page">
+        <section className="auth-card">
+          <div className="auth-brand">Alertly<span>.</span></div>
+          <p>Checking your session...</p>
+        </section>
+      </main>,
+    )
+  }
+
+  if (!currentUser && guest) {
+    return renderScreen(
+      <GuestApp
+        theme={theme}
+        textSize={textSize}
+        discreet={discreet}
+        onHide={openDiscreetMode}
+        onSignIn={() => setGuest(false)}
+      />,
+    )
+  }
+
   if (!currentUser) {
-    return (
+    return renderScreen(
       <>
-        {disclaimer}
         {authError && (
           <p className="auth-error" role="alert">
             {authError}
           </p>
         )}
 
-        {authMode === 'login' ? (
+        {authMode === 'login' && (
           <LoginPage
             onLoginSuccess={handleAuthSuccess}
             onShowRegister={() => {
               setAuthError('')
               setAuthMode('register')
             }}
+            onShowReset={() => {
+              setAuthError('')
+              setAuthMode('reset')
+            }}
+            onContinueAsGuest={() => setGuest(true)}
           />
-        ) : (
+        )}
+
+        {authMode === 'reset' && (
+          <ForgotPasswordPage
+            onResetSuccess={handleAuthSuccess}
+            onShowLogin={() => setAuthMode('login')}
+          />
+        )}
+
+        {authMode === 'register' && (
           <RegisterPage
             onRegisterSuccess={handleAuthSuccess}
             onShowLogin={() => {
               setAuthError('')
               setAuthMode('login')
             }}
+            onContinueAsGuest={() => setGuest(true)}
           />
         )}
-      </>
+      </>,
     )
   }
 
   if (currentUser.role === 'admin') {
-    return (
+    return renderScreen(
       <>
-        {disclaimer}
-        <AdminDashboard user={currentUser} onLogout={handleLogout} />
-      </>
+        {logoutDialog}
+        <AdminDashboard user={currentUser} onLogout={() => setConfirmingLogout(true)} />
+      </>,
     )
   }
 
-  const navigation = (
-    <nav className={mobile ? 'mobile-nav' : 'alertly-nav'} aria-label="Main navigation">
-      {PAGES.map((page) => (
-        <button
-          key={page}
-          type="button"
-          aria-label={page}
-          aria-pressed={activePage === page}
-          onClick={() => {
-            menuRef.current?.hidePopover()
-            navigate(page)
-          }}
-        >
-          <span className="alertly-nav__label">{page}</span>
-        </button>
-      ))}
-    </nav>
-  )
-  const account = (
-    <div className="alertly-header__account">
-      <span>{currentUser.name || currentUser.email}</span>
-      <button
-        className="alertly-header__logout"
-        type="button"
-        onClick={handleLogout}
-        disabled={logoutLoading}
-      >
-        {logoutLoading ? 'Signing out...' : 'Sign out'}
-      </button>
-    </div>
-  )
-
   const app = (
     <div className="alertly-page" data-theme={theme} data-text-size={textSize}>
-      <header className="alertly-header alertly-header--capsule">
-        <button
-          className="alertly-wordmark"
-          type="button"
-          aria-label="Alertly home"
-          onClick={() => navigate('About')}
-        >
-          <svg className="alertly-mark" viewBox="0 0 64 64" aria-hidden="true">
-            <use href="/alertly-sign.svg#alertly-mark" />
-          </svg>
+      <AppHeader
+        pages={PAGES}
+        user={currentUser}
+        mobile={mobile}
+        activePage={activePage}
+        onNavigate={navigate}
+        onSignOut={() => setConfirmingLogout(true)}
+        safetyTrigger={safetyTrigger}
+        emergencyContact={emergencyContact}
+        onOpenSosLines={openSosLines}
+      />
 
-          <span className="alertly-wordmark__text">
-            Alertly<span className="alertly-wordmark__dot">.</span>
-          </span>
-        </button>
+      {logoutDialog}
 
-        {!mobile && navigation}
+      {guideStep !== null && !showPrototype && (
+        <GuidedDemo
+          step={guideStep}
+          page={activePage}
+          mobile={mobile}
+          alertRadius={alertRadius}
+          hasAlerts={alertHistory.length > 0}
+          routeFinished={isDemoFinished}
+          onNavigate={navigate}
+          onKeepRadius={() => completeGuideStep('radius')}
+          onClose={closeGuide}
+        />
+      )}
 
-        <div className="alertly-header__actions">
-          {!mobile && account}
-          <SafetyPanel
-            triggerRef={safetyTrigger}
-            emergencyContact={emergencyContact}
-            onOpenSettings={() => navigate('Settings')}
-            onOpenSosLines={openSosLines}
-            onOpenSupport={() => navigate('Silent Support')}
-          />
-          {mobile && (
-            <>
-              <button type="button" className="mobile-menu-toggle" popoverTarget="mobile-menu" aria-label="Navigation menu">
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                  <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              </button>
-              <div id="mobile-menu" ref={menuRef} popover="auto">
-                {navigation}
-                {account}
-              </div>
-            </>
-          )}
-        </div>
-      </header>
+      {chatActive && activePage !== 'Silent Support' && (
+        <Button className="chat-return" icon="message" onClick={() => {
+          navigate('Silent Support')
+          setSupportView('human')
+        }}>
+          Return to your open chat
+        </Button>
+      )}
 
       {profileError && (
         <p className="profile-load-error" role="alert">
@@ -636,11 +422,14 @@ export default function App() {
             theme={theme}
             alertRadius={alertRadius}
             radiusOptions={ALERT_RADIUS_OPTIONS}
-            onRadiusChange={changeAlertRadius}
+            onRadiusChange={selectAlertRadius}
             isDemoFinished={isDemoFinished}
             onToggleDemo={() => {
               if (isPlaying) stopAlertSound()
-              else prepareAlertSound()
+              else {
+                if (soundEnabled) prepareAlertSound()
+                completeGuideStep('start')
+              }
               toggleDemo()
             }}
             demoButtonLabel={demoButtonLabel}
@@ -649,7 +438,7 @@ export default function App() {
             demoRouteMessage={demoRouteMessage}
             onRetryDemoRoute={reloadDemoRoute}
             onResetDemo={resetDemo}
-            hasProfileWithinRadius={hasProfileWithinRadius}
+            hasProfileWithinRadius={currentProximity.length > 0}
             currentProximity={currentProximity}
             alertsEnabled={alertsEnabled}
             profilesStatus={profilesLoading ? 'loading' : profileError ? 'error' : 'ready'}
@@ -657,7 +446,7 @@ export default function App() {
             visibleProfiles={visibleProfiles}
             profiles={profiles}
             selectedProfile={selectedProfile}
-            setSelectedProfileId={setSelectedProfileId}
+            setSelectedProfileId={selectProfile}
             demoPosition={demoPosition}
             demoStep={demoStep}
           />
@@ -667,8 +456,10 @@ export default function App() {
       {activePage === 'Alerts' && (
         <AlertsHistory
           alerts={alertHistory}
-          onViewProfile={viewAlertProfile}
-          onClearHistory={() => setAlertHistory([])}
+          onViewAlert={viewAlert}
+          alertsEnabled={alertsEnabled}
+          onNavigate={navigate}
+          onClearHistory={clearAlerts}
         />
       )}
 
@@ -686,9 +477,13 @@ export default function App() {
           onViewChange={setSupportView}
           visible={activePage === 'Silent Support' && !discreet}
           onHide={openDiscreetMode}
+          onOpenSosLines={openSosLines}
+          onChatActiveChange={setChatActive}
           discreet={discreet}
         />
       </div>
+
+      {activePage === 'Privacy' && <PrivacyPage />}
 
       <div hidden={activePage !== 'Settings'}>
         <SettingsPage
@@ -700,22 +495,27 @@ export default function App() {
           onContactChange={saveEmergencyContact}
           alertRadius={alertRadius}
           radiusOptions={ALERT_RADIUS_OPTIONS}
-          onRadiusChange={changeAlertRadius}
+          onRadiusChange={selectAlertRadius}
           alertsEnabled={alertsEnabled}
           onAlertsEnabledChange={changeAlertsEnabled}
+          soundEnabled={soundEnabled}
+          onSoundEnabledChange={changeSoundEnabled}
           theme={theme}
           onThemeChange={changeTheme}
           onOpenPrototype={() => setShowPrototype(true)}
+          onOpenPrivacy={() => {
+            navigate('Privacy')
+            window.scrollTo({ top: 0, behavior: 'instant' })
+          }}
+          onAccountDeleted={handleAccountDeleted}
+          onReplayGuide={() => {
+            replayGuide()
+            navigate('Map')
+          }}
         />
       </div>
     </div>
   )
 
-  return (
-    <>
-      {disclaimer}
-      {discreet && <DiscreetPage theme={theme} onExit={closeDiscreetMode} />}
-      {appStarted && <div hidden={discreet}>{app}</div>}
-    </>
-  )
+  return renderScreen(app)
 }

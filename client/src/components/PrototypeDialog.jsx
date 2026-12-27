@@ -30,7 +30,7 @@ export default function PrototypeDialog({ theme, onContinue }) {
         Before continuing, please note:
       </p>
       <ul>
-        <li><strong>Example data:</strong> Map profiles and risk scenarios are fictional. They do not represent real offenders or verified threats.</li>
+        <li><strong>Example data:</strong> Map profiles, their convictions and risk scenarios are fictional. They do not represent real offenders or verified threats.</li>
         <li><strong>Not an emergency service:</strong> Alertly is not connected to the police or emergency institutions.</li>
         <li><strong>Your safety comes first:</strong> Do not rely solely on Alertly in an emergency. Contact the appropriate emergency services.</li>
       </ul>

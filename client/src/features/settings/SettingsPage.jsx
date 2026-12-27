@@ -1,4 +1,5 @@
 import { EmergencyContactManager } from './EmergencyContactManager.jsx'
+import { PrivacyControls } from './PrivacyControls.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import { Icon } from '../../components/ui/Icon.jsx'
@@ -54,9 +55,14 @@ export default function SettingsPage({
   onRadiusChange,
   alertsEnabled,
   onAlertsEnabledChange,
+  soundEnabled,
+  onSoundEnabledChange,
   theme,
   onThemeChange,
   onOpenPrototype,
+  onOpenPrivacy,
+  onAccountDeleted,
+  onReplayGuide,
 }) {
   return (
     <section className="settings-page" aria-labelledby="settings-title">
@@ -130,6 +136,19 @@ export default function SettingsPage({
               onChange={(event) => onAlertsEnabledChange(event.target.checked)}
             />
           </label>
+          <label className="settings-toggle">
+            <span>Alert sound</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={soundEnabled}
+              aria-describedby="alert-sound-hint"
+              onChange={(event) => onSoundEnabledChange(event.target.checked)}
+            />
+          </label>
+          <p id="alert-sound-hint" className="settings-field__hint">
+            Turn this off to get silent, visual alerts only.
+          </p>
           {visible && <SoundPreview />}
         </section>
 
@@ -168,6 +187,14 @@ export default function SettingsPage({
             <p>Alertly is a student project. Profiles and alerts are fictional. It cannot contact emergency services for you.</p>
           </div>
           <Button aria-haspopup="dialog" onClick={onOpenPrototype}>View safety notice</Button>
+          <Button onClick={onReplayGuide}>Replay guided demo</Button>
+        </section>
+        <section className="settings-card settings-card--privacy" aria-labelledby="settings-privacy-title">
+          <div className="settings-card__header">
+            <h3 id="settings-privacy-title"><Icon name="shield" />Data and Privacy</h3>
+            <p>See what is stored, and delete it. Finished chats are also deleted automatically.</p>
+          </div>
+          <PrivacyControls onOpenPrivacy={onOpenPrivacy} onAccountDeleted={onAccountDeleted} />
         </section>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
+import { CHECKLIST_STORAGE_KEY } from '../../storageKeys.js'
 import styles from '../../styles/InformationPage.module.css'
 
 const items = [
@@ -12,7 +13,7 @@ const items = [
 ]
 
 export default function SafetyChecklist({ userId }) {
-  const key = `alertly.safetyChecklist:${userId}`
+  const key = `${CHECKLIST_STORAGE_KEY}:${userId}`
   const [warning, setWarning] = useState(false)
   const [checked, setChecked] = useState(() => {
     try {
